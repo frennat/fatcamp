@@ -479,6 +479,20 @@ h1,h2,h3,h4{font-family:var(--f-display);font-weight:800;margin:0;text-wrap:bala
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .locrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .locnote{font-size:12.5px;color:var(--ink-3);flex:1;min-width:180px}
+/* which public gym — only shown on Public */
+.gympick,.askgym{font:inherit;font-size:13px;padding:8px 10px;border-radius:var(--r-sm);max-width:100%;
+  border:1px solid var(--line-hard);background:var(--surface-2);color:var(--ink)}
+/* the place pill inside the ask box: a second view of the Workload selector */
+.askloc-row{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px 0}
+.seg.askloc{border-radius:var(--r-pill);background:transparent;border-color:color-mix(in srgb,var(--ink) 17%,transparent)}
+.seg.askloc button{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;padding:7px 13px}
+.seg.askloc button + button{border-left-color:color-mix(in srgb,var(--ink) 17%,transparent)}
+.askgym{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  padding:6px 10px;border-radius:var(--r-pill);background:transparent;
+  border-color:color-mix(in srgb,var(--ink) 17%,transparent);max-width:min(240px,100%)}
+#askBox{padding-top:10px}
+.chip .conf{font-size:10px;margin-left:4px;color:var(--accent)}
+.gymrow .pmeta small{font-family:var(--f-mono);font-size:10px;letter-spacing:.06em}
 .linkbtn{
   background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--accent);
   cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
@@ -781,6 +795,28 @@ input[type=range]::-moz-range-thumb{
 .interval .ik{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--p20);width:76px;flex:none}
 .interval .iv{flex:1}
 
+/* ---------- phone cardio clock ---------- */
+.cdclock{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:0 0 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.cdclock .cdt{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--p20)}
+.cdclock .cdgoal{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.cdclock .cdbtns{margin-left:auto;display:flex;gap:8px}
+
+/* ---------- warm-up ---------- */
+.warmblock{margin:16px 0 0;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--surface);box-shadow:var(--sh-1)}
+.warmblock .chd{padding:12px var(--pad);display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.warmblock h3{font-size:19px;text-transform:uppercase;letter-spacing:-.02em}
+.warmblock .wnote{font-size:12px;color:var(--ink-3);margin-left:auto}
+.warmblock .wu{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;padding:11px var(--pad);
+  background:none;border:0;border-bottom:1px dotted var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.warmblock .wu:last-child{border-bottom:0}
+.warmblock .wck{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-hard);align-self:center}
+.warmblock .wu[aria-pressed="true"] .wck{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+.warmblock .wu[aria-pressed="true"] .wn{color:var(--ink-3);text-decoration:line-through}
+.warmblock .wn{font-weight:600;font-size:14.5px}
+.warmblock .wd{margin-left:auto;font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);text-align:right}
+.warmblock.done .chd h3::after{content:" ✓";color:var(--accent)}
+.finishbar .resetbar{flex:none;min-width:44px;padding-left:12px;padding-right:12px;font-size:17px}
+
 /* ---------- failure mode ---------- */
 .badge.fail{color:var(--accent);border-color:var(--accent);background:var(--accent-wash)}
 .badge.wt{color:var(--ink-2);border-color:var(--line-hard)}
@@ -948,6 +984,50 @@ input[type=range]::-moz-range-thumb{
 .daypick span{font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .daypick select{font:inherit;font-size:12.5px;padding:7px 8px;border-radius:var(--r-sm);
   border:1px solid var(--line-hard);background:var(--surface-2);color:var(--ink)}
+.sbcard{border-style:dashed}
+.splitedit{position:absolute;top:10px;right:34px;font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);padding:2px 6px;border-radius:var(--r-sm)}
+.splitedit:hover{color:var(--accent)}
+.weekopts{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:0 0 14px}
+.weekopts .daypick select{min-width:180px}
+.geopin{font-size:12px;padding:7px 12px;align-self:flex-end}
+.sb{display:grid;gap:14px}
+.sbhd{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.sbhd b{display:block;font-family:var(--f-display);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:-.01em}
+.sbhd .sub{margin:2px 0 0;font-size:12.5px;color:var(--ink-3)}
+.sbopts{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sbopts .wt{width:200px;max-width:100%}
+.sbdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sbdaybtn{font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 2px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);min-width:0}
+.sbdaybtn span{font-family:var(--f-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.sbdaybtn b{font-size:11.5px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbdaybtn small{font-size:10px;color:var(--ink-3);min-height:12px}
+.sbdaybtn:not(.on) b{color:var(--ink-3);font-weight:500}
+.sbdaybtn[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.sbday{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:14px;display:grid;gap:10px}
+.sbdayhd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sbdayhd .eyebrow{margin:0}
+.sbmoves{display:grid;gap:4px}
+.sbmv{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:var(--r-sm);
+  background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.sbmv .mv-name{flex:1;min-width:0}
+.sbn{font-size:11px;color:var(--ink-3);width:16px;text-align:right}
+.sbbtns{display:flex;gap:4px}
+.sbbtns .iconbtn{width:30px;height:30px;font-size:14px}
+.sbbtns .iconbtn[disabled]{opacity:.3;pointer-events:none}
+.sbwarn{font-style:normal;font-family:var(--f-mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.sbsug{display:grid;gap:4px}
+.sbsug:empty{display:none}
+.sbsugrow{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px;
+  padding:8px 10px;border-radius:var(--r-sm);border:1px dashed var(--line-hard);background:transparent}
+.sbsugrow:hover{border-color:var(--accent)}
+.sbsugrow b{font-size:13.5px;font-weight:700}
+.sbsugrow small{grid-column:1/-1;font-size:12px;color:var(--ink-3)}
+.sbsep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.sblib{max-height:420px;overflow:auto}
+.sbact{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+@media (max-width:520px){.sbdaybtn b{font-size:10px}.sbopts .wt{width:100%}}
 .weekhead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .weekhead b{display:block;font-family:var(--f-display);font-weight:800;font-size:24px;
   text-transform:uppercase;letter-spacing:-.028em;line-height:1}
@@ -1327,6 +1407,10 @@ dialog::backdrop{background:rgba(10,9,12,.62);backdrop-filter:blur(3px)}
 .toast b{font-family:var(--f-display);font-size:14.5px;text-transform:uppercase;line-height:1.25;letter-spacing:.01em;display:block}
 .toast .tx{font-family:var(--f-mono);font-size:16px;font-weight:600;color:var(--accent);margin-left:auto;flex:none}
 .toast small{display:block;font-size:12px;opacity:.72;font-family:var(--f-body);margin-top:2px}
+.toast .tact{flex:none;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  padding:8px 12px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);
+  background:var(--accent-wash);cursor:pointer}
+.toast .tact[hidden]{display:none}
 
 /* ---------- bank celebration
    The mark leaves the Create slot, takes the middle of the screen, and the
@@ -1677,6 +1761,13 @@ html.splash-handover #paneCreate .ask-in > *:nth-child(n+5){ animation-delay:.56
         below, then forges the session.</p>
 
       <div class="glass">
+        <div class="askloc-row">
+          <div class="seg askloc" id="askLocSeg" role="group" aria-label="Where you'll be">
+            <button type="button" data-askloc="private" aria-pressed="false">🔒 Private</button>
+            <button type="button" data-askloc="public" aria-pressed="false">🌎 Public</button>
+          </div>
+          <select id="askGym" class="askgym" aria-label="Which gym" hidden></select>
+        </div>
         <textarea id="askBox" rows="2" maxlength="400" aria-label="Tell Fatcamp what you want to train"
           placeholder="Chest and triceps at home, six movements, go hard&#8230;"></textarea>
         <div class="glass-ft">
@@ -1743,13 +1834,18 @@ html.splash-handover #paneCreate .ask-in > *:nth-child(n+5){ animation-delay:.56
         <p class="eyebrow">Where are you lifting</p>
         <div class="locrow">
           <div class="seg" id="locSeg" role="group" aria-label="Location">
-            <button type="button" data-loc="home" aria-pressed="true">Home</button>
-            <button type="button" data-loc="public" aria-pressed="false">Public Gym</button>
-            <button type="button" data-loc="body" aria-pressed="false">Body Weight</button>
+            <button type="button" data-loc="private" aria-pressed="true">🔒 Private</button>
+            <button type="button" data-loc="public" aria-pressed="false">🌎 Public</button>
           </div>
+          <select id="gymPick" class="gympick" aria-label="Which public gym" hidden></select>
           <div class="locnote" id="locNote"></div>
-          <button class="linkbtn" id="editEquip" type="button">Edit your home gym</button>
+          <button class="linkbtn" id="editEquip" type="button">Edit your private kit</button>
         </div>
+      </div>
+
+      <div class="field">
+        <p class="eyebrow">Bodyweight movements</p>
+        <div><label class="switch"><input type="checkbox" id="bwOn" checked><i></i><span id="bwLab">Include bodyweight</span></label></div>
       </div>
 
       <div class="field">
@@ -1788,7 +1884,17 @@ html.splash-handover #paneCreate .ask-in > *:nth-child(n+5){ animation-delay:.56
       </details>
 
       <details class="fgroup" id="grpExtras">
-      <summary><span class="gname">Failure &amp; conditioning</span><span class="gsum" id="sumExtras"></span></summary>
+      <summary><span class="gname">Warm-up, failure &amp; conditioning</span><span class="gsum" id="sumExtras"></span></summary>
+      <div class="field">
+        <p class="eyebrow">Warm-up</p>
+        <div class="locrow">
+          <label class="switch"><input type="checkbox" id="warmOn" checked><i></i><span>Start with a warm-up</span></label>
+          <div class="locnote">Two or three movements, about ten minutes, aimed at what the session trains —
+            a short raise, some mobility, and the ab wheel when you have one. It sits above the sheet and
+            never counts toward sets or points.</div>
+        </div>
+      </div>
+
       <div class="field">
         <p class="eyebrow">Failure mode</p>
         <div class="locrow">
@@ -1923,7 +2029,7 @@ html.splash-handover #paneCreate .ask-in > *:nth-child(n+5){ animation-delay:.56
 <dialog id="equipDlg">
   <form method="dialog">
     <div class="dlg-hd">
-      <h3>Your home gym</h3>
+      <h3 id="eqTitle">Your private kit</h3>
       <button class="iconbtn" value="cancel" style="margin-left:auto" aria-label="Close">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
@@ -1982,6 +2088,7 @@ html.splash-handover #paneCreate .ask-in > *:nth-child(n+5){ animation-delay:.56
 <div class="toast" id="toast" role="status" aria-live="polite">
   <div><b id="toastTitle">Nice</b><small id="toastBody"></small></div>
   <span class="tx" id="toastXp"></span>
+  <button class="tact" id="toastAct" type="button" hidden></button>
 </div>
 
 <!-- Capacitor's own runtime. On the web it simply reports "not native" and the
@@ -4081,10 +4188,68 @@ const EQUIP = {
 const EQUIP_IDS = Object.keys(EQUIP);
 const HOME_DEFAULT = ["bw","bench","incline","rack","barbell","dumbbell","kettlebell","pullupbar","bands","abwheel","box","jumprope"];
 const PUBLIC_SET = EQUIP_IDS.slice();
-/* Nothing but you and the floor: a hotel room, a park, a spare ten minutes. */
-const BODY_SET = ["bw"];
-function availFor(loc){
-  return loc === "public" ? PUBLIC_SET : loc === "body" ? BODY_SET : state.equip;
+
+/* ------------------------------------------------------------- location
+   Where you lift is one of two things: your own kit (Private), or somewhere
+   open to the public. Public is either "any commercial gym" — everything is
+   fair game — or one of the gyms you've saved, which carries its own list.
+   Bodyweight used to be a third place; it is a separate include/exclude
+   switch now (cfg.bw), because a hotel room and "no pull-ups today" are not
+   the same request. */
+const LOC_LABEL = {private:"🔒 Private", public:"🌎 Public"};
+/* old rows said home, basement or body: all of them were your own space */
+function normLoc(l){ return l === "public" ? "public" : "private"; }
+function gymOf(c){
+  return c && normLoc(c.loc) === "public" && c.gym
+    ? ((state && state.gyms) || []).find(g => g.id === c.gym) || null : null;
+}
+function locLabel(c){ const g = gymOf(c); return g ? "🌎 " + g.name : LOC_LABEL[normLoc(c && c.loc)]; }
+/* Brings any stored cfg up to the two-place model. Safe to run on every load. */
+function normCfg(c){
+  c = c || {};
+  c.loc = normLoc(c.loc);
+  /* an old "body" cfg was someone doing bodyweight work — keep it included */
+  c.bw = c.bw !== false;
+  c.warmup = c.warmup !== false;
+  /* the chosen gym is remembered even while on Private, so flipping back to
+     Public lands on it again */
+  if(c.gym === undefined || (c.gym !== null && typeof c.gym !== "string")) c.gym = null;
+  return c;
+}
+/* Saved-gym presets. Snap Fitness East Aurora publishes no machine list, so
+   this is built from the club's own floor photo (confirmed) plus the Snap
+   chain standard (likely). `confirmed` is kept so the editor can say which
+   is which and the owner can untick what isn't really there. */
+const GYM_PRESETS = [
+  {id:"g_snap_ea", name:"Snap Fitness — East Aurora", preset:"snap",
+   note:"42 Riley St. No published machine list was found for this club. Racks, barbell, dumbbells, benches, " +
+        "the cable trainer and pull-up bars are confirmed from its own floor photo; the rest is the usual " +
+        "Snap Fitness floor, so untick anything that isn't there.",
+   confirmed:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar"],
+   equip:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar",
+          "treadmill","bike","machine","kettlebell","medball","slamball","bands","box","trx","swissball",
+          "abwheel","ezbar","smith","legpress","ghd","rower","battlerope","jumprope"],
+   geo:null}
+];
+/* What can be loaded, given where you are. Takes a cfg; a bare location
+   string still works for anything older that passes one. */
+function availFor(c){
+  if(typeof c === "string" || !c) c = {loc:c};
+  if(normLoc(c.loc) === "public"){
+    const g = gymOf(c);
+    return g && g.equip && g.equip.length ? Array.from(new Set(["bw"].concat(g.equip))) : PUBLIC_SET;
+  }
+  return state.equip;
+}
+/* Bodyweight means the body is the load: floor, bars, rings, a box, straps. */
+const BW_EQ = ["bw","pullupbar","dipbar","rings","parallette","box","trx"];
+function isBodyweight(x){ return x.cls !== "cardio" && x.eq.every(t => BW_EQ.indexOf(t) >= 0); }
+/* The one availability check that picks movements: the kit has it, and it
+   isn't bodyweight work you've switched off. Warm-ups and cardio skip the
+   bodyweight half on purpose. */
+function fits(x, c, avail){
+  avail = avail || availFor(c);
+  return x.eq.every(t => avail.indexOf(t) >= 0) && (!c || c.bw !== false || !isBodyweight(x));
 }
 
 /* ------------------------------------------------------------- exercises
@@ -5029,6 +5194,88 @@ function buildCardio(avail, style, effort, seed, tmins){
   return {x:pick, style, styleName:CSTYLE[style].n, styleDesc:CSTYLE[style].d, segs, mins};
 }
 
+/* --------------------------------------------------------------- warm-up
+   Two or three movements, about ten minutes, aimed at what the session is
+   about to load. It sits outside the work: no sets, no points, no coverage.
+   The ab wheel goes in every one it can — that's how the owner warms up —
+   unless a wrist or lower-back limit says no. Entries with an X id borrow
+   that movement's name, kit and muscles; the wu_ ones are warm-up only.
+   Bodyweight exclusion does not apply here: it's about the work sets. */
+const WARMUP_POOL = [
+  {k:"walk",  id:null, n:"Treadmill Walk", eq:["treadmill"], areas:["all"], dose:"4 min easy walk, building to brisk", mins:4, pat:"cardio", mus:[], raise:true},
+  {k:"bike",  id:null, n:"Easy Spin",      eq:["bike"],      areas:["all"], dose:"4 min easy spin", mins:4, pat:"cardio", mus:[], raise:true},
+  {k:"row",   id:null, n:"Easy Row",       eq:["rower"],     areas:["all"], dose:"4 min easy row, long strokes", mins:4, pat:"cardio", mus:[], raise:true},
+  {k:"rope",  id:null, n:"Easy Skips",     eq:["jumprope"],  areas:["all"], dose:"3 × 45 s easy skips", mins:3, pat:"cardio", mus:["calves"], raise:true},
+  {k:"march", id:null, n:"March to High Knees", eq:["bw"],   areas:["all"], dose:"2 × 40 s march → high knees", mins:3, pat:"cardio", mus:[], raise:true},
+  {k:"abwheel", id:"abwheel", areas:["all"], dose:"2 × 8, slow, from the knees", mins:3},
+  {k:"bandpullapart", id:"bandpullapart", areas:["upper_push","upper_pull"], dose:"2 × 15", mins:2},
+  {k:"wu_scappush", id:null, n:"Scap Push-Up", eq:["bw"], areas:["upper_push"], dose:"2 × 10", mins:2, pat:"mobility", mus:[]},
+  {k:"wu_armcircle", id:null, n:"Arm Circles", eq:["bw"], areas:["upper_push"], dose:"30 s each way", mins:1, pat:"mobility", mus:[]},
+  {k:"pushup", id:"pushup", areas:["upper_push"], dose:"1 × 10 easy", mins:2},
+  {k:"bandfacepull", id:"bandfacepull", areas:["upper_pull"], dose:"2 × 15 light", mins:2},
+  {k:"wu_hang", id:null, n:"Dead Hang", eq:["pullupbar"], areas:["upper_pull"], dose:"2 × 20 s", mins:2, pat:"mobility", mus:["forearms"]},
+  {k:"wu_catcow", id:null, n:"Cat-Cow", eq:["bw"], areas:["upper_pull"], dose:"8 slow reps", mins:1, pat:"mobility", mus:[]},
+  {k:"airsquat", id:"airsquat", areas:["lower","full"], dose:"2 × 10 slow", mins:2},
+  {k:"glutebridge", id:"glutebridge", areas:["lower"], dose:"2 × 12", mins:2},
+  {k:"wu_legswing", id:null, n:"Leg Swings", eq:["bw"], areas:["lower"], dose:"10 each way, each leg", mins:2, pat:"mobility", mus:["hipflex"]},
+  {k:"cossack", id:"cossack", areas:["lower"], dose:"1 × 6 each side", mins:2},
+  {k:"deadbug", id:"deadbug", areas:["core"], dose:"2 × 8 each side", mins:2},
+  {k:"birddog", id:"birddog", areas:["core"], dose:"2 × 8 each side", mins:2},
+  {k:"wu_wgs", id:null, n:"World's Greatest Stretch", eq:["bw"], areas:["full"], dose:"4 each side", mins:3, pat:"mobility", mus:[]},
+  {k:"wu_inchworm", id:null, n:"Inchworm", eq:["bw"], areas:["full"], dose:"6 reps", mins:2, pat:"mobility", mus:["hams"]}
+];
+const WARM_AREA = {push:["upper_push"], chest:["upper_push"], shoulders:["upper_push"],
+                   pull:["upper_pull"], back:["upper_pull"], arms:["upper_push","upper_pull"],
+                   legs:["lower"], posterior:["lower"], core:["core"], full:["full"]};
+/* a pool entry with the catalogue's name/kit/muscles filled in when it has an id */
+function warmItem(w){
+  const x = w.id ? XMAP[w.id] : null;
+  if(w.id && !x) return null;
+  return Object.assign({}, w, x ? {n:x.n, eq:x.eq, pat:x.pat, mus:x.pri} : {});
+}
+function buildWarmup(cfg, focusKeys, avail, rnd, cardio, skip){
+  const lim = (state && state.limits) || [];
+  /* the body is always there to warm up with, even if a kit list forgot "bw" */
+  const kit = (avail || []).concat(["bw"]);
+  const ok = w => w && w.eq.every(t => kit.indexOf(t) >= 0) &&
+                  !blockedBy({pat:w.pat, eq:w.eq, pri:w.mus || []}, lim);
+  const items = WARMUP_POOL.map(warmItem).filter(ok);
+  /* one raise to get warm: the machine the session's cardio uses when it is
+     one of these, otherwise the treadmill walk, then whatever is there */
+  const raises = items.filter(w => w.raise);
+  const ceq = (cardio && cardio.x && cardio.x.eq) || [];
+  const mine = cardio && cardio.style === "treadmill" ? "walk"
+             : ceq.indexOf("bike") >= 0 ? "bike" : ceq.indexOf("rower") >= 0 ? "row"
+             : ceq.indexOf("jumprope") >= 0 ? "rope" : "walk";
+  const order = [mine, "walk", "bike", "row", "rope", "march"];
+  let raise = null;
+  for(const k of order){ raise = raises.find(w => w.k === k); if(raise) break; }
+  const ab = lim.indexOf("wrist") < 0 && lim.indexOf("lowback") < 0 ? items.find(w => w.k === "abwheel") : null;
+  const areas = new Set();
+  (focusKeys && focusKeys.length ? focusKeys : ["full"]).forEach(k => (WARM_AREA[k] || ["full"]).forEach(a => areas.add(a)));
+  /* nothing that is already on the sheet as a working movement */
+  const onSheet = new Set(skip || []);
+  const mob = items.filter(w => !w.raise && w.k !== "abwheel" && !(w.id && onSheet.has(w.id)) && w.areas.some(a => areas.has(a)));
+  const want = 3 - (raise ? 1 : 0) - (ab ? 1 : 0);
+  const picks = [];
+  while(picks.length < want && mob.length){
+    picks.push(mob.splice(Math.floor(rnd() * mob.length), 1)[0]);
+  }
+  const list = (raise ? [raise] : []).concat(picks, ab ? [ab] : []);
+  if(!list.length) return null;
+  let sum = list.reduce((a, w) => a + w.mins, 0);
+  /* about ten minutes — a short list gets a longer raise rather than a filler */
+  if(sum < 8 && raise && raise.mins < 5){
+    sum += 5 - raise.mins;
+    raise = Object.assign({}, raise, {mins:5, dose:/^\d+ min/.test(raise.dose) ? raise.dose.replace(/^\d+ min/, "5 min") : raise.dose + ", then keep moving to 5 min"});
+    list[0] = raise;
+  }
+  return {
+    mins: Math.max(8, Math.min(12, Math.round(sum))),
+    moves: list.map(w => ({k:w.k, id:w.id || null, n:w.n, dose:w.dose, mins:w.mins, done:false}))
+  };
+}
+
 /* ------------------------------------------------------------- generator */
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
   t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -5106,11 +5353,12 @@ function neglected(n){
 }
 
 function generate(cfg){
+  normCfg(cfg);
   cfg.count = Math.min(cfg.count, limitsOf().moves);
   const rnd = mulberry(cfg.seed);
-  const avail = availFor(cfg.loc).slice();
+  const avail = availFor(cfg).slice();
   const lim = state.limits || [];
-  const has = x => x.eq.every(t => avail.includes(t)) && !blockedBy(x, lim);
+  const has = x => fits(x, cfg, avail) && !blockedBy(x, lim);
   /* custom:true movements came off a video someone uploaded: they belong to
      that one session and never enter the generator's pool */
   const pool = X.filter(x => x.cls !== "cardio" && !x.custom && has(x));
@@ -5209,20 +5457,7 @@ function generate(cfg){
                        (patOrd(a.x.pat) - patOrd(b.x.pat)));
 
   /* 4 — prescription */
-  const moves = picked.map((pk, i) => {
-    const x = pk.x;
-    const sec = x.unit === "sec";
-    const base = sec ? CORE_SEC[cfg.effort] : SCHEME[x.cls][cfg.effort];
-    const sch = Object.assign({}, SCHEME[x.cls][cfg.effort], base);
-    return {
-      i:i+1, id:x.id, x, reason:pk.reason,
-      sets:sch.s, reps:sch.r, rest:sch.rest, rpe:sch.rpe, tempo:sch.tempo, note:sch.note,
-      unit:x.unit||"reps", each:!!x.uni,
-      /* to-failure belongs on isolation and accessory work, not heavy compounds */
-      failure: !!cfg.failureOn && (x.cls === "iso" || x.cls === "acc") && x.unit !== "sec",
-      doneSets:[], weight:"", claimed:false
-    };
-  });
+  const moves = prescribe(picked, cfg);
 
   const cardio = cfg.cardioOn ? buildCardio(avail, cfg.cstyle, cfg.effort, rnd, cfg.tmins) : null;
   const all = cardio ? moves.concat([{x:cardio.x}]) : moves;
@@ -5236,17 +5471,108 @@ function generate(cfg){
     mins += m.sets * (work + m.rest) / 60;
   }
   if(cardio) mins += cardio.mins;
+  /* the base 8 above is a generic warm-up and setup allowance; a real warm-up
+     replaces half of it with its own minutes */
+  const warmup = cfg.warmup === false ? null : buildWarmup(cfg, focusKeys, avail, mulberry((cfg.seed ^ 0x5eed) | 0), cardio, moves.map(m => m.id));
+  if(warmup) mins += warmup.mins - 4;
 
   return {
     id: "s"+Date.now(),
     date: new Date().toISOString(),
-    cfg, moves, cardio,
+    cfg, moves, cardio, warmup,
     act: actMap, coverage: cov,
     minutes: Math.round(mins),
     title: sessionTitle(cfg, moves),
     trimmed: cfg.count - moves.length,
     caughtUp: picked.map(pk => pk.x).reduce((a2,x) => a2.concat(x.pri.filter(m => (debt[m]||0) > 0.7)), [])
                 .filter((v,i,arr) => arr.indexOf(v) === i).slice(0,4),
+    xp: 0
+  };
+}
+/* Sets, reps and rest for an ordered pick list. Shared by generate() and
+   generateFixed(), so a split day you built by hand is dosed exactly the way
+   a rolled one is. */
+function prescribe(picked, cfg){
+  return picked.map((pk, i) => {
+    const x = pk.x;
+    const sec = x.unit === "sec";
+    const base = sec ? CORE_SEC[cfg.effort] : SCHEME[x.cls][cfg.effort];
+    const sch = Object.assign({}, SCHEME[x.cls][cfg.effort], base);
+    return {
+      i:i+1, id:x.id, x, reason:pk.reason,
+      sets:sch.s, reps:sch.r, rest:sch.rest, rpe:sch.rpe, tempo:sch.tempo, note:sch.note,
+      unit:x.unit||"reps", each:!!x.uni,
+      /* to-failure belongs on isolation and accessory work, not heavy compounds */
+      failure: !!cfg.failureOn && (x.cls === "iso" || x.cls === "acc") && x.unit !== "sec",
+      doneSets:[], weight:"", claimed:false
+    };
+  });
+}
+/* A split day built from your own movement list: those movements, in your
+   order, and nothing the generator would have added. The only judgement call
+   is the gym — a movement the floor can't do is swapped for the closest one
+   it can (same pattern, overlapping muscles), and the reason says so. The
+   result is shaped exactly like generate()'s, so the sheet, the watch and the
+   log treat it as any other session. */
+function generateFixed(cfg, ids){
+  normCfg(cfg);
+  if(!Array.isArray(cfg.focus) || !cfg.focus.length) cfg.focus = ["full"];
+  const rnd = mulberry(cfg.seed);
+  const avail = availFor(cfg).slice();
+  const lim = state.limits || [];
+  const has = x => fits(x, cfg, avail) && !blockedBy(x, lim);
+  const g = gymOf(cfg);
+  const where = g ? g.name : normLoc(cfg.loc) === "public" ? "a public gym" : "your private kit";
+  const listed = new Set(ids);
+  const picked = [], used = new Set(), dropped = [];
+  for(const id of ids){
+    if(picked.length >= limitsOf().moves) break;
+    const x = XMAP[id];
+    if(!x || x.cls === "cardio" || used.has(x.id)) continue;
+    if(has(x)){ picked.push({x, reason:"On your split."}); used.add(x.id); continue; }
+    const missing = x.eq.filter(t => avail.indexOf(t) < 0).map(t => EQUIP[t] ? EQUIP[t].n.toLowerCase() : t);
+    let best = null, bs = -1;
+    for(const y of X){
+      if(y.custom || y.cls === "cardio" || used.has(y.id) || listed.has(y.id) || y.pat !== x.pat || !has(y)) continue;
+      const ov = y.pri.filter(m => x.pri.indexOf(m) >= 0).length;
+      if(!ov) continue;
+      const sc = ov * 10 + (y.cls === x.cls ? 3 : 0) + rnd();
+      if(sc > bs){ bs = sc; best = y; }
+    }
+    if(best){
+      picked.push({x:best, reason:"Swapped in for " + x.n + " — " + where +
+        (missing.length ? " doesn't have " + missing.join(", ") : " rules it out") + "."});
+      used.add(best.id);
+    }
+    else dropped.push(x.n);         /* nothing here can stand in: say so on the sheet */
+  }
+  const moves = prescribe(picked, cfg);
+  const focusKeys = cfg.focus;
+  const wholeBody = focusKeys.includes("full");
+  const targets = new Set();
+  focusKeys.forEach(k => FOCUS[k] && FOCUS[k].m.forEach(m => targets.add(m)));
+  const cardio = cfg.cardioOn ? buildCardio(avail, cfg.cstyle, cfg.effort, rnd, cfg.tmins) : null;
+  const all = cardio ? moves.concat([{x:cardio.x}]) : moves;
+  const actMap = activationOf(all);
+  const cov = coverageOf(actMap, wholeBody ? null : targets);
+  let mins = 8;
+  for(const m of moves){
+    const rp = parseInt(m.reps) || 12;
+    const work = m.unit === "sec" ? rp : rp * 3.5 * (m.each ? 2 : 1);
+    mins += m.sets * (work + m.rest) / 60;
+  }
+  if(cardio) mins += cardio.mins;
+  const warmup = cfg.warmup === false ? null : buildWarmup(cfg, focusKeys, avail, mulberry((cfg.seed ^ 0x5eed) | 0), cardio, moves.map(m => m.id));
+  if(warmup) mins += warmup.mins - 4;
+  return {
+    id: "s"+Date.now(),
+    date: new Date().toISOString(),
+    cfg, moves, cardio, warmup,
+    act: actMap, coverage: cov,
+    minutes: Math.round(mins),
+    title: sessionTitle(cfg, moves),
+    trimmed: 0, caughtUp: [], fixed: ids.filter(id => XMAP[id]).slice(0, 40),
+    dropped, droppedWhere: where,
     xp: 0
   };
 }
@@ -5381,7 +5707,11 @@ const LEGACY_KEY = "liftedai.v2", LEGACY_OLD_KEY = "liftedai.v1";
 const PROFILE_FIELDS = ["name","color","equip","customEquip","gymPhoto","xp","streak",
                         "freezes","lastDay","history","badges","limits","cfg","session",
                         "rewards","redeemed","calView","prs","prPick","unit","lastWeight","load","body",
-                        "week","savedSplits","boardScope","offDays","reviewAsk"];
+                        "week","savedSplits","boardScope","offDays","reviewAsk",
+                        /* remind and health were set but never listed here, so save()
+                           dropped them and the training time reset on every launch */
+                        "remind","health",
+                        "gyms","privateGeo","geo","splitDraft","gymSeeded"];
 const PROFILE_COLORS = ["var(--p25)","var(--p20)","var(--p15)","var(--p10)"];
 /* Movement limitations. Each one names the muscles and patterns to keep out of
    a session, so ticking a box changes what gets generated rather than just
@@ -5408,7 +5738,7 @@ function blockedBy(x, limits){
   }
   return false;
 }
-const DEFAULT_CFG = {loc:"home", count:5, effort:2, focus:["full"], compounds:[], cardioOn:false, cstyle:"intervals", failureOn:false, preset:null};
+const DEFAULT_CFG = {loc:"private", gym:null, bw:true, warmup:true, count:5, effort:2, focus:["full"], compounds:[], cardioOn:false, cstyle:"intervals", failureOn:false, preset:null};
 
 function blankProfile(name, color){
   return {name:name||"You", color:color||PROFILE_COLORS[0],
@@ -5417,6 +5747,7 @@ function blankProfile(name, color){
           rewards:[], redeemed:[], calView:"month",
           prs:[], prPick:null, unit:"lb", lastWeight:{}, load:{}, body:{}, week:null, savedSplits:[], boardScope:"global",
           offDays:[],
+          gyms:[], privateGeo:null, geo:{on:false, auth:null}, splitDraft:null,
           cfg:Object.assign({}, DEFAULT_CFG), session:null};
 }
 let vault = {v:2, active:"p1", theme:null, plan:null, firstUse:null, auth:null, cloud:null, profiles:{}};
@@ -5642,8 +5973,23 @@ function unpackSession(sess){
 function migrateProfile(p){
   const b = blankProfile(p.name, p.color);
   const out = Object.assign(b, p);
-  out.cfg = Object.assign({}, DEFAULT_CFG, p.cfg || {});
-  if(out.cfg.loc === "basement") out.cfg.loc = "home";      /* renamed after v1 */
+  /* home, basement and body all became Private; bodyweight became its own switch */
+  out.cfg = normCfg(Object.assign({}, DEFAULT_CFG, p.cfg || {}));
+  /* Saved gyms arrived with Private/Public. An existing profile gets the Snap
+     Fitness preset once, and Public points at it, because that is the gym this
+     app was built around. "🌎 Public" (any gym) stays one pick away. */
+  if(!Array.isArray(p.gyms)){
+    out.gyms = [JSON.parse(JSON.stringify(GYM_PRESETS[0]))];
+    out.gymSeeded = true;
+    out.cfg.gym = GYM_PRESETS[0].id;
+  }else{
+    out.gyms = p.gyms.filter(g => g && typeof g.id === "string").map(g => Object.assign(
+      {name:"My gym", equip:[], note:"", geo:null}, g,
+      {equip:Array.isArray(g.equip) ? g.equip.filter(e => EQUIP[e]) : []}));
+  }
+  if(out.privateGeo === undefined) out.privateGeo = null;
+  if(!out.geo || typeof out.geo !== "object") out.geo = {on:false, auth:null};
+  if(out.splitDraft === undefined) out.splitDraft = null;
   if(!Array.isArray(out.customEquip)) out.customEquip = [];
   if(!Array.isArray(out.equip) || !out.equip.length) out.equip = HOME_DEFAULT.slice();
   if(!Array.isArray(out.history)) out.history = [];
@@ -5658,9 +6004,24 @@ function migrateProfile(p){
   if(!out.load || typeof out.load !== "object") out.load = {};
   if(!out.body || typeof out.body !== "object") out.body = {};
   if(!Array.isArray(out.savedSplits)) out.savedSplits = [];
+  /* split v2: a movement list per day next to the focus, which gym, and
+     whether arriving there forges the day */
+  out.savedSplits.forEach((sp, i) => {
+    if(!sp || Array.isArray(sp.moves)) return;
+    sp.moves = [null,null,null,null,null,null,null];
+    if(sp.gym === undefined) sp.gym = null;
+    if(sp.arrive === undefined) sp.arrive = true;
+    if(!sp.id) sp.id = "sp" + i + Date.now().toString(36);
+  });
+  if(out.week && !Array.isArray(out.week.moves)){
+    out.week.moves = [null,null,null,null,null,null,null];
+    if(out.week.gym === undefined) out.week.gym = null;
+    if(out.week.arrive === undefined) out.week.arrive = true;
+  }
   if(out.week && Array.isArray(out.week.days))
-    out.week.days.forEach(d => { if(d.session) unpackSession(d.session); });
+    out.week.days.forEach(d => { if(d.session){ unpackSession(d.session); normCfg(d.session.cfg); } });
   out.session = unpackSession(out.session);
+  if(out.session) normCfg(out.session.cfg);
   return out;
 }
 function load(){
@@ -6197,6 +6558,15 @@ function settingsMarkup(){
               : `<button class="btn primary" type="button" id="remindGo">Turn on</button>`)
           : `<span class="permstate">iOS build only</span>`}</div>
       ${remindOn() ? remindEditor() : ""}
+      <div class="permrow"><b>Gym arrival</b><small>${geoPlugin()
+        ? "When you walk into a pinned gym, Fatcamp tells you — and forges today's split day if one is planned."
+        : "When you walk into a pinned gym, Fatcamp tells you — and forges today's split day if one is planned. Available in the iOS app."}</small>
+        ${geoPlugin()
+          ? (geoOn()
+              ? `<button class="btn ghost" type="button" id="geoOff">Turn off</button>`
+              : `<button class="btn primary" type="button" id="geoGo">Turn on</button>`)
+          : `<span class="permstate">iOS build only</span>`}</div>
+      ${geoPlugin() && geoOn() ? `<p class="signnote" id="geoNote">${esc(geoNote())}</p>` : ""}
     </div>
   </div>`;
 }
@@ -6225,8 +6595,8 @@ function remindEditor(){
 }
 /* how much of the library survives the current limitations, for the note above */
 function poolLeft(){
-  const avail = availFor(state.cfg.loc);
-  return X.filter(x => x.cls !== "cardio" && !x.custom && x.eq.every(t => avail.includes(t))
+  const avail = availFor(state.cfg);
+  return X.filter(x => x.cls !== "cardio" && !x.custom && fits(x, state.cfg, avail)
                        && !blockedBy(x, state.limits || [])).length;
 }
 function wireSettings(){
@@ -6258,6 +6628,17 @@ function wireSettings(){
       rg.disabled = false; rg.textContent = "Turn on";
       toast("Reminders unavailable", e.message || "Could not schedule.", "");
     }
+  });
+  const gg = $("#geoGo");
+  if(gg) gg.addEventListener("click", async () => {
+    gg.disabled = true; gg.textContent = "Asking…";
+    await geoTurnOn();
+    renderProfileDlg();
+  });
+  const gf = $("#geoOff");
+  if(gf) gf.addEventListener("click", async () => {
+    await geoTurnOff(); renderProfileDlg();
+    toast("Gym arrival off", "Fatcamp has stopped watching for your gyms.", "");
   });
   const ro = $("#remindOff");
   if(ro) ro.addEventListener("click", async () => {
@@ -6309,6 +6690,7 @@ function renderProfileDlg(){
   $("#pBody").innerHTML = `
     ${accountMarkup()}
     ${settingsMarkup()}
+    ${gymListMarkup()}
     <div class="eqsec">
       <p class="eyebrow">Who's lifting</p>
       <div class="plist">
@@ -6365,6 +6747,7 @@ function renderProfileDlg(){
   renderPRs();
   wireAccount();
   wireSettings();
+  wireGymList();
   $$("#pBody [data-switch]").forEach(b => b.addEventListener("click", () => {
     switchProfile(b.dataset.switch); renderProfileDlg(); renderProfileBtn();
   }));
@@ -6511,8 +6894,8 @@ function applyPreset(k){
   c.failureOn = !!p.failure && limitsOf().failure;
   c.count = Math.min(c.count, limitsOf().moves);
   /* auto-pick the compounds this kit can actually support */
-  const avail = availFor(c.loc);
-  const bigs = X.filter(x => x.big && x.eq.every(t => avail.includes(t)));
+  const avail = availFor(c);
+  const bigs = X.filter(x => x.big && fits(x, c, avail));
   const seen = new Set(); const chosen = [];
   const order = ["squat","hinge","push_h","pull_h","push_v","pull_v","lunge","hip"];
   for(const pat of order){
@@ -6540,12 +6923,15 @@ function renderFocus(){
   }));
 }
 function renderCompounds(){
-  const avail = availFor(state.cfg.loc);
+  const avail = availFor(state.cfg);
   const bigs = X.filter(x => x.big).sort((a,b) => patOrd(a.pat)-patOrd(b.pat) || a.n.localeCompare(b.n));
   $("#compoundChips").innerHTML = bigs.map(x => {
-    const ok = x.eq.every(t => avail.includes(t));
+    const ok = fits(x, state.cfg, avail);
+    const why = ok ? esc(x.eq.map(t=>EQUIP[t].n).join(" · "))
+              : x.eq.every(t => avail.includes(t)) ? "Bodyweight is excluded"
+              : "Needs "+esc(x.eq.map(t=>EQUIP[t].n).join(" + "));
     return `<button class="chip sm" type="button" data-comp="${x.id}" ${ok?"":"disabled style=\"opacity:.32;cursor:not-allowed\""}
-      aria-pressed="${state.cfg.compounds.includes(x.id)}" title="${ok?esc(x.eq.map(t=>EQUIP[t].n).join(" · ")):"Needs "+esc(x.eq.map(t=>EQUIP[t].n).join(" + "))}">${x.n}</button>`;
+      aria-pressed="${state.cfg.compounds.includes(x.id)}" title="${why}">${x.n}</button>`;
   }).join("");
   $$("#compoundChips .chip").forEach(b => b.addEventListener("click", () => {
     if(b.disabled) return;
@@ -6588,16 +6974,22 @@ function paintGroupSummaries(){
   }
   if(e){
     const bits = [];
+    if(state.cfg.warmup !== false) bits.push("Warm-up");
     if(state.cfg.failureOn) bits.push("Failure on");
     if(state.cfg.cardioOn)  bits.push("Cardio on");
-    e.textContent = bits.length ? bits.join(" · ") : "Both off";
+    e.textContent = bits.length ? bits.join(" · ") : "All off";
   }
 }
 function syncControls(){
   try{ paintGroupSummaries(); }catch(e){}
   const c = state.cfg;
   $$("#presets .preset").forEach(b => b.setAttribute("aria-pressed", String(c.preset === b.dataset.preset)));
-  $$("#locSeg button").forEach(b => b.setAttribute("aria-pressed", String(c.loc === b.dataset.loc)));
+  const where = normLoc(c.loc), gym = gymOf(c);
+  $$("#locSeg button").forEach(b => b.setAttribute("aria-pressed", String(where === b.dataset.loc)));
+  $$("#askLocSeg button").forEach(b => b.setAttribute("aria-pressed", String(where === b.dataset.askloc)));
+  paintGymPickers(c);
+  const bwOn = $("#bwOn");
+  if(bwOn){ bwOn.checked = c.bw !== false; $("#bwLab").textContent = c.bw !== false ? "Include bodyweight" : "Exclude bodyweight"; }
   $$("#focusChips .chip").forEach(b => b.setAttribute("aria-pressed", String(c.focus.includes(b.dataset.focus))));
   $$("#compoundChips .chip").forEach(b => b.setAttribute("aria-pressed", String(c.compounds.includes(b.dataset.comp))));
   $$("#cardioChips .chip").forEach(b => b.setAttribute("aria-pressed", String(c.cstyle === b.dataset.cs)));
@@ -6612,12 +7004,15 @@ function syncControls(){
   $("#effortNote").textContent = EFFORT_NOTE[c.effort];
   $("#cardioOn").checked = c.cardioOn;
   $("#failureOn").checked = !!c.failureOn;
-  $("#editEquip").style.display = c.loc === "home" ? "" : "none";
-  const avail = availFor(c.loc);
+  if($("#warmOn")) $("#warmOn").checked = c.warmup !== false;
+  const ee = $("#editEquip");
+  ee.style.display = where === "public" && !gym ? "none" : "";
+  ee.textContent = where === "private" ? "Edit your private kit" : gym ? "Edit this gym" : "";
   $("#locNote").textContent =
-    c.loc === "public" ? "Full commercial gym. Racks, cables, machines and conditioning gear are all fair game."
-  : c.loc === "body"   ? "You and the floor, nowhere in particular. No lat or biceps work is possible without something to hang from — everything else is on the table."
-  : state.equip.length+" pieces of kit on hand — the generator will not prescribe anything you can't load.";
+    (where === "private" ? state.equip.length+" pieces of kit on hand — the generator will not prescribe anything you can't load."
+    : gym ? availFor(c).length+" pieces on the floor at "+gym.name+" — only what's there gets prescribed."
+    : "Any commercial gym. Racks, cables, machines and conditioning gear are all fair game.")
+    + (c.bw === false ? " Bodyweight movements are excluded." : "");
   const slots = c.count - c.compounds.length;
   $("#mSlot").textContent = c.compounds.length
     ? c.compounds.length+" locked in, "+Math.max(0,slots)+" for the generator to fill"
@@ -6626,17 +7021,58 @@ function syncControls(){
     ? PRESETS[c.preset].n+" loaded<br><span style=\"color:var(--ink-3)\">tune anything below</span>"
     : "Custom criteria";
   const foc = c.focus.map(k => FOCUS[k].n).join(" + ");
-  $("#forgeMeta").innerHTML = esc(foc)+" · "+c.count+" movements<br>"+EFFORT_N[c.effort]+(c.cardioOn?" · + "+CSTYLE[c.cstyle].n:"")+(c.failureOn?" · to failure":"");
+  $("#forgeMeta").innerHTML = esc(locLabel(c))+" · "+esc(foc)+" · "+c.count+" movements<br>"+EFFORT_N[c.effort]+(c.cardioOn?" · + "+CSTYLE[c.cstyle].n:"")+(c.failureOn?" · to failure":"");
   renderCompounds();
 }
 
 /* controls: location, stepper, effort, cardio */
-$$("#locSeg button").forEach(b => b.addEventListener("click", () => {
-  state.cfg.loc = b.dataset.loc; state.cfg.preset = null;
-  const avail = availFor(state.cfg.loc);
-  state.cfg.compounds = state.cfg.compounds.filter(id => XMAP[id].eq.every(t => avail.includes(t)));
+/* Where you'll be. The Workload selector and the pill in the ask box are two
+   views of the same cfg.loc / cfg.gym, so both go through here. */
+function setWhere(loc, gym){
+  const c = state.cfg;
+  c.loc = normLoc(loc);
+  if(gym !== undefined) c.gym = gym || null;
+  c.preset = null;
+  dropUnfit();
   syncControls(); save();
-}));
+}
+/* pinned lifts that the new place or the bodyweight switch rules out */
+function dropUnfit(){
+  const c = state.cfg, avail = availFor(c);
+  c.compounds = c.compounds.filter(id => XMAP[id] && fits(XMAP[id], c, avail));
+}
+function gymOptions(c, anyLabel){
+  const gs = state.gyms || [];
+  return `<option value="">${esc(anyLabel)}</option>` +
+    gs.map(g => `<option value="${esc(g.id)}" ${c.gym === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("");
+}
+function paintGymPickers(c){
+  const pub = normLoc(c.loc) === "public", gs = state.gyms || [];
+  const cur = gymOf(c) ? c.gym : "";
+  const gp = $("#gymPick");
+  if(gp){
+    gp.hidden = !pub;
+    gp.innerHTML = gymOptions(c, "Any public gym") + `<option value="__new">+ Add a gym…</option>`;
+    gp.value = cur;
+  }
+  const ag = $("#askGym");
+  if(ag){
+    ag.hidden = !(pub && gs.length);
+    ag.innerHTML = gymOptions(c, "Any gym");
+    ag.value = cur;
+  }
+}
+$$("#locSeg button").forEach(b => b.addEventListener("click", () => setWhere(b.dataset.loc)));
+$$("#askLocSeg button").forEach(b => b.addEventListener("click", () => setWhere(b.dataset.askloc)));
+$("#gymPick").addEventListener("change", e => {
+  if(e.target.value === "__new"){ e.target.value = gymOf(state.cfg) ? state.cfg.gym : ""; openKit(addGym().id); return; }
+  setWhere("public", e.target.value || null);
+});
+$("#askGym").addEventListener("change", e => setWhere("public", e.target.value || null));
+$("#bwOn").addEventListener("change", e => {
+  state.cfg.bw = e.target.checked; state.cfg.preset = null;
+  dropUnfit(); syncControls(); save();
+});
 $("#mUp").addEventListener("click",   () => {
   const cap = limitsOf().moves;
   if(state.cfg.count >= cap){
@@ -6648,6 +7084,7 @@ $("#mUp").addEventListener("click",   () => {
 $("#mDown").addEventListener("click", () => { state.cfg.count = Math.max(Math.max(1,state.cfg.compounds.length), state.cfg.count-1); state.cfg.preset=null; syncControls(); save(); });
 $("#effort").addEventListener("input", e => { state.cfg.effort = +e.target.value; state.cfg.preset=null; syncControls(); save(); });
 $("#cardioOn").addEventListener("change", e => { state.cfg.cardioOn = e.target.checked; state.cfg.preset=null; syncControls(); save(); });
+$("#warmOn").addEventListener("change", e => { state.cfg.warmup = e.target.checked; syncControls(); save(); });
 $("#failureOn").addEventListener("change", e => {
   if(e.target.checked && !limitsOf().failure){
     e.target.checked = false;
@@ -6757,8 +7194,88 @@ const PHOTO_PROMPT =
 "Reply with a plain comma-separated list and nothing else — no sentences, no explanation. " +
 "Use common names, for example: squat rack, barbell, adjustable dumbbells, flat bench, pull-up bar, kettlebell, resistance bands.";
 
-/* ------------------------------------------------------------ kit editor */
+/* ------------------------------------------------------------ kit editor
+   One editor for two kinds of list: your private kit (state.equip, plus the
+   photo and the free-typed extras) and any saved gym (its name, its pin and
+   its own equipment). kitMode says which is open. */
 const dlg = $("#equipDlg");
+let kitMode = "private";
+function kitGym(){ return kitMode === "private" ? null : (state.gyms || []).find(g => g.id === kitMode) || null; }
+function kitEquip(){ const g = kitGym(); return g ? g.equip : state.equip; }
+function setKitEquip(list){
+  const g = kitGym();
+  if(g){ g.equip = list; g.updated = new Date().toISOString(); }
+  else state.equip = list;
+}
+function openKit(mode){
+  kitMode = mode || "private";
+  if(kitMode !== "private" && !kitGym()) kitMode = "private";
+  renderKit();
+  if(!dlg.open) dlg.showModal();
+}
+/* A new gym starts as a typical commercial floor, because ticking off what a
+   gym lacks is quicker than ticking on everything it has. */
+const GYM_START = ["bw","bench","incline","rack","barbell","ezbar","dumbbell","kettlebell","pullupbar","dipbar",
+                   "bands","abwheel","box","cable","machine","smith","legpress","treadmill","bike","rower","jumprope"];
+function addGym(preset){
+  state.gyms = state.gyms || [];
+  const g = preset ? JSON.parse(JSON.stringify(preset))
+          : {id:"g_" + Date.now().toString(36) + Math.floor(Math.random()*1e3).toString(36),
+             name:"My gym", equip:GYM_START.slice(), note:"", geo:null};
+  g.updated = new Date().toISOString();
+  state.gyms.push(g);
+  save();
+  return g;
+}
+function deleteGym(id){
+  const g = (state.gyms || []).find(x => x.id === id);
+  if(!g || !confirm("Delete “" + g.name + "”? Its equipment list and map pin go with it.")) return false;
+  state.gyms = state.gyms.filter(x => x.id !== id);
+  if(state.cfg.gym === id) state.cfg.gym = null;
+  dropUnfit();
+  save(); syncControls(); paintGymList();
+  if(typeof geoSync === "function") geoSync();
+  return true;
+}
+function geoPlugin(){
+  const C = window.Capacitor;
+  if(!(C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin)) return null;
+  /* an older native build without GeoPlugin: behave like the web build */
+  if(typeof C.isPluginAvailable === "function" && !C.isPluginAvailable("Geo")) return null;
+  if(!window._geoProxy) window._geoProxy = C.registerPlugin("Geo");
+  return window._geoProxy;
+}
+function geoLine(geo){
+  return geo ? "📍 " + (geo.name || "Pinned") + " · " + (geo.radius | 0) + " m" : "Not pinned yet";
+}
+/* Drop a pin for a place: a gym id, or "private" for the private kit.
+   Shared by the gym editor and the split/week pickers, so a pin set from
+   either is the same pin. Resolves true when something was saved. */
+async function pinPlace(target){
+  const G = geoPlugin();
+  if(!G || !G.pickLocation){ toast("The map is in the iOS app", "Pin this gym from Fatcamp on your iPhone.", ""); return false; }
+  const g = target && target !== "private" ? (state.gyms || []).find(x => x.id === target) || null : null;
+  if(target !== "private" && !g) return false;
+  const cur = g ? g.geo : state.privateGeo;
+  let r;
+  try{ r = await G.pickLocation(cur ? {lat:cur.lat, lon:cur.lon, radius:cur.radius, name:cur.name}
+                                    : {name:g ? g.name : "Private"}); }
+  catch(e){ toast("Couldn't open the map", (e && e.message) || "Try again in a moment.", ""); return false; }
+  if(!r || r.cancelled || !isFinite(+r.lat) || !isFinite(+r.lon)) return false;
+  const geo = {lat:+r.lat, lon:+r.lon, radius:Math.max(75, Math.min(400, Math.round(+r.radius || 150))),
+               name:String(r.name || r.address || (g ? g.name : "Private")).slice(0, 80)};
+  if(g){ g.geo = geo; g.updated = new Date().toISOString(); } else state.privateGeo = geo;
+  save();
+  if(typeof geoSync === "function") geoSync();
+  /* a pin does nothing until arrivals are on — say so once, with the switch on the toast */
+  if(typeof geoOn === "function" && !geoOn())
+    toast("Pinned", "Turn on Gym arrival and Fatcamp notices when you walk in.", "", {label:"Turn on", fn:geoTurnOn});
+  return true;
+}
+async function pinKit(){
+  const g = kitGym();
+  if(await pinPlace(g ? g.id : "private")){ renderKit(); paintGymList(); }
+}
 function eqGroups(){
   const groups = {};
   for(const id of EQUIP_IDS) (groups[EQUIP[id].g] = groups[EQUIP[id].g] || []).push(id);
@@ -6766,7 +7283,26 @@ function eqGroups(){
 }
 function renderKit(){
   const groups = eqGroups();
+  const g = kitGym(), have = kitEquip();
+  const conf = g && g.confirmed ? g.confirmed : null;
+  $("#eqTitle").textContent = g ? g.name : "Your private kit";
   $("#eqBody").innerHTML = `
+    ${g ? `<div class="eqsec">
+      <p class="eyebrow">Gym name</p>
+      <div><input id="gymName" class="wt pname" maxlength="48" value="${esc(g.name)}" aria-label="Gym name"
+        style="width:100%;max-width:420px"></div>
+      ${g.note ? `<p class="sub" style="margin-top:8px">${esc(g.note)}</p>` : ""}
+      ${conf ? `<p class="sub"><span class="conf">✓</span> confirmed at this club · the rest is likely, not verified</p>` : ""}
+    </div>` : ""}
+    <div class="eqsec">
+      <p class="eyebrow">On the map</p>
+      <p class="sub">${g ? "Pin it and Fatcamp knows when you've walked in."
+                         : "Pin your private space too, if you want arrivals there noticed."}</p>
+      <div class="photorow">
+        <button class="btn" id="gymGeoBtn" type="button">${(g ? g.geo : state.privateGeo) ? "Move the pin" : "Pin it on the map"}</button>
+        <span class="sub" id="gymGeoLab">${esc(geoLine(g ? g.geo : state.privateGeo))}</span>
+      </div>
+    </div>
     <div class="eqsec">
       <p class="eyebrow">Add by typing</p>
       <p class="sub">Commas or new lines. Paste a whole list and it will sort itself out.</p>
@@ -6778,7 +7314,7 @@ function renderKit(){
       <p class="eqresult" id="eqResult"></p>
     </div>
 
-    <div class="eqsec">
+    ${g ? "" : `<div class="eqsec">
       <p class="eyebrow">Read it off a photo</p>
       <p class="sub">Fatcamp runs entirely on your device with no internet, so it can't look at
         the photo itself. Keep the photo here as your reference and tick things off against it —
@@ -6790,27 +7326,29 @@ function renderKit(){
         <button class="btn ghost" id="eqPrompt" type="button" ${state.gymPhoto ? "" : "disabled"}>Copy prompt for Claude</button>
       </div>
       ${state.gymPhoto ? `<img class="gymphoto" src="${state.gymPhoto}" alt="Your gym">` : ""}
-    </div>
+    </div>`}
 
     <div class="eqsec">
-      <p class="eyebrow">Everything you have <span id="eqCount"></span></p>
-      ${Object.entries(groups).map(([g,ids]) => `
-        <div class="eqgroup"><p class="eqg">${g}</p><div class="chips">
+      <p class="eyebrow">${g ? "What's on the floor" : "Everything you have"} <span id="eqCount"></span></p>
+      ${Object.entries(groups).map(([gn,ids]) => `
+        <div class="eqgroup"><p class="eqg">${gn}</p><div class="chips">
         ${ids.map(id => `<button class="chip sm" type="button" data-eq="${id}"
-            aria-pressed="${state.equip.includes(id)}">${EQUIP[id].n}</button>`).join("")}
+            aria-pressed="${have.includes(id)}">${EQUIP[id].n}${conf && conf.includes(id) ? '<span class="conf" aria-label="confirmed">✓</span>' : ""}</button>`).join("")}
         </div></div>`).join("")}
-      <div class="eqgroup" id="customWrap" ${state.customEquip.length ? "" : "hidden"}>
+      <div class="eqgroup" id="customWrap" ${!g && state.customEquip.length ? "" : "hidden"}>
         <p class="eqg">Yours, noted</p>
         <p class="sub">Kept on your list. No exercises in the library use these yet, so they
           won't change what gets generated.</p>
         <div class="chips" id="customChips"></div>
       </div>
-    </div>`;
+    </div>
+    ${g ? `<div class="eqsec"><button class="btn ghost" id="gymDel" type="button">Delete gym</button></div>` : ""}`;
 
   $$("#eqBody .chip[data-eq]").forEach(b => b.addEventListener("click", () => {
     const id = b.dataset.eq, on = b.getAttribute("aria-pressed") === "true";
     b.setAttribute("aria-pressed", String(!on));
-    state.equip = on ? state.equip.filter(e => e !== id) : state.equip.concat([id]);
+    const cur = kitEquip();
+    setKitEquip(on ? cur.filter(e => e !== id) : cur.concat([id]));
     afterKitChange();
   }));
   renderCustom();
@@ -6818,15 +7356,26 @@ function renderKit(){
   $("#eqText").addEventListener("keydown", e => {
     if(e.key === "Enter" && (e.metaKey || e.ctrlKey)) addTyped();
   });
-  $("#eqPhoto").addEventListener("change", onPhoto);
-  const cl = $("#eqPhotoClear");
-  if(cl) cl.addEventListener("click", () => { state.gymPhoto = null; save(); renderKit(); });
-  $("#eqPrompt").addEventListener("click", copyPrompt);
+  $("#gymGeoBtn").addEventListener("click", pinKit);
+  if(g){
+    $("#gymName").addEventListener("input", e => {
+      g.name = e.target.value.trim().slice(0, 48) || "My gym";
+      $("#eqTitle").textContent = g.name;
+      save(); syncControls(); paintGymList();
+      if(g.geo && typeof geoSync === "function") geoSync();   /* the notification names the region */
+    });
+    $("#gymDel").addEventListener("click", () => { if(deleteGym(g.id)) dlg.close(); });
+  }else{
+    $("#eqPhoto").addEventListener("change", onPhoto);
+    const cl = $("#eqPhotoClear");
+    if(cl) cl.addEventListener("click", () => { state.gymPhoto = null; save(); renderKit(); });
+    $("#eqPrompt").addEventListener("click", copyPrompt);
+  }
   updateCount();
 }
 function renderCustom(){
   const wrap = $("#customWrap");
-  wrap.hidden = !state.customEquip.length;
+  wrap.hidden = kitGym() || !state.customEquip.length;
   $("#customChips").innerHTML = state.customEquip.map((c,i) =>
     `<button class="chip sm custom" type="button" data-ci="${i}" aria-pressed="true"
        title="Remove">${esc(c)} <span aria-hidden="true">×</span></button>`).join("");
@@ -6836,24 +7385,25 @@ function renderCustom(){
 }
 function updateCount(){
   const el2 = $("#eqCount");
-  if(el2) el2.textContent = state.equip.length + " on hand";
+  if(el2) el2.textContent = kitEquip().length + (kitGym() ? " pieces" : " on hand");
 }
 function afterKitChange(){
-  if(!state.equip.includes("bw")) state.equip.push("bw");
-  state.cfg.compounds = state.cfg.compounds.filter(id => XMAP[id].eq.every(t => state.equip.includes(t)));
-  save(); syncControls(); updateCount();
+  if(!kitEquip().includes("bw")) kitEquip().push("bw");
+  dropUnfit();
+  save(); syncControls(); updateCount(); paintGymList();
 }
 function addTyped(){
   const box = $("#eqText"), res = $("#eqResult");
   const {found, unknown} = parseEquipment(box.value);
   if(!found.length && !unknown.length){ res.textContent = "Nothing to add yet — type what you've got."; return; }
-  const added = found.filter(id => !state.equip.includes(id));
-  state.equip = state.equip.concat(added);
-  const newCustom = unknown.filter(u => !state.customEquip.some(c => norm(c) === norm(u)));
+  const added = found.filter(id => !kitEquip().includes(id));
+  setKitEquip(kitEquip().concat(added));
+  /* free-typed extras belong to the private kit; a gym just ignores them */
+  const newCustom = kitGym() ? [] : unknown.filter(u => !state.customEquip.some(c => norm(c) === norm(u)));
   state.customEquip = state.customEquip.concat(newCustom);
   afterKitChange();
   $$("#eqBody .chip[data-eq]").forEach(b =>
-    b.setAttribute("aria-pressed", String(state.equip.includes(b.dataset.eq))));
+    b.setAttribute("aria-pressed", String(kitEquip().includes(b.dataset.eq))));
   renderCustom();
   box.value = "";
   const bits = [];
@@ -6899,16 +7449,66 @@ function copyPrompt(){
             toast("Copy it from the box", "Your browser blocked the clipboard, so the prompt is in the text box.", ""); }
   );
 }
-$("#editEquip").addEventListener("click", () => { renderKit(); dlg.showModal(); });
+$("#editEquip").addEventListener("click", () => {
+  const g = gymOf(state.cfg);
+  openKit(normLoc(state.cfg.loc) === "public" && g ? g.id : "private");
+});
+dlg.addEventListener("close", () => { syncControls(); paintGymList(); });
+
+/* Profile → Your gyms. A row per saved gym; tapping one opens the editor. */
+function gymListMarkup(){
+  return `<div class="eqsec">
+      <p class="eyebrow">Your gyms</p>
+      <p class="sub">Saved gyms carry their own equipment, so 🌎 Public can mean the one you
+        actually walk into. Plain Public still means any commercial gym.</p>
+      <div class="plist" id="gymList"></div>
+      <div class="prow-actions">
+        <button class="btn" id="gymAdd" type="button">Add a gym</button>
+        <button class="btn ghost" id="gymAddSnap" type="button" style="display:none">Add Snap Fitness — East Aurora</button>
+      </div>
+    </div>`;
+}
+function paintGymList(){
+  const host = $("#gymList"); if(!host) return;
+  const gs = state.gyms || [];
+  host.innerHTML = gs.length ? gs.map(g => `<div class="prow gymrow" data-gym="${esc(g.id)}">
+      <span class="pmeta"><b>${esc(g.name)}${g.geo ? " 📍" : ""}</b>
+        <small>${(g.equip || []).length} pieces${state.cfg.gym === g.id && normLoc(state.cfg.loc) === "public" ? " · in use" : ""}</small></span>
+      <button class="btn ghost" type="button" data-editgym="${esc(g.id)}">Edit</button>
+    </div>`).join("") : `<p class="sub">None saved yet.</p>`;
+  $$("#gymList [data-editgym]").forEach(b => b.addEventListener("click", () => openKit(b.dataset.editgym)));
+  const snap = $("#gymAddSnap");
+  /* .btn sets display, which beats the hidden attribute */
+  if(snap) snap.style.display = gs.some(g => g.preset === GYM_PRESETS[0].preset || g.id === GYM_PRESETS[0].id) ? "none" : "";
+}
+function wireGymList(){
+  paintGymList();
+  const add = $("#gymAdd"), snap = $("#gymAddSnap");
+  if(add) add.addEventListener("click", () => { const g = addGym(); paintGymList(); openKit(g.id); });
+  if(snap) snap.addEventListener("click", () => {
+    const g = addGym(GYM_PRESETS[0]);
+    paintGymList(); syncControls();
+    toast("Snap Fitness added", "A best guess at the floor — open it and untick anything that isn't there.", "");
+    openKit(g.id);
+  });
+}
 
 /* ------------------------------------------------------------------ toast */
 let toastT = null;
-function toast(title, body, xp){
+/* act = {label, fn} puts one button on the toast (Undo) and holds it a little
+   longer, so there is time to reach it */
+function toast(title, body, xp, act){
   $("#toastTitle").textContent = title;
   $("#toastBody").textContent = body || "";
   $("#toastXp").textContent = xp || "";
-  const t = $("#toast"); t.classList.add("show");
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 4200);
+  const t = $("#toast"), b = $("#toastAct");
+  if(b){
+    b.hidden = !act;
+    b.textContent = act ? act.label : "";
+    b.onclick = act ? () => { t.classList.remove("show"); b.hidden = true; act.fn(); } : null;
+  }
+  t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), act ? 7000 : 4200);
 }
 
 /* -------------------------------------------------------- native haptics
@@ -7656,21 +8256,24 @@ const ASK_WORDNUM = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,
 
 /* What the workload says, in one line, so you can check what it heard. */
 function askSummary(c){
-  const bits = [c.loc === "public" ? "Public gym" : c.loc === "body" ? "Bodyweight" : "Home",
+  const bits = [locLabel(c),
                 c.focus.map(k => FOCUS[k].n).join(" + "),
                 c.count + " movement" + (c.count === 1 ? "" : "s"),
                 EFFORT_N[c.effort]];
   if(c.compounds.length) bits.push(c.compounds.map(id => XMAP[id].n).join(", "));
   if(c.cardioOn) bits.push("+ " + CSTYLE[c.cstyle].n);
   if(c.failureOn) bits.push("to failure");
+  if(c.bw === false) bits.push("no bodyweight");
+  if(c.warmup === false) bits.push("no warm-up");
   return bits.join(" · ");
 }
 
 /* Reads a request into state.cfg and returns true if it understood any of it.
    Each ask is the whole request, not an edit of the last one: anything the
    sentence does not mention goes back to its default, so yesterday's bench
-   press cannot turn up in today's leg day. Where you train is the exception —
-   that is about you, not about this session. */
+   press cannot turn up in today's leg day. Where you train and whether
+   bodyweight work is in are the exceptions — those are about you, not about
+   this session. */
 function askApply(raw){
   const t = " " + String(raw || "").toLowerCase()
     .replace(/[‘’]/g, "'").replace(/[^a-z0-9'\- ]+/g, " ")
@@ -7699,16 +8302,36 @@ function askApply(raw){
     c.failureOn = false; c.preset = null;
   }
 
-  /* where */
-  if(has("bodyweight") || has("body weight") || has("no equipment") || has("no gear") ||
-     has("no gym") || has("nothing") || has("hotel") || has("hotel room") || has("travelling") ||
-     has("traveling") || has("on the road") || has("a park") || has("the park") ||
-     has("outside") || has("anywhere") || has("calisthenics")){ c.loc = "body"; heard++; }
-  else if(has("home") || has("basement") || has("garage") || has("my house") ||
-          has("apartment") || has("at home")){ c.loc = "home"; heard++; }
+  /* where — a place named in the sentence beats the preset pill. A saved gym
+     can be named outright ("at snap"): any word of four letters or more in its
+     name that isn't just "fitness" or "gym". */
+  const GYM_STOP = {fitness:1, club:1, center:1, centre:1, health:1, studio:1, gyms:1};
+  const gymHit = (state.gyms || []).find(g =>
+    String(g.name || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/)
+      .some(w => w.length >= 4 && !GYM_STOP[w] && has(w)));
+  if(has("home") || has("basement") || has("garage") || has("my house") ||
+     has("apartment") || has("at home") || has("private")){ c.loc = "private"; heard++; }
+  else if(gymHit){ c.loc = "public"; c.gym = gymHit.id; heard++; }
   else if(has("public") || has("commercial") || has("the gym") || has("a gym") ||
           has("planet fitness") || has("my gym") || has("real gym")){ c.loc = "public"; heard++; }
-  const avail = availFor(c.loc);
+
+  /* bodyweight — persistent, like where. Exclusion is read first because
+     "no bodyweight" contains "bodyweight". */
+  if(has("no bodyweight") || has("no body weight") || has("without bodyweight") ||
+     has("without body weight") || has("exclude bodyweight") || has("skip bodyweight") ||
+     has("no bodyweight stuff")){ c.bw = false; heard++; }
+  else if(has("bodyweight") || has("body weight") || has("calisthenics") || has("include bodyweight") ||
+          has("no equipment") || has("hotel") || has("a park") || has("the park") || has("park") ||
+          has("outside")){ c.bw = true; heard++; }
+
+  /* warm-up — persistent, like where and bodyweight: the #warmOn switch holds
+     until a sentence says otherwise */
+  if(has("no warm up") || has("no warm-up") || has("no warmup") || has("skip the warm up") ||
+     has("skip the warm-up") || has("skip the warmup") || has("skip warmup") || has("skip warm up") ||
+     has("without a warm up") || has("without a warmup")){ c.warmup = false; heard++; }
+  else if(has("with a warm up") || has("with a warm-up") || has("with a warmup") ||
+          has("warm up first") || has("warm-up first")){ c.warmup = true; heard++; }
+  const avail = availFor(c);
 
   /* Named lifts are read first and then struck out of the sentence, so that
      "back squat" is not also heard as a back day and "barbell row" is not
@@ -7723,7 +8346,7 @@ function askApply(raw){
     if(!words.length) continue;
     words.forEach(w => { rest = rest.replace(rxs(w), " "); });
     const x = XMAP[id];
-    if(x && x.eq.every(t2 => avail.indexOf(t2) >= 0) && comps.indexOf(id) < 0) comps.push(id);
+    if(x && fits(x, c, avail) && comps.indexOf(id) < 0) comps.push(id);
   }
   if(comps.length){ c.compounds = comps.slice(0, 4); heard++; }
   const left = w => rx(w).test(rest);
@@ -7785,7 +8408,7 @@ function askApply(raw){
 
   if(!heard){ state.cfg = before; return false; }
 
-  c.compounds = c.compounds.filter(id => XMAP[id].eq.every(q => avail.indexOf(q) >= 0));
+  c.compounds = c.compounds.filter(id => XMAP[id] && fits(XMAP[id], c, avail));
   c.count = Math.min(Math.max(c.count, c.compounds.length), limitsOf().moves);
   if(c.failureOn && !limitsOf().failure) c.failureOn = false;
   if(heard > (preset ? 1 : 0)) c.preset = null;
@@ -7873,13 +8496,14 @@ function renderSession(animate){
       <div class="top">
         <div>
           <h2>${esc(s.title)}</h2>
-          <div class="sub">${s.fromVideo ? "From your video" : EFFORT_N[s.cfg.effort] + " · " + (s.cfg.loc === "public" ? "Public gym" : s.cfg.loc === "body" ? "Bodyweight" : "Home gym")} · ${s.moves.length} movements${s.cardio ? " + "+esc(s.cardio.styleName.toLowerCase()) : ""}${s.fromVideo && s.rounds > 1 ? " · " + s.rounds + " rounds" : ""}</div>
+          <div class="sub">${s.fromVideo ? "From your video" : EFFORT_N[s.cfg.effort] + " · " + esc(locLabel(s.cfg)) + (s.cfg.bw === false ? " · no bodyweight" : "")} · ${s.moves.length} movements${s.cardio ? " + "+esc(s.cardio.styleName.toLowerCase()) : ""}${s.fromVideo && s.rounds > 1 ? " · " + s.rounds + " rounds" : ""}</div>
           ${s.fromVideo && s.notes ? `<div class="sub note">${esc(s.notes)}</div>` : ""}
+          ${s.dropped && s.dropped.length ? `<div class="sub note">${esc(s.dropped.join(", "))} left out — no stand-in fits ${esc(s.droppedWhere || "this gym")}.</div>` : ""}
           ${s.trimmed > 0 ? `<div class="sub note">Asked for ${s.cfg.count} — your kit and focus only support ${s.moves.length} without repeating or going off-target.</div>` : ""}
           ${(s.caughtUp||[]).length ? `<div class="sub note up">Catching up on ${esc(musList(s.caughtUp))} — the log says you've been skipping ${s.caughtUp.length>1?"them":"it"}.</div>` : ""}
         </div>
         <div class="actions">
-          ${s.fromVideo ? "" : '<button class="btn" id="rerollBtn" type="button">Re-roll</button>'}
+          ${s.fromVideo ? "" : '<button class="btn" id="rerollBtn" type="button" title="Same criteria, a fresh session">↻ Reset</button>'}
           <button class="btn ghost" id="clearBtn" type="button">Discard</button>
         </div>
       </div>
@@ -7922,6 +8546,8 @@ function renderSession(animate){
       </div>
     </div>
 
+    ${s.warmup ? warmBlock(s.warmup, animate) : ""}
+
     <div class="sheet${animate ? " reveal" : ""}" style="animation-delay:.06s">
       <div class="sheet-hd"><span style="width:26px"></span><span class="c1">Movement</span><span>Sets × reps</span><span style="width:22px"></span></div>
       ${s.moves.map(m => moveRow(m)).join("")}
@@ -7934,6 +8560,7 @@ function renderSession(animate){
         <b><span id="doneCount">${doneSets}</span> / ${totalSets} sets logged</b>
         <div class="meter"><i id="progBar" style="width:${totalSets ? (100*doneSets/totalSets) : 0}%"></i></div>
       </div>
+      ${s.fromVideo ? "" : '<button class="btn ghost resetbar" id="resetBar" type="button" aria-label="Reset — same criteria, a fresh session">↻</button>'}
       <button class="btn primary bankbtn" id="finishBtn" type="button">Finish &amp; bank it
         <svg class="bchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         <img class="bmark" src="icons/icon-192.png" alt="" decoding="async">
@@ -8021,6 +8648,7 @@ function cardioBlock(c, animate){
       <span class="num" style="margin-left:auto;font-size:20px;font-weight:600">${c.mins}<span style="font-size:11px"> min</span></span>
     </div>
     <div class="cb">
+      ${c.done ? "" : cardioClock(c)}
       <div class="dgrid">
         <div>
           ${c.segs.map(s => `<div class="interval"><span class="ik">${esc(s.k)}</span><span class="iv">${esc(s.v)}</span></div>`).join("")}
@@ -8035,18 +8663,189 @@ function cardioBlock(c, animate){
   </div>`;
 }
 
+/* ------------------------------------------------------------- warm-up
+   A short block before the sheet. Tapping a row ticks it; nothing in it is a
+   set, so it never moves the progress bar, the points or the coverage. */
+function warmBlock(w, animate){
+  const all = w.moves.every(m => m.done);
+  return `<div class="warmblock${animate ? " reveal" : ""}${all ? " done" : ""}" id="warmBlock" style="animation-delay:.03s">
+    <div class="chd"><h3>Warm-up</h3><span class="badge">~${w.mins|0} min</span>
+      <span class="wnote">Doesn't count toward sets or points</span></div>
+    ${w.moves.map((m, i) => `<button class="wu" type="button" data-wu="${i}" aria-pressed="${!!m.done}">
+      <span class="wck" aria-hidden="true"></span>
+      <span class="wn">${esc(m.n)}</span><span class="wd">${esc(m.dose)}</span></button>`).join("")}
+  </div>`;
+}
+function paintWarm(){
+  const s = state.session, box = $("#warmBlock");
+  if(!s || !s.warmup || !box) return;
+  $$("#warmBlock .wu").forEach(b => b.setAttribute("aria-pressed", String(!!(s.warmup.moves[+b.dataset.wu] || {}).done)));
+  box.classList.toggle("done", s.warmup.moves.every(m => m.done));
+}
+
+/* --------------------------------------------------------- reset / re-forge
+   One control, two outcomes. "reforge" keeps every criterion and rolls a new
+   seed, so the same ask comes back as a different session; it keeps the
+   planned-week day it came from; a day built from your own movement list
+   re-rolls with that list (generateFixed), not a random pick for the focus.
+   "discard" just clears it. A reset from the phone with anything logged asks
+   first, and the old session is still held for an Undo on the toast. A reset
+   from the watch doesn't ask (the watch already did) but still offers Undo:
+   the watch has buried that sid, so the push after an Undo names it as
+   "revive" and the watch takes it back. A video session has no criteria to
+   re-roll, so a re-forge of one discards it. */
+let _undoSession = null, _watchRevive = null;
+function sessionProgress(s){
+  if(!s) return 0;
+  return s.moves.reduce((a, m) => a + m.doneSets.filter(Boolean).length, 0) +
+         (s.warmup ? s.warmup.moves.filter(w => w.done).length : 0) +
+         (s.cardio && (s.cardio.done || s.cardio.run) ? 1 : 0);
+}
+function resetSession(mode, opts){
+  opts = opts || {};
+  const s = state.session;
+  if(!s) return false;
+  if(mode !== "discard" && s.fromVideo) mode = "discard";
+  const logged = s.moves.reduce((a, m) => a + m.doneSets.filter(Boolean).length, 0);
+  const from = opts.from === "watch";
+  if(opts.ask && !from && sessionProgress(s)){
+    const what = logged ? logged + " logged set" + (logged === 1 ? "" : "s") : "your warm-up and cardio progress";
+    const q = mode === "discard" ? "Throw away " + what + " and discard this session?"
+                                 : "Throw away " + what + " and forge a fresh one, same criteria?";
+    if(!confirm(q)) return false;
+  }
+  _undoSession = sessionProgress(s) ? {prev:s, wd:s.weekDay, from} : null;
+  let next = null;
+  if(mode === "reforge"){
+    const cfg = JSON.parse(JSON.stringify(s.cfg));
+    cfg.seed = (Math.random()*1e9)|0;
+    next = Array.isArray(s.fixed) && s.fixed.length ? generateFixed(cfg, s.fixed) : generate(cfg);
+    if(typeof s.weekDay === "number"){
+      next.weekDay = s.weekDay;
+      /* the planned day now opens to the new roll, not the thrown-away one */
+      const d = state.week && state.week.days[s.weekDay];
+      if(d && !d.doneDate) d.session = next;
+    }
+  }
+  state.session = next;
+  stopCardioTick();
+  save(); unmountAll(); renderSession(!!next); renderHUD();
+  if(!opts.quiet) buzz("forge");
+  const title = from ? "Reset from your watch" : next ? "Fresh session" : "Session discarded";
+  const body = (next ? "Same criteria, a new roll." : from ? "Cleared on the wrist." : "Forge a new one whenever you're ready.") +
+               (logged ? " " + logged + " logged set" + (logged === 1 ? "" : "s") + " went with the old one." : "");
+  toast(title, body, "", _undoSession ? {label:"Undo", fn:undoReset} : null);
+  if(!next && !from) $("#setupPanel").scrollIntoView({behavior:"smooth"});
+  return true;
+}
+function undoReset(){
+  const u = _undoSession;
+  _undoSession = null;
+  if(!u) return;
+  state.session = u.prev;
+  /* the watch buried this sid when it reset it; the next push asks it back */
+  if(u.from) _watchRevive = String(u.prev.date);
+  if(typeof u.wd === "number"){
+    const d = state.week && state.week.days[u.wd];
+    if(d && !d.doneDate) d.session = u.prev;
+  }
+  save(); unmountAll(); renderSession(false); renderHUD();
+  if(u.prev.cardio && u.prev.cardio.run) wireCardioClock();
+  toast("Back where you were", "The old session and everything logged in it.", "");
+  $("#sessionPanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ------------------------------------------------------ phone cardio clock
+   Wall-clock based on purpose: the session stores when the clock started and
+   how long it has sat paused, never a running count. Kill the app on the
+   treadmill, open it again ten minutes later, and the clock reads ten minutes
+   more — the belt kept going, so the time did too. */
+function cardioElapsed(c){
+  const r = c && c.run;
+  if(!r) return 0;
+  return Math.max(0, ((r.pausedAt || Date.now()) - r.at - (r.pausedMs || 0)) / 1000);
+}
+function clockText(sec){
+  sec = Math.floor(sec);
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s2 = sec % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s2).padStart(2, "0");
+}
+function cardioClock(c){
+  const r = c.run, target = cardioTarget(c);
+  const label = !r ? "Start" : r.pausedAt ? "Resume" : null;
+  return `<div class="cdclock" id="cdClockBox">
+    <span class="num cdt" id="cdClock">${clockText(cardioElapsed(c))}</span>
+    <span class="cdgoal">of ${target} min${r ? (r.pausedAt ? " · paused" : " · running") : ""}</span>
+    <span class="cdbtns">
+      ${label ? `<button class="btn primary" id="cdStart" type="button">${label}</button>`
+              : `<button class="btn" id="cdPause" type="button">Pause</button>`}
+      <button class="btn ghost" id="cdLog" type="button">Log it</button>
+    </span>
+  </div>`;
+}
+let _cdTick = 0;
+function stopCardioTick(){ clearInterval(_cdTick); _cdTick = 0; }
+function cardioLogPhone(manual){
+  const s = state.session, c = s && s.cardio;
+  if(!c || c.done) return;
+  const secs = cardioElapsed(c);
+  const mins = c.run ? Math.max(1, Math.round(secs / 60)) : cardioTarget(c);
+  Object.assign(c, {done:true, doneMins:mins, via:"phone"});
+  delete c.run;
+  stopCardioTick();
+  save(); unmountAll(); renderSession(false);
+  buzz("bank");
+  toast(c.x.n + " logged", (manual ? "Logged by hand: " : "Clock hit the target: ") + mins + " min.", "");
+}
+function cardioTickOnce(){
+  const s = state.session, c = s && s.cardio, el = $("#cdClock");
+  if(!c || c.done || !c.run){ stopCardioTick(); return; }
+  const secs = cardioElapsed(c);
+  if(!c.run.pausedAt && secs >= cardioTarget(c) * 60){ cardioLogPhone(false); return; }
+  if(el) el.textContent = clockText(secs);
+}
+function wireCardioClock(){
+  const s = state.session, c = s && s.cardio;
+  stopCardioTick();
+  if(!c || c.done) return;
+  const st = $("#cdStart"), pa = $("#cdPause"), lg = $("#cdLog");
+  const repaint = () => { const box = $("#cdClockBox"); if(box){ box.outerHTML = cardioClock(c); wireCardioClock(); } };
+  if(st) st.addEventListener("click", () => {
+    if(!c.run) c.run = {at:Date.now(), pausedAt:null, pausedMs:0};
+    else if(c.run.pausedAt){ c.run.pausedMs += Date.now() - c.run.pausedAt; c.run.pausedAt = null; }
+    buzz("set"); save(); repaint();
+  });
+  if(pa) pa.addEventListener("click", () => {
+    if(c.run && !c.run.pausedAt){ c.run.pausedAt = Date.now(); buzz("set"); save(); repaint(); }
+  });
+  if(lg) lg.addEventListener("click", () => cardioLogPhone(true));
+  cardioTickOnce();
+  if(c.run && !c.run.pausedAt && !c.done) _cdTick = setInterval(cardioTickOnce, 1000);
+}
+/* a timer in a hidden page is throttled or frozen — recompute on the way back */
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden) return;
+  const s = state.session;
+  if(s && s.cardio && s.cardio.run && !s.cardio.done){ cardioTickOnce(); if(!_cdTick && !s.cardio.run.pausedAt) wireCardioClock(); }
+});
+
 /* ---------------------------------------------------- session interaction */
 function wireSession(){
   const s = state.session;
-  if($("#rerollBtn")) $("#rerollBtn").addEventListener("click", () => {
-    const cfg = JSON.parse(JSON.stringify(s.cfg)); cfg.seed = (Math.random()*1e9)|0;
-    state.session = generate(cfg); save(); renderSession(true);
-    toast("Re-rolled", "Same criteria, different session.", "");
-  });
-  $("#clearBtn").addEventListener("click", () => {
-    state.session = null; save(); unmountAll(); renderSession(); $("#setupPanel").scrollIntoView({behavior:"smooth"});
-  });
+  if($("#rerollBtn")) $("#rerollBtn").addEventListener("click", () => resetSession("reforge", {ask:true}));
+  if($("#resetBar")) $("#resetBar").addEventListener("click", () => resetSession("reforge", {ask:true}));
+  $("#clearBtn").addEventListener("click", () => resetSession("discard", {ask:true}));
   $("#finishBtn").addEventListener("click", finishSession);
+
+  $$("#warmBlock .wu").forEach(b => b.addEventListener("click", () => {
+    const w = s.warmup && s.warmup.moves[+b.dataset.wu];
+    if(!w) return;
+    w.done = !w.done;
+    buzz("set");
+    paintWarm();
+    save();
+  }));
+  wireCardioClock();
 
   $$("#sessionPanel .move").forEach(row => {
     const btn = row.querySelector(".move-row");
@@ -8341,7 +9140,7 @@ function phaseWord(x, i){
 }
 function swapMove(m){
   const s = state.session;
-  const avail = availFor(s.cfg.loc);
+  const avail = availFor(s.cfg);
   const others = s.moves.filter(o => o !== m);
   const act = activationOf(others);
   const rnd = mulberry((Math.random()*1e9)|0);
@@ -8352,7 +9151,7 @@ function swapMove(m){
   let best = null, bs = -1e9;
   for(const x of X){
     if(x.cls === "cardio" || x.custom || x.id === m.id) continue;
-    if(!x.eq.every(t => avail.includes(t))) continue;
+    if(!fits(x, s.cfg, avail)) continue;
     if(s.moves.some(o => o.id === x.id)) continue;
     if(!wholeBody && x.pat !== "core" &&
        x.pri.filter(k => targets.has(k)).length < Math.ceil(x.pri.length / 2)) continue;
@@ -8383,7 +9182,7 @@ function surpriseMove(m){
     return;
   }
   const s = state.session;
-  const avail = availFor(s.cfg.loc);
+  const avail = availFor(s.cfg);
   const seen = {};
   for(const h of (state.history || [])) for(const id of (h.mids || [])) seen[id] = (seen[id] || 0) + 1;
   const targets = new Set();
@@ -8392,7 +9191,7 @@ function surpriseMove(m){
 
   const pool = X.filter(x =>
     x.cls !== "cardio" && !x.custom && x.id !== m.id &&
-    x.eq.every(t => avail.includes(t)) &&
+    fits(x, s.cfg, avail) &&
     !s.moves.some(o => o.id === x.id) &&
     (x.pat === m.x.pat || x.cls === m.x.cls) &&
     (wholeBody || x.pri.some(k => targets.has(k)) || x.pat === "core"));
@@ -8459,7 +9258,9 @@ function finishSession(opts){
   state.history.unshift({date:s.date, title:s.title, xp:Math.max(full, already), moves:s.moves.length,
                          coverage:s.coverage, minutes:s.minutes, effort:s.cfg.effort,
                          focus:(s.cfg.focus||["full"]).slice(), sets:done+"/"+total,
-                         loc:s.cfg.loc, cardio:!!s.cardio,   /* so the ask box can quote it back */
+                         loc:normLoc(s.cfg.loc), gym:gymOf(s.cfg) ? s.cfg.gym : null,
+                         bw:s.cfg.bw !== false, warm:!!s.warmup,
+                         cardio:!!s.cardio,   /* so the ask box can quote it back */
                          mids:s.moves.map(m => m.id)});
   state.history = state.history.slice(0, 40);
   track("bank", {sets: done + "/" + total});
@@ -8469,6 +9270,7 @@ function finishSession(opts){
   if(state.week && typeof s.weekDay === "number" && state.week.days[s.weekDay]){
     state.week.days[s.weekDay].doneDate = new Date().toISOString();
     state.week.days[s.weekDay].session = null;
+    if(typeof geoSync === "function") geoSync();   /* a banked day is off the arrival plan */
   }
   state.session = null;
   save();
@@ -8653,6 +9455,14 @@ function watchPayload(s){
   return JSON.stringify({
     sid:String(s.date), title:s.title, effort:s.cfg.effort|0, unit:state.unit || "lb",
     streak:state.streak|0, points:scoreSession(s, state.streak).total,
+    /* where and what it was forged for, so the watch can show it and re-forge
+       the same criteria. cfg is a JSON string the watch carries opaquely. */
+    loc:normLoc(s.cfg.loc), bw:s.cfg.bw !== false, place:locLabel(s.cfg),
+    /* a day built from your own list carries that list, so the watch's offline
+       re-forge rebuilds it instead of rolling a random session for the focus */
+    cfg:JSON.stringify(Object.assign({}, s.cfg, {seed:undefined, fixed:Array.isArray(s.fixed) && s.fixed.length ? s.fixed : undefined})),
+    warmup:s.warmup ? {mins:s.warmup.mins|0, moves:s.warmup.moves.map((w, i) =>
+      ({i, n:w.n, dose:w.dose, done:!!w.done}))} : null,
     moves:s.moves.map((m, i) => ({i, n:m.x.n, sets:m.sets, reps:String(repsLabel(m)), rest:m.rest|0,
       done:Array.from({length:m.sets}, (_, k) => !!m.doneSets[k]), claimed:!!m.claimed,
       failure:!!m.failure, weight:String(m.weight || ""), cls:m.x.cls, a:m.x.arch || ""})),
@@ -8665,21 +9475,32 @@ function watchPayload(s){
 /* What the watch needs to forge a session on its own (speech, over cellular):
    the same inputs generate() reads from this profile. */
 function watchProfile(){
+  /* The gym the watch's Public means: the one picked, or — while on Private —
+     the one you'd go to (the remembered pick, else the preset). Public with
+     "any gym" chosen sends none, so the watch forges for a full floor. */
+  const gs = state.gyms || [];
+  const g = normLoc(state.cfg.loc) === "public" ? gymOf(state.cfg)
+          : (gs.find(x => x.id === state.cfg.gym) || gs.find(x => x.preset) || null);
   return JSON.stringify({
-    equip:state.equip || [], limits:state.limits || [], loc:state.cfg.loc || "home",
+    equip:state.equip || [], limits:state.limits || [], loc:normLoc(state.cfg.loc),
+    gym:g ? {id:g.id, name:g.name, equip:g.equip || []} : null,
+    bw:state.cfg.bw !== false, warmup:state.cfg.warmup !== false,
     unit:state.unit || "lb", streak:state.streak|0,
     history:(state.history || []).slice(0, 14).map(h => ({mids:h.mids || []}))
   });
 }
 /* A session spoken into the watch and forged on the server arrives here once the
-   two reconnect. It becomes today's session unless the phone already has a newer
-   one or one already under way. */
+   two reconnect. It becomes today's session unless the phone's session is
+   already under way — any logged set, ticked warm-up or running cardio clock
+   counts. A watch reset of the old session reaches the phone as
+   its own reset event first, which clears the way for this one. */
 function watchAdoptForged(e){
   let packed; try{ packed = JSON.parse(e.packed); }catch(err){ return false; }
   const cur = state.session;
-  const started = cur && (cur.moves.some(m => m.doneSets.some(Boolean)) || (cur.cardio && cur.cardio.done));
   if(cur && String(cur.date) === String(packed.date)) return false;
-  if(started && Date.parse(cur.date) > Date.parse(packed.date)) return false;
+  /* an untouched phone session yields to the watch: the wrist is where you
+     just asked for something */
+  if(sessionProgress(cur) > 0) return false;
   const s = unpackSession(packed);
   if(!s || !s.moves) return false;
   state.session = s;
@@ -8694,7 +9515,8 @@ function watchPush(){
     const json = watchPayload(state.session), profile = watchProfile();
     if(json + profile === _watchLast) return;
     _watchLast = json + profile;
-    watchPlugin().push({session:json, profile}).catch(() => { _watchLast = null; });
+    const revive = state.session && _watchRevive === String(state.session.date) ? _watchRevive : "";
+    watchPlugin().push({session:json, profile, revive}).catch(() => { _watchLast = null; });
   }, 250);
 }
 function watchSeen(){
@@ -8713,6 +9535,11 @@ async function watchDrain(){
     if(e.eid) seen.push(e.eid);
     if(e.type === "bank") bank = true;
     else if(e.type === "forged") changed = watchAdoptForged(e) || changed;
+    else if(e.type === "reset"){
+      /* resetSession saves and renders itself; only the live session's sid counts */
+      if(state.session && String(state.session.date) === String(e.sid))
+        resetSession(e.mode === "discard" ? "discard" : "reforge", {quiet:true, from:"watch"});
+    }
     else changed = watchApply(e) || changed;
   }
   try{ localStorage.setItem("fc.watchSeen", JSON.stringify(seen.slice(-300))); }catch(e){}
@@ -8740,6 +9567,12 @@ function watchApply(e){
     Object.assign(s.cardio, {done:true, doneMins:e.mins|0, kcal:e.kcal|0, km:+e.km || 0, hr:e.hr|0, auto:!!e.auto});
     toast(s.cardio.x.n + " logged", (e.auto ? "Your watch counted " : "Logged from your watch: ") +
           ((e.mins|0) > 0 ? (e.mins|0) + " min of movement" : "under a minute of movement") + (e.kcal ? " · " + (e.kcal|0) + " kcal" : "") + ".", "");
+    return true;
+  }
+  if(e.type === "warmup" && s.warmup){
+    const w = s.warmup.moves[e.i|0];
+    if(!w) return false;
+    w.done = !!e.done;
     return true;
   }
   if(e.type === "workoutStart"){
@@ -8971,6 +9804,277 @@ async function remindOff(){
     const ids = ((pend && pend.notifications) || []).map(n => ({id:n.id}));
     if(ids.length) await N.cancel({notifications:ids});
   }catch(e){}
+}
+/* ── Gym arrival ────────────────────────────────────────────────────────────
+   The phone draws a fence round every gym you pinned (GeoPlugin.swift does
+   the watching, so it works with the app closed). Walking in posts "Arrived
+   at the gym" with one of the lines below, and leaves a note for this page.
+   Reading that note is the other half: if today is a split day that hasn't
+   been touched, it's forged against that gym's floor and opened, ready for
+   the first set; otherwise it's just a toast. Nothing here leaves the device.
+
+   The lines go to the native side with every sync, because that side picks
+   one when this page isn't running. It never repeats the last one used. */
+const ARRIVE_LINES = [
+  "The bar doesn't care how your day went.",
+  "You showed up. That's the hard rep.",
+  "Lights on, phone down, first set.",
+  "Nobody remembers the drive. They remember the PR.",
+  "Warm up like you mean it.",
+  "Same iron, better you.",
+  "Earn the shower.",
+  "Ten minutes in and you'll be glad.",
+  "Today's sets won't log themselves.",
+  "Walk in like you own a rack.",
+  "The weights are exactly where you left them.",
+  "Chalk up. Clock in.",
+  "Motivation got you here. Habit finishes it.",
+  "One more session in the bank starts now.",
+  "Leave the excuses in the car.",
+  "Heavy is a mood. Bring it.",
+  "The first set is the toll. Pay it and go.",
+  "Strong is built on days like this one.",
+  "Nobody's coming to lift it for you.",
+  "Quiet mind, loud reps.",
+  "You didn't drive here to scroll.",
+  "Rack's open. Go claim it.",
+  "Easy days count. Skipped days don't.",
+  "Get the work in. Talk about it never.",
+  "Sweat now, sleep better tonight.",
+  "Keep the streak. Earn the streak.",
+  "This is the part that changes things.",
+  "Small plates, big intent.",
+  "Somewhere a version of you skipped today. Not this one.",
+  "Hit the first set before the doubt does.",
+  "You're already through the hardest door.",
+  "Breathe, brace, move.",
+  "Fresh day, same mission.",
+  "Make the mirror work for it.",
+  "Grip it like it owes you money.",
+  "Slow eccentrics, fast decisions.",
+  "Clock's running. So are you.",
+  "The plan's ready. You're the last piece.",
+  "Iron sharpens. Get sharpened.",
+  "Tired is fine. Tired and here is better.",
+  "Load the bar, not the excuses.",
+  "Win the warm-up, the rest follows.",
+  "Do the reps nobody claps for.",
+  "In and out with something to show for it.",
+  "Good form, honest weight, no ego.",
+  "The hour is yours. Spend it right."
+];
+function geoCfg(){
+  if(!state.geo || typeof state.geo !== "object") state.geo = {on:false, auth:null};
+  return state.geo;
+}
+function geoOn(){ return !!geoCfg().on; }
+function geoRegions(){
+  const out = [];
+  for(const g of (state.gyms || [])){
+    const p = g.geo;
+    if(p && isFinite(+p.lat) && isFinite(+p.lon))
+      out.push({id:"fc.gym." + g.id, lat:+p.lat, lon:+p.lon, radius:+p.radius || 150, name:g.name});
+  }
+  const pg = state.privateGeo;
+  if(pg && isFinite(+pg.lat) && isFinite(+pg.lon))
+    out.push({id:"fc.gym.private", lat:+pg.lat, lon:+pg.lon, radius:+pg.radius || 150, name:pg.name || "Private"});
+  return out.slice(0, 20);                     /* iOS caps an app at 20 fences */
+}
+/* the region a split's gym choice means, or null for "any of them" */
+function geoRegionOfGym(gym){
+  if(gym === "private") return "fc.gym.private";
+  return gym && (state.gyms || []).some(g => g.id === gym) ? "fc.gym." + gym : null;
+}
+/* What's planned from today on, keyed by date, so a notification posted while
+   this page is asleep can still say "Push day is ready". Only the current
+   week exists, so that's as far ahead as it reaches. */
+function geoPlan(){
+  const w = state.week, plan = {};
+  if(!w || weekIsStale(w) || w.arrive === false) return plan;
+  const today = dayKey(new Date()), gid = geoRegionOfGym(w.gym);
+  w.days.forEach((d, i) => {
+    if(!d || !d.focus || d.doneDate) return;
+    const k = dayKey(weekDayDate(w, i));
+    if(k < today) return;
+    plan[k] = {title:planFocusLabel(d.focus), focus:d.focus, splitName:w.splitName || "", gym:gid};
+  });
+  return plan;
+}
+function geoNote(){
+  const n = geoRegions().length, a = geoCfg().auth;
+  if(!n) return "Nothing is pinned yet. Open a gym under Your gyms and pin it on the map.";
+  const base = "Watching " + n + " place" + (n === 1 ? "" : "s") + ".";
+  if(a === "denied" || a === "restricted") return "Location is off for Fatcamp. Turn it on in Settings → Fatcamp → Location.";
+  /* iOS doesn't deliver gym fences on approximate location */
+  if(geoCfg().precise === false) return base + " Precise Location is off, so arrivals won't register. Turn on Precise Location in Settings → Fatcamp → Location.";
+  if(a === "whenInUse") return base + " Location is set to While Using, so arrivals only register with Fatcamp open. Set it to Always in Settings → Fatcamp → Location.";
+  return base;
+}
+/* The permission can change behind the app's back (Settings → Fatcamp →
+   Location), so it's re-read on every launch and resume rather than trusted
+   from the moment it was turned on. */
+async function geoRefreshAuth(){
+  const G = geoPlugin();
+  if(!G || !geoOn()) return;
+  let st; try{ st = await G.status(); }catch(e){ return; }
+  if(!st || !st.auth) return;
+  const gc = geoCfg(), precise = st.precise !== false;
+  if(gc.auth === st.auth && gc.precise === precise) return;
+  gc.auth = st.auth; gc.precise = precise;
+  save();
+  if($("#paneProfile.on")) renderProfileDlg();
+}
+/* Rebuilding the fences is cheap but not free, and several edits often land
+   together (a pin, then a save, then a week change), so they're folded. */
+let _geoSyncT = 0;
+function geoSync(){ clearTimeout(_geoSyncT); _geoSyncT = setTimeout(geoSyncNow, 300); }
+async function geoSyncNow(){
+  const G = geoPlugin();
+  if(!G || !geoOn()) return;
+  try{ await G.monitor({regions:geoRegions(), lines:ARRIVE_LINES, plan:geoPlan()}); }catch(e){}
+}
+/* Notifications first, because an arrival nobody hears about is pointless,
+   then location — iOS asks While Using, then Always, in its own two steps. */
+async function geoTurnOn(){
+  const G = geoPlugin();
+  if(!G){ toast("Gym arrival is in the iOS app", "Turn it on from Fatcamp on your iPhone.", ""); return false; }
+  const N = notifPlugin();
+  try{
+    if(N){
+      const res = await N.requestPermissions();
+      if(!(res && res.display === "granted")){
+        toast("Notifications are off", "Gym arrival needs them to tell you. Turn them on in Settings → Fatcamp.", "");
+        return false;
+      }
+      remindCfg().granted = true;       /* the same permission reminders use */
+    }
+    const p = await G.requestPermission({always:true});
+    const auth = (p && p.auth) || null;
+    const gc = geoCfg();
+    gc.auth = auth;
+    if(auth === "denied" || auth === "restricted"){
+      gc.on = false; save();
+      toast("Location is off", "Turn it on for Fatcamp in Settings → Fatcamp → Location.", "");
+      return false;
+    }
+    gc.on = true; save();
+    await geoSyncNow();
+    const n = geoRegions().length;
+    toast("Gym arrival on",
+      !n ? "Now pin a gym on the map — Your gyms, then Pin it on the map."
+         : auth === "always" ? "Walk in and Fatcamp has today ready."
+         : "Set location to Always in Settings so it works with the app closed.", "");
+    return true;
+  }catch(e){
+    toast("Couldn't turn it on", (e && e.message) || "Try again in a moment.", "");
+    return false;
+  }finally{
+    if($("#paneProfile.on")) renderProfileDlg();
+  }
+}
+async function geoTurnOff(){
+  geoCfg().on = false; save();
+  const G = geoPlugin();
+  if(G){ try{ await G.monitor({regions:[], lines:ARRIVE_LINES, plan:{}}); }catch(e){} }
+}
+/* "Forge it when I get to the gym" means nothing with arrivals off, or with
+   the gym it's for still unpinned — say which, once per change. */
+function geoNudge(){
+  if(!geoPlugin()) return;
+  if(!geoOn()){ toast("Gym arrival is off", "Turn it on and Fatcamp forges the day when you walk in.", "", {label:"Turn on", fn:geoTurnOn}); return; }
+  if(!geoRegions().length) toast("Nothing pinned yet", "Pin your gym on the map so the phone knows where it is.", "");
+}
+/* the place a split/week gym choice pins: that gym, the private kit, or —
+   for "Current setting" — whatever Workload is pointed at right now */
+function pinTargetOf(gym){
+  if(gym === "private") return "private";
+  if(gym && (state.gyms || []).some(g => g.id === gym)) return gym;
+  if(normLoc(state.cfg.loc) === "private") return "private";
+  const g = gymOf(state.cfg);
+  return g ? g.id : null;
+}
+function pinBtnLabel(gym){
+  const t = pinTargetOf(gym);
+  if(!t) return "📍 Pin a gym";
+  const geo = t === "private" ? state.privateGeo : ((state.gyms || []).find(g => g.id === t) || {}).geo;
+  return geo ? "📍 Move pin" : "📍 Pin it";
+}
+async function pinForSplit(gym){
+  const t = pinTargetOf(gym);
+  if(!t){
+    toast("Pick a gym first", "“Any public gym” has no address. Choose or add a gym, then pin it.", "");
+    return false;
+  }
+  const ok = await pinPlace(t);
+  if(ok) paintGymList();
+  return ok;
+}
+
+/* Read the note GeoHub left. The live "arrival" event and the stored note are
+   the same arrival, so the event clears the note and the timestamp guards
+   against applying either twice. Stale or yesterday's arrivals are dropped:
+   opening the app at home in the evening shouldn't forge a gym day. */
+async function geoTake(evt){
+  const G = geoPlugin();
+  if(!G) return;
+  let a = null;
+  try{
+    const r = await G.takePending();
+    a = r && r.pending && r.pending.regionId ? r.pending : null;
+  }catch(e){}
+  if(evt && evt.regionId) a = evt;
+  if(!a) return;
+  const at = +a.at || 0, gc = geoCfg();
+  if(Date.now() - at > 3 * 3600e3 || a.day !== dayKey(new Date())) return;
+  if(gc.lastAt && gc.lastAt >= at) return;
+  gc.lastAt = at;
+  geoArrive(a);
+}
+function geoArrive(a){
+  const rid = String(a.regionId || "");
+  const isPriv = rid === "fc.gym.private";
+  const g = isPriv ? null : (state.gyms || []).find(x => "fc.gym." + x.id === rid) || null;
+  if(!isPriv && !g){ save(); return; }               /* a gym deleted since the fence was set */
+  /* wherever you walked in is where you are — Workload follows */
+  state.cfg.loc = isPriv ? "private" : "public";
+  state.cfg.gym = isPriv ? null : g.id;
+  dropUnfit();
+  syncControls();
+  const place = isPriv ? ((state.privateGeo && state.privateGeo.name) || "your private gym") : g.name;
+  const line = a.line || ARRIVE_LINES[(Math.random() * ARRIVE_LINES.length) | 0];
+
+  const w = state.week, ti = w && !weekIsStale(w) ? todayIndex(w) : -1;
+  const d = ti >= 0 ? w.days[ti] : null;
+  const wantGym = w ? geoRegionOfGym(w.gym) : null;
+  const planned = d && d.focus && !d.doneDate && w.arrive !== false && (!wantGym || wantGym === rid);
+  /* a workout already under way is never replaced — the toast is enough */
+  if(!planned || sessionProgress(state.session)){
+    save();
+    toast("Arrived at " + place, line +
+      (planned && !(state.session && state.session.weekDay === ti)
+        ? " Today's " + planFocusLabel(d.focus) + " day is on the Split tab." : ""), "");
+    return;
+  }
+  /* Re-forge today against this floor's kit. The day keeps its own settings
+     (count, effort, warm-up) from when the week was built; only where changes. */
+  const cfg = JSON.parse(JSON.stringify((d.session && d.session.cfg) || splitCfg(null)));
+  cfg.loc = state.cfg.loc; cfg.gym = state.cfg.gym;
+  cfg.focus = [d.focus];
+  cfg.seed = (Math.random() * 1e9) | 0;
+  const ids = (w.moves || [])[ti];
+  let s;
+  try{ s = ids && ids.length ? generateFixed(normCfg(cfg), ids) : generate(normCfg(cfg)); }
+  catch(e){ s = null; }
+  if(!s || !s.moves || !s.moves.length){
+    save();
+    toast("Arrived at " + place, line + " Couldn't forge today's day here — open it from the Split tab.", "");
+    return;
+  }
+  d.session = s;
+  showTab("paneWorkload");
+  openPlannedDay(ti);                  /* saves, which pushes the new sheet to the watch */
+  buzz("forge");
+  toast("Arrived at " + place + " — " + planFocusLabel(d.focus) + " day forged.", line, "");
 }
 function allTrainedKeys(){
   const set = {};
@@ -9209,21 +10313,38 @@ function weekIsStale(week){
   return !week || week.start !== mondayKey(new Date());
 }
 
-/* build every planned day in one pass, each with its own seed */
+/* build every planned day in one pass, each with its own seed.
+   opts.moves (split v2) gives a day its own movement list, built with
+   generateFixed; opts.gym says which floor the week is for — a gym id,
+   "private", or null for whatever Workload is set to right now. */
+function splitCfg(gym){
+  const cfg = JSON.parse(JSON.stringify(state.cfg));
+  if(gym === "private"){ cfg.loc = "private"; cfg.gym = null; }
+  else if(gym && (state.gyms || []).some(g => g.id === gym)){ cfg.loc = "public"; cfg.gym = gym; }
+  return normCfg(cfg);
+}
 function buildWeek(focusPlan, opts){
   opts = opts || {};
   const lim = limitsOf();
   const week = blankWeek();
   week.splitName = opts.splitName || "";
+  const mv = Array.isArray(opts.moves) ? opts.moves : [];
+  week.moves = DOW_FULL.map((_, i) => Array.isArray(mv[i]) && mv[i].length ? mv[i].slice() : null);
+  week.gym = opts.gym === undefined ? null : opts.gym;
+  week.arrive = opts.arrive !== false;
+  if(opts.splitId) week.splitId = opts.splitId;
   let built = 0;
   focusPlan.forEach((f, i) => {
-    if(!f){ week.days[i] = {focus:null, session:null, doneDate:null}; return; }
+    const ids = week.moves[i];
+    if(!f && ids) f = focusOfMoves(ids.map(id => XMAP[id]).filter(Boolean))[0];
+    if(!f){ week.days[i] = {focus:null, session:null, doneDate:null}; week.moves[i] = null; return; }
     if(built >= lim.weekDays){ week.days[i] = {focus:null, session:null, doneDate:null, skipped:true}; return; }
-    const cfg = JSON.parse(JSON.stringify(state.cfg));
+    const cfg = splitCfg(week.gym);
     cfg.focus = [f];
+    cfg.compounds = [];
     cfg.count = Math.min(cfg.count, lim.moves);
     cfg.seed = (Math.random()*1e9)|0;
-    const s = generate(cfg);
+    const s = ids ? generateFixed(cfg, ids) : generate(cfg);
     week.days[i] = {focus:f, session:s, doneDate:null};
     built++;
   });
@@ -9231,6 +10352,19 @@ function buildWeek(focusPlan, opts){
 }
 
 function planFocusLabel(f){ return f && FOCUS[f] ? FOCUS[f].n : "Rest"; }
+
+/* the gym picker the builder and the built week share */
+function splitGymOpts(sel){
+  const o = (v, t) => `<option value="${esc(v)}" ${String(sel || "") === v ? "selected" : ""}>${esc(t)}</option>`;
+  return o("", "Current setting") + o("private", LOC_LABEL.private) +
+    (state.gyms || []).map(g => o(g.id, "🌎 " + g.name)).join("");
+}
+function splitGymName(gym){
+  if(gym === "private") return LOC_LABEL.private;
+  const g = gym && (state.gyms || []).find(x => x.id === gym);
+  return g ? "🌎 " + g.name : null;
+}
+function afterWeekChange(){ if(typeof geoSync === "function"){ try{ geoSync(); }catch(e){} } }
 
 function renderWeek(){
   const host = $("#weekBody"); if(!host) return;
@@ -9240,13 +10374,23 @@ function renderWeek(){
   const ti = w ? todayIndex(w) : -1;
 
   if(!w || stale){
+    if(sbOpen){ renderSplitBuilder(host); return; }
+    const dr = state.splitDraft;
+    const drDays = dr ? dr.days.filter((d, i) => d || (dr.moves[i] || []).length).length : 0;
     host.innerHTML = `
       <p class="sub weekintro">Pick a split and Fatcamp builds every session in it at once.
         The split is what gets saved — the movements are re-rolled each week, so the same
-        routine keeps landing on different work.
+        routine keeps landing on different work. Or build your own, movement by movement.
         ${lim.weekDays < 7 ? `<b>Your plan builds up to ${lim.weekDays} training days a week.</b>` : ""}</p>
       ${w && stale ? `<div class="weekstale">Last week's plan has rolled over. Build the new one.</div>` : ""}
       <div class="splitgrid">
+        <button class="splitcard sbcard" type="button" data-split="custom">
+          <span class="rewtag">${dr ? "Draft" : "New"}</span>
+          <b>${dr ? "Keep building" : "Build your own"}</b>
+          <p>${dr ? esc(dr.n || "Untitled split") + " · " + drDays + " day" + (drDays === 1 ? "" : "s") + " set up so far."
+                  : "Pick every movement for every day from the library, with suggestions as you go."}</p>
+          <span class="splitcount">${libCount()} movements in the library</span>
+        </button>
         ${Object.entries(SPLIT_TEMPLATES).map(([k,t]) => `
           <button class="splitcard" type="button" data-split="${k}">
             <b>${t.n}</b>
@@ -9255,16 +10399,20 @@ function renderWeek(){
               `<i class="${d?"on":""}" title="${DOW_FULL[i]}: ${planFocusLabel(d)}">${DOW_ABBR[i][0]}</i>`).join("")}</span>
             <span class="splitcount">${t.days.filter(Boolean).length} training days</span>
           </button>`).join("")}
-        ${(state.savedSplits||[]).map((sp,i) => `
+        ${(state.savedSplits||[]).map((sp,i) => {
+          const own = (sp.moves || []).some(m => m && m.length);
+          return `
           <button class="splitcard saved" type="button" data-saved="${i}">
             <span class="rewtag">Yours</span>
             <b>${esc(sp.n)}</b>
-            <p>${sp.days.map((d,j)=> d?DOW_ABBR[j]+": "+planFocusLabel(d):null).filter(Boolean).join(" · ")}</p>
+            <p>${sp.days.map((d,j)=> d?DOW_ABBR[j]+": "+planFocusLabel(d):null).filter(Boolean).join(" · ")}
+              ${splitGymName(sp.gym) ? "<br>" + esc(splitGymName(sp.gym)) : ""}</p>
             <span class="splitdays">${sp.days.map((d,j) =>
               `<i class="${d?"on":""}">${DOW_ABBR[j][0]}</i>`).join("")}</span>
-            <span class="splitcount">${sp.days.filter(Boolean).length} training days</span>
+            <span class="splitcount">${sp.days.filter(Boolean).length} training days${own ? " · your movements" : ""}</span>
+            <span class="splitedit" data-editsplit="${i}" role="button" aria-label="Edit split">Edit</span>
             <span class="splitdel" data-delsplit="${i}" role="button" aria-label="Delete split">×</span>
-          </button>`).join("")}
+          </button>`; }).join("")}
       </div>
       <div class="customsplit">
         <p class="eyebrow">Or set it day by day</p>
@@ -9285,13 +10433,18 @@ function renderWeek(){
         </div>
       </div>`;
     $$("#weekBody [data-split]").forEach(b => b.addEventListener("click", () => {
+      if(b.dataset.split === "custom"){ sbStart(); return; }
       const t = SPLIT_TEMPLATES[b.dataset.split];
       applyWeek(buildWeek(t.days, {splitName:t.n}), t.days, t.n);
     }));
     $$("#weekBody [data-saved]").forEach(b => b.addEventListener("click", ev => {
-      if(ev.target.hasAttribute("data-delsplit")) return;
+      if(ev.target.hasAttribute("data-delsplit") || ev.target.hasAttribute("data-editsplit")) return;
       const sp = state.savedSplits[+b.dataset.saved];
-      applyWeek(buildWeek(sp.days, {splitName:sp.n}), sp.days, sp.n);
+      applyWeek(buildWeek(sp.days, {splitName:sp.n, moves:sp.moves, gym:sp.gym, arrive:sp.arrive, splitId:sp.id}), sp.days, sp.n);
+    }));
+    $$("#weekBody [data-editsplit]").forEach(b => b.addEventListener("click", ev => {
+      ev.stopPropagation();
+      sbStart(+b.dataset.editsplit);
     }));
     $$("#weekBody [data-delsplit]").forEach(b => b.addEventListener("click", ev => {
       ev.stopPropagation();
@@ -9323,6 +10476,13 @@ function renderWeek(){
         <button class="btn ghost" id="clearWeek" type="button">Start over</button>
       </div>
     </div>
+    <div class="weekopts">
+      <label class="daypick"><span>Where</span>
+        <select id="weekGym" aria-label="Which gym this week is for">${splitGymOpts(w.gym)}</select></label>
+      <button class="btn ghost geopin" id="weekPin" type="button">${esc(pinBtnLabel(w.gym))}</button>
+      <label class="switch"><input type="checkbox" id="weekArrive" ${w.arrive !== false ? "checked" : ""}><i></i>
+        <span>Forge it when I get to the gym</span></label>
+    </div>
     <div class="weekgrid">
       ${w.days.map((d, i) => {
         const dt = weekDayDate(w, i);
@@ -9334,7 +10494,7 @@ function renderWeek(){
         return `<div class="wday ${isToday?"today":""} ${d.doneDate?"done":""} ${past&&!d.doneDate?"missed":""}">
           <span class="wdow">${DOW_ABBR[i]}</span><span class="wnum num">${dt.getDate()}</span>
           <span class="wfoc">${planFocusLabel(d.focus)}</span>
-          <span class="wmeta num">${d.session ? d.session.moves.length+" mv · "+d.session.minutes+"m" : ""}</span>
+          <span class="wmeta num">${d.session ? d.session.moves.length+" mv · "+d.session.minutes+"m" : ""}${(w.moves||[])[i] ? " · yours" : ""}</span>
           ${d.doneDate ? `<span class="wtick">✓</span>`
             : `<button class="btn ${isToday?"primary":"ghost"} wgo" type="button" data-open="${i}">${isToday?"Start":"Open"}</button>`}
         </div>`;
@@ -9347,25 +10507,41 @@ function renderWeek(){
       toast("Saved splits are capped", "Your plan stores "+lim.splits+". Max keeps as many as you like.", "");
       return;
     }
-    (state.savedSplits = state.savedSplits || []).push({n:w.splitName || "My split", days:w.days.map(d => d.focus)});
+    (state.savedSplits = state.savedSplits || []).push({id:"sp" + Date.now().toString(36), n:w.splitName || "My split",
+      days:w.days.map(d => d.focus), moves:(w.moves || DOW_FULL.map(() => null)).map(m => m ? m.slice() : null),
+      gym:w.gym === undefined ? null : w.gym, arrive:w.arrive !== false});
     save(); renderWeek();
     toast("Split saved", "Reuse it any week — the movements re-roll each time.", "");
   });
   $("#rerollWeek").addEventListener("click", () => {
     const plan = w.days.map(d => d.focus);
-    applyWeek(buildWeek(plan, {splitName:w.splitName}), plan, w.splitName);
-    toast("Re-rolled", "Same split, fresh movements.", "");
+    applyWeek(buildWeek(plan, {splitName:w.splitName, moves:w.moves, gym:w.gym, arrive:w.arrive, splitId:w.splitId}), plan, w.splitName);
+    toast("Re-rolled", (w.moves || []).some(Boolean) ? "Same split, fresh roll. Days you built by hand keep your movements."
+                                                     : "Same split, fresh movements.", "");
   });
   $("#clearWeek").addEventListener("click", () => {
     if(!confirm("Clear this week's plan? Sessions you've already banked stay in the log.")) return;
-    state.week = null; save(); renderWeek(); renderLog();
+    state.week = null; save(); renderWeek(); renderLog(); afterWeekChange();
+  });
+  $("#weekGym").addEventListener("change", e => {
+    /* the days already built keep their sheets; arriving at the gym re-forges
+       today's against that floor's kit */
+    w.gym = e.target.value || null; save(); afterWeekChange();
+    const pb = $("#weekPin"); if(pb) pb.textContent = pinBtnLabel(w.gym);
+  });
+  $("#weekPin").addEventListener("click", async () => {
+    if(await pinForSplit(w.gym)){ const pb = $("#weekPin"); if(pb) pb.textContent = pinBtnLabel(w.gym); }
+  });
+  $("#weekArrive").addEventListener("change", e => {
+    w.arrive = e.target.checked; save(); afterWeekChange(); if(w.arrive) geoNudge();
   });
   $$("#weekBody [data-open]").forEach(b => b.addEventListener("click", () => openPlannedDay(+b.dataset.open)));
 }
 
 function applyWeek(week, plan, name){
   state.week = week;
-  save(); renderWeek(); renderLog();
+  sbOpen = false;
+  save(); renderWeek(); renderLog(); afterWeekChange();
   const n = week.days.filter(d => d.session).length;
   const skipped = week.days.filter(d => d.skipped).length;
   toast("Week built", n + " session" + (n===1?"":"s") + " ready" +
@@ -9382,6 +10558,332 @@ function openPlannedDay(i){
   state.session.weekDay = i;
   save(); unmountAll(); renderSession(true);
   $("#sessionPanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+/* ---------------------------------------------------------- split builder
+   Build your own split, movement by movement, from the library. The draft
+   lives in state.splitDraft and saves on every change, so leaving the app
+   half way through loses nothing. Each day is a focus (what the label and
+   the "is today a training day" checks read) plus an optional movement list;
+   a day with a list is forged from exactly that list (generateFixed), a day
+   with only a focus is rolled like any template day. */
+let sbOpen = false;
+let sbQ = "", sbGrp = null, sbCls = null, sbFitOnly = true;
+let sbSug = {key:"", list:[], via:"local"}, sbSugTimer = 0, sbSugSeq = 0;
+const SB_CLS = {comp:"Compound", iso:"Isolation", acc:"Accessory", core:"Core work"};
+
+function libCount(){ return X.filter(x => !x.custom).length; }
+function fcOwnerKey(){ try{ return localStorage.getItem("fc.ownerKey") || ""; }catch(e){ return ""; } }
+
+function sbBlank(){
+  return {id:null, n:"", days:DOW_FULL.map(() => null), moves:DOW_FULL.map(() => null),
+          gym:null, arrive:true, cur:0, editing:null};
+}
+/* open the builder: a fresh draft, the draft already in progress, or a copy
+   of a saved split to edit (saving then replaces that split) */
+function sbStart(savedIdx){
+  if(typeof savedIdx === "number" && state.savedSplits[savedIdx]){
+    const dr = state.splitDraft;
+    if(dr && dr.editing !== savedIdx && dr.moves.some(m => m && m.length) &&
+       !confirm("Editing this split replaces the draft you haven't saved. Carry on?")) return;
+    const sp = state.savedSplits[savedIdx];
+    state.splitDraft = Object.assign(sbBlank(), JSON.parse(JSON.stringify(sp)), {cur:0, editing:savedIdx});
+    state.splitDraft.moves = DOW_FULL.map((_, i) => Array.isArray((sp.moves || [])[i]) ? sp.moves[i].slice() : null);
+  }else if(!state.splitDraft){
+    state.splitDraft = sbBlank();
+  }
+  const d = state.splitDraft;
+  sbGrp = d.days[d.cur] && d.days[d.cur] !== "full" ? d.days[d.cur] : null;
+  sbOpen = true; sbQ = "";
+  save(); renderWeek();
+  const h = $("#splitBuilder"); if(h) h.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function sbCfg(){ return splitCfg(state.splitDraft ? state.splitDraft.gym : null); }
+function sbDayIds(i){ const d = state.splitDraft; return (d && d.moves[i]) || []; }
+/* the focus a day reports: the one picked, else what its movements imply */
+function sbFocus(i){
+  const d = state.splitDraft, ids = sbDayIds(i);
+  if(d.days[i]) return d.days[i];
+  return ids.length ? focusOfMoves(ids.map(id => XMAP[id]).filter(Boolean))[0] : null;
+}
+function sbChanged(full){
+  save();
+  if(full) renderSplitBuilder($("#weekBody")); else { sbDaysPaint(); sbMovesPaint(); sbLibPaint(); sbSugPaint(); }
+  sbSuggestSoon();
+}
+
+function renderSplitBuilder(host){
+  if(!host) return;
+  const d = state.splitDraft || (state.splitDraft = sbBlank());
+  const lim = limitsOf();
+  host.innerHTML = `
+    <section id="splitBuilder" class="sb">
+      <div class="sbhd">
+        <button class="btn ghost" id="sbBack" type="button">← Splits</button>
+        <div><b>${d.editing !== null && d.editing !== undefined ? "Edit split" : "Build your own"}</b>
+          <p class="sub" id="sbCount">${libCount()} movements in the library — more being added soon</p></div>
+      </div>
+      <div class="sbopts">
+        <input id="sbName" class="wt" placeholder="Name this split" maxlength="28" aria-label="Split name" value="${esc(d.n || "")}">
+        <label class="daypick"><span>Where</span><select id="sbGym" aria-label="Which gym this split is for">${splitGymOpts(d.gym)}</select></label>
+        <button class="btn ghost geopin" id="sbPin" type="button">${esc(pinBtnLabel(d.gym))}</button>
+        <label class="switch"><input type="checkbox" id="sbArrive" ${d.arrive !== false ? "checked" : ""}><i></i><span>Forge it when I get to the gym</span></label>
+      </div>
+      <div class="sbdays" id="sbDays" role="tablist" aria-label="Days"></div>
+      <div class="sbday">
+        <div class="sbdayhd">
+          <p class="eyebrow" id="sbDayName"></p>
+          <label class="daypick"><span>Focus</span><select id="sbFocus" aria-label="Day focus">
+            <option value="">Rest</option>
+            ${Object.entries(FOCUS).map(([k,f]) => `<option value="${k}">${f.n}</option>`).join("")}
+          </select></label>
+        </div>
+        <div id="sbMoves" class="sbmoves"></div>
+        <div id="sbSuggest" class="sbsug"></div>
+        <input class="mv-search" id="sbSearch" type="search" autocomplete="off" value="${esc(sbQ)}"
+               placeholder="Search the library…" aria-label="Search movements">
+        <div class="chips" id="sbFilt"></div>
+        <div class="mv-list sblib" id="sbLib"></div>
+      </div>
+      <div class="sbact">
+        <button class="btn primary" id="sbBuild" type="button">Build the week</button>
+        <button class="btn ghost" id="sbSave" type="button">${d.editing !== null && d.editing !== undefined ? "Save changes" : "Save split"}</button>
+        <button class="btn ghost" id="sbDiscard" type="button">Discard draft</button>
+        ${lim.weekDays < 7 ? `<span class="sub">Your plan builds up to ${lim.weekDays} training days a week.</span>` : ""}
+      </div>
+    </section>`;
+
+  $("#sbBack").addEventListener("click", () => { sbOpen = false; renderWeek(); });
+  $("#sbName").addEventListener("input", e => { d.n = e.target.value.trim(); save(); });
+  $("#sbGym").addEventListener("change", e => {
+    d.gym = e.target.value || null; sbSug.key = ""; sbChanged(false);
+    const pb = $("#sbPin"); if(pb) pb.textContent = pinBtnLabel(d.gym);
+  });
+  $("#sbPin").addEventListener("click", async () => {
+    if(await pinForSplit(d.gym)){ const pb = $("#sbPin"); if(pb) pb.textContent = pinBtnLabel(d.gym); }
+  });
+  $("#sbArrive").addEventListener("change", e => { d.arrive = e.target.checked; save(); if(d.arrive) geoNudge(); });
+  $("#sbFocus").addEventListener("change", e => {
+    const v = e.target.value || null, ids = sbDayIds(d.cur);
+    if(!v && ids.length && !confirm("Make " + DOW_FULL[d.cur] + " a rest day? Its " + ids.length + " movement" + (ids.length === 1 ? "" : "s") + " come off.")){
+      e.target.value = d.days[d.cur] || ""; return;
+    }
+    d.days[d.cur] = v;
+    if(!v) d.moves[d.cur] = null;
+    sbGrp = v && v !== "full" ? v : null;
+    sbChanged(true);
+  });
+  $("#sbSearch").addEventListener("input", e => { sbQ = e.target.value; sbLibPaint(); });
+  $("#sbBuild").addEventListener("click", () => {
+    const plan = DOW_FULL.map((_, i) => sbFocus(i));
+    if(!plan.some(Boolean)){ toast("Nothing to build yet", "Give at least one day a focus or a movement.", ""); return; }
+    const name = d.n || "My split";
+    applyWeek(buildWeek(plan, {splitName:name, moves:d.moves, gym:d.gym, arrive:d.arrive, splitId:d.id || undefined}), plan, name);
+  });
+  $("#sbSave").addEventListener("click", () => {
+    const plan = DOW_FULL.map((_, i) => sbFocus(i));
+    if(!plan.some(Boolean)){ toast("Nothing to save yet", "Give at least one day a focus or a movement.", ""); return; }
+    const editing = typeof d.editing === "number" && state.savedSplits[d.editing] ? d.editing : null;
+    if(editing === null && (state.savedSplits || []).length >= lim.splits){
+      toast("Saved splits are capped", "Your plan stores " + lim.splits + ". Max keeps as many as you like.", "");
+      return;
+    }
+    const sp = {id:d.id || "sp" + Date.now().toString(36), n:d.n || "My split", days:plan,
+                moves:d.moves.map((m, i) => plan[i] && m && m.length ? m.slice() : null),
+                gym:d.gym || null, arrive:d.arrive !== false};
+    state.savedSplits = state.savedSplits || [];
+    if(editing !== null) state.savedSplits[editing] = sp; else state.savedSplits.push(sp);
+    state.splitDraft = null; sbOpen = false;
+    save(); renderWeek();
+    toast(editing !== null ? "Split updated" : "Split saved", "It's on the Week tab — tap it to build any week from it.", "");
+  });
+  $("#sbDiscard").addEventListener("click", () => {
+    if(!confirm("Throw this draft away?")) return;
+    state.splitDraft = null; sbOpen = false; save(); renderWeek();
+  });
+  sbDaysPaint(); sbMovesPaint(); sbFiltPaint(); sbLibPaint(); sbSugPaint(); sbSuggestSoon(true);
+}
+
+function sbDaysPaint(){
+  const d = state.splitDraft, host = $("#sbDays"); if(!host) return;
+  host.innerHTML = DOW_FULL.map((_, i) => {
+    const f = sbFocus(i), n = sbDayIds(i).length;
+    return `<button type="button" class="sbdaybtn ${f ? "on" : ""}" data-sbday="${i}" role="tab" aria-selected="${i === d.cur}">
+      <span>${DOW_ABBR[i]}</span><b>${f ? esc(FOCUS[f].n) : "Rest"}</b><small class="num">${n ? n + " mv" : f ? "auto" : ""}</small></button>`;
+  }).join("");
+  $$("#sbDays [data-sbday]").forEach(b => b.addEventListener("click", () => {
+    d.cur = +b.dataset.sbday;
+    const f = sbFocus(d.cur);
+    sbGrp = f && f !== "full" ? f : null;
+    sbChanged(true);
+  }));
+  const fs = $("#sbFocus"); if(fs) fs.value = d.days[d.cur] || "";
+  const dn = $("#sbDayName");
+  if(dn){
+    const f = sbFocus(d.cur);
+    dn.textContent = DOW_FULL[d.cur] + (f && !d.days[d.cur] ? " · reads as " + FOCUS[f].n : "");
+  }
+}
+
+function sbMovesPaint(){
+  const d = state.splitDraft, host = $("#sbMoves"); if(!host) return;
+  const ids = sbDayIds(d.cur);
+  const cfg = sbCfg(), avail = availFor(cfg);
+  if(!ids.length){
+    host.innerHTML = `<p class="mv-none">${d.days[d.cur]
+      ? "No movements picked — Fatcamp rolls this " + esc(FOCUS[d.days[d.cur]].n) + " day for you each week. Add movements to make it yours."
+      : "Rest day. Pick a focus, or tap a movement below to train this day."}</p>`;
+    return;
+  }
+  host.innerHTML = `<p class="mv-grp">${DOW_FULL[d.cur]} · ${ids.length} movement${ids.length === 1 ? "" : "s"}</p>` +
+    ids.map((id, k) => {
+      const x = XMAP[id]; if(!x) return "";
+      const ok = fits(x, cfg, avail);
+      return `<div class="sbmv"><span class="num sbn">${k + 1}</span>
+        <span class="mv-name">${esc(x.n)}${ok ? "" : ` <em class="sbwarn">swapped at this gym</em>`}</span>
+        <span class="sbbtns">
+          <button type="button" class="iconbtn" data-sbup="${k}" aria-label="Move up" ${k ? "" : "disabled"}>↑</button>
+          <button type="button" class="iconbtn" data-sbdn="${k}" aria-label="Move down" ${k < ids.length - 1 ? "" : "disabled"}>↓</button>
+          <button type="button" class="iconbtn" data-sbrm="${k}" aria-label="Remove">×</button>
+        </span></div>`;
+    }).join("");
+  const sw = (a, b) => { const l = d.moves[d.cur]; const t = l[a]; l[a] = l[b]; l[b] = t; sbChanged(false); };
+  $$("#sbMoves [data-sbup]").forEach(b => b.addEventListener("click", () => sw(+b.dataset.sbup, +b.dataset.sbup - 1)));
+  $$("#sbMoves [data-sbdn]").forEach(b => b.addEventListener("click", () => sw(+b.dataset.sbdn, +b.dataset.sbdn + 1)));
+  $$("#sbMoves [data-sbrm]").forEach(b => b.addEventListener("click", () => {
+    d.moves[d.cur].splice(+b.dataset.sbrm, 1);
+    if(!d.moves[d.cur].length) d.moves[d.cur] = null;
+    sbChanged(false);
+  }));
+}
+function sbAdd(id){
+  const d = state.splitDraft, x = XMAP[id];
+  if(!x || x.custom || x.cls === "cardio") return;
+  const l = d.moves[d.cur] || (d.moves[d.cur] = []);
+  if(l.indexOf(id) >= 0) return;
+  if(l.length >= limitsOf().moves){ toast("That day is full", "Your plan takes " + limitsOf().moves + " movements a session.", ""); return; }
+  l.push(id);
+  sbChanged(false);
+}
+
+function sbFiltPaint(){
+  const host = $("#sbFilt"); if(!host) return;
+  const chip = (attr, v, label, on) => `<button type="button" class="chip sm" ${attr}="${v}" aria-pressed="${on}">${label}</button>`;
+  host.innerHTML =
+    chip("data-sbgrp", "", "All", !sbGrp) +
+    Object.entries(FOCUS).filter(([k]) => k !== "full").map(([k, f]) => chip("data-sbgrp", k, esc(f.n), sbGrp === k)).join("") +
+    `<span class="sbsep"></span>` +
+    Object.entries(SB_CLS).map(([k, n]) => chip("data-sbcls", k, n, sbCls === k)).join("") +
+    `<span class="sbsep"></span>` + chip("data-sbfit", "1", "Fits this gym", sbFitOnly);
+  $$("#sbFilt [data-sbgrp]").forEach(b => b.addEventListener("click", () => { sbGrp = b.dataset.sbgrp || null; sbFiltPaint(); sbLibPaint(); }));
+  $$("#sbFilt [data-sbcls]").forEach(b => b.addEventListener("click", () => { sbCls = sbCls === b.dataset.sbcls ? null : b.dataset.sbcls; sbFiltPaint(); sbLibPaint(); }));
+  $$("#sbFilt [data-sbfit]").forEach(b => b.addEventListener("click", () => { sbFitOnly = !sbFitOnly; sbFiltPaint(); sbLibPaint(); }));
+}
+
+function sbNorm(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+function sbLibPaint(){
+  const host = $("#sbLib"); if(!host) return;
+  const d = state.splitDraft, cfg = sbCfg(), avail = availFor(cfg), lim = state.limits || [];
+  const on = new Set(sbDayIds(d.cur));
+  const q = sbNorm(sbQ);
+  const grpM = sbGrp && FOCUS[sbGrp] ? new Set(FOCUS[sbGrp].m) : null;
+  const hit = X.filter(x => !x.custom && x.cls !== "cardio" &&
+    (!sbFitOnly || fits(x, cfg, avail)) &&
+    (!sbCls || x.cls === sbCls) &&
+    (!grpM || x.pri.some(m => grpM.has(m))) &&
+    (!q || sbNorm(x.n).indexOf(q) >= 0 || x.pri.some(m => M[m] && sbNorm(M[m].n).indexOf(q) >= 0)));
+  /* on-topic first: a movement whose prime movers are all in the group beats
+     one that only grazes it (a snatch is not a push movement) */
+  if(grpM){
+    const share = x => x.pri.filter(m => grpM.has(m)).length / Math.max(1, x.pri.length);
+    hit.sort((a, b) => (share(b) - share(a)) || ((ORDER[a.cls] || 0) - (ORDER[b.cls] || 0)));
+  }
+  const CAP = 120;
+  const row = x => {
+    const ok = fits(x, cfg, avail), bl = blockedBy(x, lim);
+    return `<div class="mv-row${on.has(x.id) ? " on" : ""}" data-sbadd="${x.id}" role="button" tabindex="0">
+      <span class="mv-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="${on.has(x.id) ? "M4 12l6 6L20 6" : "M12 5v14M5 12h14"}"/></svg></span>
+      <span class="mv-name">${esc(x.n)}${bl ? ` <em class="sbwarn">your limits</em>` : ""}${ok ? "" : ` <em class="sbwarn">not at this gym</em>`}</span>
+      <span class="mv-kit">${esc(x.pri.map(m => M[m] ? M[m].n : m).slice(0, 2).join(" · "))} — ${esc(x.eq.map(e => EQUIP[e] ? EQUIP[e].n : e).join(" · "))}</span></div>`;
+  };
+  host.innerHTML = hit.length
+    ? `<p class="mv-grp">${hit.length} match${hit.length === 1 ? "" : "es"}${hit.length > CAP ? " — showing " + CAP + ", search to narrow" : ""}</p>` + hit.slice(0, CAP).map(row).join("")
+    : `<p class="mv-none">Nothing matches. Clear a filter${sbFitOnly ? ", or turn off “Fits this gym”" : ""}.</p>`;
+  $$("#sbLib [data-sbadd]").forEach(r => {
+    const go = () => {
+      const id = r.dataset.sbadd, l = d.moves[d.cur] || [];
+      if(l.indexOf(id) >= 0){ l.splice(l.indexOf(id), 1); if(!l.length) d.moves[d.cur] = null; sbChanged(false); }
+      else sbAdd(id);
+    };
+    r.addEventListener("click", go);
+    r.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
+}
+
+/* ---- suggestions ----
+   The local list comes from the generator itself: roll the day with your
+   picks as fixed compounds and five open slots, and whatever it adds is what
+   the coverage maths thinks is missing. It is instant and free. Only the
+   owner build (owner key on this device, and online) then asks the
+   split-suggest function, which knows the rest of the week; any failure just
+   leaves the local list in place. */
+function sbSugKey(i){
+  const d = state.splitDraft;
+  return [i, d.gym || "", sbFocus(i) || "", sbDayIds(i).join(",")].join("|");
+}
+function suggestLocal(i){
+  const f = sbFocus(i), ids = sbDayIds(i);
+  if(!f && !ids.length) return [];
+  const cfg = Object.assign(sbCfg(), {focus:[f || "full"], compounds:ids.slice(), count:ids.length + 5,
+    seed:(Math.random() * 1e9) | 0, warmup:false, cardioOn:false, failureOn:false});
+  const s = generate(cfg);
+  return s.moves.filter(m => ids.indexOf(m.id) < 0).slice(0, 5).map(m => ({id:m.id,
+    why:String(m.reason || "").replace(/^Slotted to /, "To ").replace(/ — nothing before it in this session covers that\.$/, ".").slice(0, 90)}));
+}
+function sbSuggestSoon(now){
+  clearTimeout(sbSugTimer);
+  sbSugTimer = setTimeout(() => suggestSplit(state.splitDraft ? state.splitDraft.cur : 0), now ? 0 : 900);
+}
+async function suggestSplit(i){
+  const d = state.splitDraft; if(!d || !sbOpen) return;
+  const key = sbSugKey(i);
+  if(sbSug.key === key) { sbSugPaint(); return; }
+  const seq = ++sbSugSeq;
+  sbSug = {key, list:suggestLocal(i), via:"local"};
+  sbSugPaint();
+  const own = fcOwnerKey();
+  if(!own || !navigator.onLine || !sbSug.list.length && !sbDayIds(i).length && !sbFocus(i)) return;
+  try{
+    const cfg = sbCfg(), avail = availFor(cfg), lim = state.limits || [];
+    const catalog = X.filter(x => !x.custom && x.cls !== "cardio" && fits(x, cfg, avail) && !blockedBy(x, lim)).slice(0, 300)
+      .map(x => ({id:x.id, n:x.n, cls:x.cls, pat:x.pat, pri:x.pri, sec:x.sec, eq:x.eq}));
+    const body = {owner:own, jws:null,
+      day:{dow:i, focus:sbFocus(i), moves:sbDayIds(i)},
+      split:{n:d.n || "", days:DOW_FULL.map((_, j) => ({focus:sbFocus(j), moves:sbDayIds(j)}))},
+      catalog, limits:lim, want:5};
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(SUPA.url + "/functions/v1/split-suggest", {method:"POST", signal:ctl.signal,
+      headers:{"Content-Type":"application/json", apikey:SUPA.key, Authorization:"Bearer " + SUPA.key},
+      body:JSON.stringify(body)});
+    clearTimeout(t);
+    if(!r.ok) return;
+    const j = await r.json();
+    if(seq !== sbSugSeq || sbSug.key !== key) return;      /* the day changed while it was out */
+    const have = new Set(sbDayIds(i));
+    const list = (Array.isArray(j.suggestions) ? j.suggestions : [])
+      .filter(s => s && XMAP[s.id] && !XMAP[s.id].custom && !have.has(s.id))
+      .map(s => ({id:s.id, why:String(s.why || "").slice(0, 90)}));
+    if(list.length){ sbSug = {key, list, via:"ai"}; sbSugPaint(); }
+  }catch(e){ /* offline, slow or refused: the local list stays */ }
+}
+function sbSugPaint(){
+  const host = $("#sbSuggest"); if(!host) return;
+  const have = new Set(sbDayIds(state.splitDraft.cur));
+  const list = sbSug.list.filter(s => !have.has(s.id) && XMAP[s.id]);
+  if(!list.length){ host.innerHTML = ""; return; }
+  host.innerHTML = `<p class="mv-grp">Suggested for this day${sbSug.via === "ai" ? ` <span class="badge">AI</span>` : ""}</p>` +
+    list.map(s => `<button type="button" class="sbsugrow" data-sbsug="${s.id}">
+      <b>+ ${esc(XMAP[s.id].n)}</b>${sbSug.via === "ai" ? `<span class="badge">AI</span>` : ""}<small>${esc(s.why)}</small></button>`).join("");
+  $$("#sbSuggest [data-sbsug]").forEach(b => b.addEventListener("click", () => sbAdd(b.dataset.sbsug)));
 }
 
 /* ------------------------------------------------------------------ cloud
@@ -9988,6 +11490,12 @@ load();
 applyTheme();
 renderPresets(); renderFocus(); renderCardioChips(); syncControls();
 renderHUD(); renderLog(); renderSession(false); renderProfileBtn(); renderPlans(); renderWeek(); renderOffChips();
+/* Closed the app mid-workout? Open straight back onto the sheet, sets ticked
+   and the cardio clock still counting from when it started. */
+if(sessionProgress(state.session)){
+  showTab("paneWorkload");
+  requestAnimationFrame(() => { const sp = $("#sessionPanel"); if(sp) sp.scrollIntoView({block:"start"}); });
+}
 
 /* Which poster brought you here. Every printed QR carries ?p=<code>; the
    first one seen is kept (first touch wins — a person is recruited once) and
@@ -10054,7 +11562,8 @@ $("#brand").insertAdjacentHTML("afterbegin",
      would type them — every hint is a sentence the parser accepts, so it doubles
      as a reminder of what you did and a thing you can copy. Falls back to the
      seeded examples until there is a history to draw on. */
-  const LOC_SAY = {home:"at home", public:"at the gym", body:"with just bodyweight"};
+  /* old rows say home/basement/body; new ones private/public */
+  const LOC_SAY = {home:"at home", basement:"at home", private:"at home", public:"at the gym", body:"with just bodyweight"};
   function askHints(){
     const out = [], seen = {};
     for(const h of (state.history || [])){
@@ -10661,8 +12170,8 @@ $("#brand").insertAdjacentHTML("afterbegin",
 
   function mvRender(filter){
     const list = $("#mvList"), q = ocrNorm(filter || "").trim();
-    const avail = availFor(state.cfg.loc);
-    const kit = X.filter(x => x.cls !== "cardio" && !x.custom && x.eq.every(e => avail.indexOf(e) >= 0));
+    const avail = availFor(state.cfg);
+    const kit = X.filter(x => x.cls !== "cardio" && !x.custom && fits(x, state.cfg, avail));
     const hit = q ? kit.filter(x => ocrNorm(x.n).indexOf(q) >= 0) : kit;
     const chosen = hit.filter(x => mvPicked.has(x.id));
     const rest   = hit.filter(x => !mvPicked.has(x.id));
@@ -10684,8 +12193,8 @@ $("#brand").insertAdjacentHTML("afterbegin",
   }
 
   function mvOpen(ids, sawText){
-    const avail = availFor(state.cfg.loc);
-    const usable = ids.filter(id => XMAP[id] && XMAP[id].eq.every(e => avail.indexOf(e) >= 0));
+    const avail = availFor(state.cfg);
+    const usable = ids.filter(id => XMAP[id] && fits(XMAP[id], state.cfg, avail));
     const lost = ids.length - usable.length;
     mvPicked = new Set(usable);
 
@@ -10736,8 +12245,8 @@ $("#brand").insertAdjacentHTML("afterbegin",
   }
 
   function upApplyIds(ids){
-    const avail = availFor(state.cfg.loc);
-    const usable = ids.filter(id => XMAP[id] && XMAP[id].eq.every(q => avail.indexOf(q) >= 0));
+    const avail = availFor(state.cfg);
+    const usable = ids.filter(id => XMAP[id] && fits(XMAP[id], state.cfg, avail));
     if(!usable.length){ upSay("Nothing picked.", "bad"); return; }
 
     const c = state.cfg;
@@ -10751,7 +12260,7 @@ $("#brand").insertAdjacentHTML("afterbegin",
     c.count = Math.max(usable.length, DEFAULT_CFG.count);
 
     /* the same three lines that close askApply */
-    c.compounds = c.compounds.filter(id => XMAP[id].eq.every(q => avail.indexOf(q) >= 0));
+    c.compounds = c.compounds.filter(id => fits(XMAP[id], c, avail));
     c.count = Math.min(Math.max(c.count, c.compounds.length), limitsOf().moves);
     if(c.failureOn && !limitsOf().failure) c.failureOn = false;
 
@@ -10851,6 +12360,14 @@ $("#brand").insertAdjacentHTML("afterbegin",
 if(healthOn()) setTimeout(() => healthSync().then(() => { renderLog(); renderHUD(); }), 900);
 /* the nudge window is a rolling fortnight; every launch pushes it forward */
 if(remindOn()) setTimeout(remindSync, 1200);
+/* Gym arrival: refresh the fences (the week's plan moves on by the day), read
+   any arrival that came in while the app was closed, and listen for one while
+   it's open. Resuming does the same, since a backgrounded page misses events. */
+if(geoPlugin()){
+  setTimeout(() => { geoRefreshAuth(); geoSync(); geoTake(); }, 900);
+  try{ geoPlugin().addListener("arrival", a => geoTake(a)); }catch(e){}
+  document.addEventListener("visibilitychange", () => { if(!document.hidden){ geoRefreshAuth(); geoTake(); geoSync(); } });
+}
 /* Prices and entitlements before the plans screen is likely to be opened, so
    it never flashes the fallback dollar figures at someone billed elsewhere. */
 if(storePlugin()) setTimeout(() => { storeLoad().then(() => {

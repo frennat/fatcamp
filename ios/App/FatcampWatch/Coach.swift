@@ -1,25 +1,48 @@
 import Foundation
 import WatchKit
 
-/// Where the wrist can be: a movement (by its index) or the cardio block.
-enum Route: Hashable { case move(Int), cardio }
+/// Where the wrist can be: the warm-up, a movement (by its index) or the cardio block.
+enum Route: Hashable {
+    case warmup, move(Int), cardio
+
+    /* stored as text in "fc.coach" so a relaunch lands on the same screen */
+    var key: String {
+        switch self {
+        case .warmup: return "warmup"
+        case .cardio: return "cardio"
+        case .move(let i): return "move:\(i)"
+        }
+    }
+    init?(key: String?) {
+        guard let k = key else { return nil }
+        if k == "warmup" { self = .warmup }
+        else if k == "cardio" { self = .cardio }
+        else if k.hasPrefix("move:"), let i = Int(k.dropFirst(5)) { self = .move(i) }
+        else { return nil }
+    }
+}
 
 /// Glue between the session, the workout and the motion detector. It runs the
 /// workout's start / pause / resume, ticks sets, keeps the rest clock and
 /// offers an undo when the wrist guessed. It also owns navigation, so
 /// "Start workout" and "Resume" can put you on the right screen.
+///
+/// Its state is written to "fc.coach" on every change, so closing the app
+/// mid-set and opening it again puts you back on the same screen with the
+/// same rest time left.
 @MainActor
 final class Coach: ObservableObject {
     static let shared = Coach()
 
-    enum Phase { case idle, active, paused }
+    enum Phase: String { case idle, active, paused }
+    enum ResetMode: String { case reforge, discard }
 
-    @Published var path: [Route] = []
+    @Published var path: [Route] = [] { didSet { persist() } }
     /// The widget asked for the mic ("fatcamp://speak").
     @Published var speakNow = false
-    @Published private(set) var phase: Phase = .idle
-    @Published private(set) var pausedAt: Route?
-    @Published private(set) var restEndsAt: Date?
+    @Published private(set) var phase: Phase = .idle { didSet { persist() } }
+    @Published private(set) var pausedAt: Route? { didSet { persist() } }
+    @Published private(set) var restEndsAt: Date? { didSet { persist() } }
     @Published private(set) var restTotal: Int = 0
     @Published private(set) var liveReps: Int = 0
     @Published private(set) var lastAuto: (move: Int, set: Int, reps: Int)?
@@ -30,6 +53,9 @@ final class Coach: ObservableObject {
     private var restTimer: Timer?
     private var restLeftWhenPaused: TimeInterval?
     private var undoTimer: Timer?
+    private var restoring = false
+    /// "Start lifting" from the warm-up: skip it even if not every item is ticked.
+    private var warmupSkipped: String? = UserDefaults.standard.string(forKey: "fc.warmupSkipped")
 
     init() {
         detector.onRep = { [weak self] n in self?.liveReps = n }
@@ -38,7 +64,7 @@ final class Coach: ObservableObject {
             self?.store.logCardio(minutes: mins, kcal: kcal, km: km, avgHR: hr, auto: true)
         }
         /* Banked (or discarded) on the phone: stop the Apple workout that started
-           with the session, save it to Health, and go back to the home screen. */
+           with the session, save it to Health, and go back to the start screen. */
         store.onCleared = { [weak self] in
             guard let self else { return }
             Task { @MainActor in
@@ -47,21 +73,20 @@ final class Coach: ObservableObject {
                 self.phase = .idle
             }
         }
+        restore()
     }
 
     /// Start the Apple workout, then tell the phone if Health is recording it.
-    private func beginWorkout(_ kind: WorkoutManager.Kind, cardio c: WatchSession.Cardio? = nil, pace: String? = nil) async {
-        if let c {
-            await beginWorkout(.cardio, cardio: c, pace: pace)
-        } else {
-            await workout.start(kind)
-        }
+    private func beginWorkout() async {
+        await workout.start(.strength)
         if workout.healthRecording { store.reportWorkoutStarted() }
     }
 
-    /// The first thing left to do: an unfinished movement, else unlogged cardio.
+    /// The first thing left to do: the warm-up (until a set is ticked), then an
+    /// unfinished movement, else unlogged cardio.
     var nextRoute: Route? {
         guard let s = store.session else { return nil }
+        if let w = s.warmup, !w.moves.isEmpty, !w.allDone, s.doneSets == 0, warmupSkipped != s.sid { return .warmup }
         if let m = s.moves.first(where: { !$0.complete }) { return .move(m.i) }
         if let c = s.cardio, !c.done { return .cardio }
         return nil
@@ -76,19 +101,28 @@ final class Coach: ObservableObject {
             phase = .active
             /* the Health workout starts in the background; the wrist doesn't wait
                for it, so the movement opens instantly even before Health answers */
-            Task { await beginWorkout(.strength) }
+            if !workout.running { Task { await beginWorkout() } }
             if store.autoDetect { detector.start() }
             Buzz.start()
         }
         if let r = nextRoute { path = [r] }
     }
 
+    /// From the warm-up: on to the first movement, ticked or not.
+    func startLifting() {
+        if let sid = store.session?.sid {
+            warmupSkipped = sid
+            UserDefaults.standard.set(sid, forKey: "fc.warmupSkipped")
+        }
+        start()
+    }
+
     /// Pause from a movement (or cardio): freeze the workout and the rest clock,
     /// remember where you were, and go back to the home screen.
     func pause(at route: Route) {
         guard phase == .active else { return }
-        phase = .paused
         pausedAt = route
+        phase = .paused
         if workout.running && !workout.paused { workout.togglePause() }
         detector.stop()
         if let end = restEndsAt {
@@ -123,7 +157,7 @@ final class Coach: ObservableObject {
     /// Tick the next set of a movement and start its rest clock. On the last set,
     /// move on to whatever is next.
     func completeNextSet(of move: WatchSession.Move) {
-        if phase == .idle { phase = .active; Task { await beginWorkout(.strength) } }
+        if phase == .idle { phase = .active; Task { await beginWorkout() } }
         guard let set = store.nextSet(of: move.i) else { return }
         let finished = store.setDone(move: move.i, set: set, true)
         Buzz.set()   // the phone buzzes the same light tap for every set, last one included
@@ -213,11 +247,11 @@ final class Coach: ObservableObject {
 
     // MARK: finish
 
-    func endWorkout() async {
+    func endWorkout(save: Bool = true) async {
         detector.stop(); stopRest()
         phase = .idle; pausedAt = nil
         guard let kind = workout.kind else { return }
-        let s = await workout.end(save: true)
+        let s = await workout.end(save: save)
         /* only when Health really recorded it; otherwise the phone saves the session itself */
         if s.saved { store.reportWorkout(kind: kind.rawValue, minutes: s.minutes, kcal: s.kcal, avgHR: s.avgHR) }
     }
@@ -225,13 +259,131 @@ final class Coach: ObservableObject {
     /// The bank celebration on the wrist (nil when not showing).
     @Published private(set) var bankFx: (top: String, bottom: String)?
 
-    /// Bank straight away (no confirmation), play the celebration, then clear it.
+    /// Bank straight away (no confirmation), then go back to the start screen,
+    /// ready to speak the next one, with the celebration playing over it.
     func bank() async {
         await endWorkout()
-        path = []
         store.bank()
+        store.clearAfterBank()
+        path = []
+        clearSaved()
         bankFx = (BankFX.tops.randomElement() ?? "Banked.", BankFX.bottoms.randomElement() ?? "")
         try? await Task.sleep(nanoseconds: 3_200_000_000)
         bankFx = nil
+    }
+
+    // MARK: reset
+
+    /// Throw this session away (discard) or swap it for a fresh one forged from
+    /// the same criteria (reforge). The phone does the re-forge when it's in
+    /// reach, so it stays the source of truth; otherwise the server does it.
+    func reset(_ mode: ResetMode) async {
+        guard let s = store.session else { return }
+        /* a workout with nothing logged isn't worth a Health entry */
+        await endWorkout(save: s.hasProgress)
+        path = []
+        clearSaved()
+        Buzz.stop()
+
+        if mode == .discard {
+            store.sendReset("discard")
+            store.clearLocal()
+            return
+        }
+
+        let cfg = s.cfg
+        store.reforging = true
+        defer { store.reforging = false }
+
+        var accepted = false
+        if store.phoneReachable {
+            /* WatchConnectivity can sit on an ack for a long time (a cold-launching
+               phone, a stalled link); give it 4 s so the whole reset stays near 8 s */
+            accepted = await withCheckedContinuation { (k: CheckedContinuation<Bool, Never>) in
+                let once = ReplyOnce()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if once.take() { k.resume(returning: false) } }
+                store.sendReset("reforge") { ok in if once.take() { k.resume(returning: ok) } }
+            }
+            if accepted {
+                /* the new session can beat this line; only drop the old one */
+                if store.session?.sid == s.sid { store.clearLocal() }
+                if await waitForNewSession(after: s.sid, seconds: 8) { return }
+            }
+        }
+
+        /* phone away (or it didn't answer in time): forge it on the server. If the
+           phone never took the reset, queue a discard for the old sid so it drops
+           that session and adopts the forged one when the two reconnect. */
+        if store.session?.sid == s.sid { store.clearLocal() }
+        if !accepted { store.sendReset("discard", sid: s.sid) }
+        if let cfg {
+            do { try await store.reforgeOnServer(cfg: cfg); return } catch {}
+        }
+        /* Nothing worked: the old session is already off the wrist; make sure the phone drops it too. */
+        if store.session == nil {
+            store.startNote = "Couldn't re-forge — speak a new one"
+            if accepted { store.sendReset("discard", sid: s.sid) }
+        }
+    }
+
+    /// The phone answers a reforge by pushing a session with a new sid.
+    private func waitForNewSession(after old: String, seconds: Double) async -> Bool {
+        let until = Date().addingTimeInterval(seconds)
+        while Date() < until {
+            if let s = store.session, s.sid != old { return true }
+            try? await Task.sleep(nanoseconds: 250_000_000)
+        }
+        return store.session.map { $0.sid != old } ?? false
+    }
+
+    // MARK: persistence
+
+    private struct Saved: Codable {
+        var phase: String
+        var route: String?
+        var pausedAt: String?
+        var restEndsAt: Double?
+        var restTotal: Int
+        var sid: String?
+    }
+
+    private func persist() {
+        guard !restoring else { return }
+        /* active: when the rest ends (epoch s); paused: the seconds that were left */
+        let s = Saved(phase: phase.rawValue, route: path.last?.key, pausedAt: pausedAt?.key,
+                      restEndsAt: phase == .paused ? restLeftWhenPaused : restEndsAt?.timeIntervalSince1970,
+                      restTotal: restTotal, sid: store.session?.sid)
+        if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "fc.coach") }
+    }
+
+    private func clearSaved() {
+        UserDefaults.standard.removeObject(forKey: "fc.coach")
+    }
+
+    /// Back where you were after the app was closed: same screen, same phase,
+    /// same rest time left. A saved state for some other session is ignored.
+    private func restore() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-fcDemo") { return }
+        #endif
+        guard let d = UserDefaults.standard.data(forKey: "fc.coach"),
+              let saved = try? JSONDecoder().decode(Saved.self, from: d),
+              let sid = store.session?.sid, saved.sid == sid,
+              let p = Phase(rawValue: saved.phase), p != .idle else { clearSaved(); return }
+        restoring = true
+        defer { restoring = false; persist() }
+        phase = p
+        restTotal = saved.restTotal
+        if p == .paused {
+            pausedAt = Route(key: saved.pausedAt)
+            /* while paused the saved value is the seconds left, not a time of day */
+            if let left = saved.restEndsAt, left > 0.5 { restLeftWhenPaused = left }
+        } else {
+            if let r = Route(key: saved.route) { path = [r] }
+            if let end = saved.restEndsAt.map(Date.init(timeIntervalSince1970:)), end.timeIntervalSinceNow > 0.5 {
+                runRest(seconds: end.timeIntervalSinceNow, total: saved.restTotal)
+            }
+            if store.autoDetect && workout.kind != .cardio && Route(key: saved.route) != .cardio { detector.start() }
+        }
     }
 }

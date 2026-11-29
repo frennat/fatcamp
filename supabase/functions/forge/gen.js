@@ -170,10 +170,68 @@ const EQUIP = {
 const EQUIP_IDS = Object.keys(EQUIP);
 const HOME_DEFAULT = ["bw","bench","incline","rack","barbell","dumbbell","kettlebell","pullupbar","bands","abwheel","box","jumprope"];
 const PUBLIC_SET = EQUIP_IDS.slice();
-/* Nothing but you and the floor: a hotel room, a park, a spare ten minutes. */
-const BODY_SET = ["bw"];
-function availFor(loc){
-  return loc === "public" ? PUBLIC_SET : loc === "body" ? BODY_SET : state.equip;
+
+/* ------------------------------------------------------------- location
+   Where you lift is one of two things: your own kit (Private), or somewhere
+   open to the public. Public is either "any commercial gym" — everything is
+   fair game — or one of the gyms you've saved, which carries its own list.
+   Bodyweight used to be a third place; it is a separate include/exclude
+   switch now (cfg.bw), because a hotel room and "no pull-ups today" are not
+   the same request. */
+const LOC_LABEL = {private:"🔒 Private", public:"🌎 Public"};
+/* old rows said home, basement or body: all of them were your own space */
+function normLoc(l){ return l === "public" ? "public" : "private"; }
+function gymOf(c){
+  return c && normLoc(c.loc) === "public" && c.gym
+    ? ((state && state.gyms) || []).find(g => g.id === c.gym) || null : null;
+}
+function locLabel(c){ const g = gymOf(c); return g ? "🌎 " + g.name : LOC_LABEL[normLoc(c && c.loc)]; }
+/* Brings any stored cfg up to the two-place model. Safe to run on every load. */
+function normCfg(c){
+  c = c || {};
+  c.loc = normLoc(c.loc);
+  /* an old "body" cfg was someone doing bodyweight work — keep it included */
+  c.bw = c.bw !== false;
+  c.warmup = c.warmup !== false;
+  /* the chosen gym is remembered even while on Private, so flipping back to
+     Public lands on it again */
+  if(c.gym === undefined || (c.gym !== null && typeof c.gym !== "string")) c.gym = null;
+  return c;
+}
+/* Saved-gym presets. Snap Fitness East Aurora publishes no machine list, so
+   this is built from the club's own floor photo (confirmed) plus the Snap
+   chain standard (likely). `confirmed` is kept so the editor can say which
+   is which and the owner can untick what isn't really there. */
+const GYM_PRESETS = [
+  {id:"g_snap_ea", name:"Snap Fitness — East Aurora", preset:"snap",
+   note:"42 Riley St. No published machine list was found for this club. Racks, barbell, dumbbells, benches, " +
+        "the cable trainer and pull-up bars are confirmed from its own floor photo; the rest is the usual " +
+        "Snap Fitness floor, so untick anything that isn't there.",
+   confirmed:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar"],
+   equip:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar",
+          "treadmill","bike","machine","kettlebell","medball","slamball","bands","box","trx","swissball",
+          "abwheel","ezbar","smith","legpress","ghd","rower","battlerope","jumprope"],
+   geo:null}
+];
+/* What can be loaded, given where you are. Takes a cfg; a bare location
+   string still works for anything older that passes one. */
+function availFor(c){
+  if(typeof c === "string" || !c) c = {loc:c};
+  if(normLoc(c.loc) === "public"){
+    const g = gymOf(c);
+    return g && g.equip && g.equip.length ? Array.from(new Set(["bw"].concat(g.equip))) : PUBLIC_SET;
+  }
+  return state.equip;
+}
+/* Bodyweight means the body is the load: floor, bars, rings, a box, straps. */
+const BW_EQ = ["bw","pullupbar","dipbar","rings","parallette","box","trx"];
+function isBodyweight(x){ return x.cls !== "cardio" && x.eq.every(t => BW_EQ.indexOf(t) >= 0); }
+/* The one availability check that picks movements: the kit has it, and it
+   isn't bodyweight work you've switched off. Warm-ups and cardio skip the
+   bodyweight half on purpose. */
+function fits(x, c, avail){
+  avail = avail || availFor(c);
+  return x.eq.every(t => avail.indexOf(t) >= 0) && (!c || c.bw !== false || !isBodyweight(x));
 }
 
 /* ------------------------------------------------------------- exercises
@@ -1118,6 +1176,88 @@ function buildCardio(avail, style, effort, seed, tmins){
   return {x:pick, style, styleName:CSTYLE[style].n, styleDesc:CSTYLE[style].d, segs, mins};
 }
 
+/* --------------------------------------------------------------- warm-up
+   Two or three movements, about ten minutes, aimed at what the session is
+   about to load. It sits outside the work: no sets, no points, no coverage.
+   The ab wheel goes in every one it can — that's how the owner warms up —
+   unless a wrist or lower-back limit says no. Entries with an X id borrow
+   that movement's name, kit and muscles; the wu_ ones are warm-up only.
+   Bodyweight exclusion does not apply here: it's about the work sets. */
+const WARMUP_POOL = [
+  {k:"walk",  id:null, n:"Treadmill Walk", eq:["treadmill"], areas:["all"], dose:"4 min easy walk, building to brisk", mins:4, pat:"cardio", mus:[], raise:true},
+  {k:"bike",  id:null, n:"Easy Spin",      eq:["bike"],      areas:["all"], dose:"4 min easy spin", mins:4, pat:"cardio", mus:[], raise:true},
+  {k:"row",   id:null, n:"Easy Row",       eq:["rower"],     areas:["all"], dose:"4 min easy row, long strokes", mins:4, pat:"cardio", mus:[], raise:true},
+  {k:"rope",  id:null, n:"Easy Skips",     eq:["jumprope"],  areas:["all"], dose:"3 × 45 s easy skips", mins:3, pat:"cardio", mus:["calves"], raise:true},
+  {k:"march", id:null, n:"March to High Knees", eq:["bw"],   areas:["all"], dose:"2 × 40 s march → high knees", mins:3, pat:"cardio", mus:[], raise:true},
+  {k:"abwheel", id:"abwheel", areas:["all"], dose:"2 × 8, slow, from the knees", mins:3},
+  {k:"bandpullapart", id:"bandpullapart", areas:["upper_push","upper_pull"], dose:"2 × 15", mins:2},
+  {k:"wu_scappush", id:null, n:"Scap Push-Up", eq:["bw"], areas:["upper_push"], dose:"2 × 10", mins:2, pat:"mobility", mus:[]},
+  {k:"wu_armcircle", id:null, n:"Arm Circles", eq:["bw"], areas:["upper_push"], dose:"30 s each way", mins:1, pat:"mobility", mus:[]},
+  {k:"pushup", id:"pushup", areas:["upper_push"], dose:"1 × 10 easy", mins:2},
+  {k:"bandfacepull", id:"bandfacepull", areas:["upper_pull"], dose:"2 × 15 light", mins:2},
+  {k:"wu_hang", id:null, n:"Dead Hang", eq:["pullupbar"], areas:["upper_pull"], dose:"2 × 20 s", mins:2, pat:"mobility", mus:["forearms"]},
+  {k:"wu_catcow", id:null, n:"Cat-Cow", eq:["bw"], areas:["upper_pull"], dose:"8 slow reps", mins:1, pat:"mobility", mus:[]},
+  {k:"airsquat", id:"airsquat", areas:["lower","full"], dose:"2 × 10 slow", mins:2},
+  {k:"glutebridge", id:"glutebridge", areas:["lower"], dose:"2 × 12", mins:2},
+  {k:"wu_legswing", id:null, n:"Leg Swings", eq:["bw"], areas:["lower"], dose:"10 each way, each leg", mins:2, pat:"mobility", mus:["hipflex"]},
+  {k:"cossack", id:"cossack", areas:["lower"], dose:"1 × 6 each side", mins:2},
+  {k:"deadbug", id:"deadbug", areas:["core"], dose:"2 × 8 each side", mins:2},
+  {k:"birddog", id:"birddog", areas:["core"], dose:"2 × 8 each side", mins:2},
+  {k:"wu_wgs", id:null, n:"World's Greatest Stretch", eq:["bw"], areas:["full"], dose:"4 each side", mins:3, pat:"mobility", mus:[]},
+  {k:"wu_inchworm", id:null, n:"Inchworm", eq:["bw"], areas:["full"], dose:"6 reps", mins:2, pat:"mobility", mus:["hams"]}
+];
+const WARM_AREA = {push:["upper_push"], chest:["upper_push"], shoulders:["upper_push"],
+                   pull:["upper_pull"], back:["upper_pull"], arms:["upper_push","upper_pull"],
+                   legs:["lower"], posterior:["lower"], core:["core"], full:["full"]};
+/* a pool entry with the catalogue's name/kit/muscles filled in when it has an id */
+function warmItem(w){
+  const x = w.id ? XMAP[w.id] : null;
+  if(w.id && !x) return null;
+  return Object.assign({}, w, x ? {n:x.n, eq:x.eq, pat:x.pat, mus:x.pri} : {});
+}
+function buildWarmup(cfg, focusKeys, avail, rnd, cardio, skip){
+  const lim = (state && state.limits) || [];
+  /* the body is always there to warm up with, even if a kit list forgot "bw" */
+  const kit = (avail || []).concat(["bw"]);
+  const ok = w => w && w.eq.every(t => kit.indexOf(t) >= 0) &&
+                  !blockedBy({pat:w.pat, eq:w.eq, pri:w.mus || []}, lim);
+  const items = WARMUP_POOL.map(warmItem).filter(ok);
+  /* one raise to get warm: the machine the session's cardio uses when it is
+     one of these, otherwise the treadmill walk, then whatever is there */
+  const raises = items.filter(w => w.raise);
+  const ceq = (cardio && cardio.x && cardio.x.eq) || [];
+  const mine = cardio && cardio.style === "treadmill" ? "walk"
+             : ceq.indexOf("bike") >= 0 ? "bike" : ceq.indexOf("rower") >= 0 ? "row"
+             : ceq.indexOf("jumprope") >= 0 ? "rope" : "walk";
+  const order = [mine, "walk", "bike", "row", "rope", "march"];
+  let raise = null;
+  for(const k of order){ raise = raises.find(w => w.k === k); if(raise) break; }
+  const ab = lim.indexOf("wrist") < 0 && lim.indexOf("lowback") < 0 ? items.find(w => w.k === "abwheel") : null;
+  const areas = new Set();
+  (focusKeys && focusKeys.length ? focusKeys : ["full"]).forEach(k => (WARM_AREA[k] || ["full"]).forEach(a => areas.add(a)));
+  /* nothing that is already on the sheet as a working movement */
+  const onSheet = new Set(skip || []);
+  const mob = items.filter(w => !w.raise && w.k !== "abwheel" && !(w.id && onSheet.has(w.id)) && w.areas.some(a => areas.has(a)));
+  const want = 3 - (raise ? 1 : 0) - (ab ? 1 : 0);
+  const picks = [];
+  while(picks.length < want && mob.length){
+    picks.push(mob.splice(Math.floor(rnd() * mob.length), 1)[0]);
+  }
+  const list = (raise ? [raise] : []).concat(picks, ab ? [ab] : []);
+  if(!list.length) return null;
+  let sum = list.reduce((a, w) => a + w.mins, 0);
+  /* about ten minutes — a short list gets a longer raise rather than a filler */
+  if(sum < 8 && raise && raise.mins < 5){
+    sum += 5 - raise.mins;
+    raise = Object.assign({}, raise, {mins:5, dose:/^\d+ min/.test(raise.dose) ? raise.dose.replace(/^\d+ min/, "5 min") : raise.dose + ", then keep moving to 5 min"});
+    list[0] = raise;
+  }
+  return {
+    mins: Math.max(8, Math.min(12, Math.round(sum))),
+    moves: list.map(w => ({k:w.k, id:w.id || null, n:w.n, dose:w.dose, mins:w.mins, done:false}))
+  };
+}
+
 /* ------------------------------------------------------------- generator */
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
   t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -1195,11 +1335,12 @@ function neglected(n){
 }
 
 function generate(cfg){
+  normCfg(cfg);
   cfg.count = Math.min(cfg.count, limitsOf().moves);
   const rnd = mulberry(cfg.seed);
-  const avail = availFor(cfg.loc).slice();
+  const avail = availFor(cfg).slice();
   const lim = state.limits || [];
-  const has = x => x.eq.every(t => avail.includes(t)) && !blockedBy(x, lim);
+  const has = x => fits(x, cfg, avail) && !blockedBy(x, lim);
   /* custom:true movements came off a video someone uploaded: they belong to
      that one session and never enter the generator's pool */
   const pool = X.filter(x => x.cls !== "cardio" && !x.custom && has(x));
@@ -1298,20 +1439,7 @@ function generate(cfg){
                        (patOrd(a.x.pat) - patOrd(b.x.pat)));
 
   /* 4 — prescription */
-  const moves = picked.map((pk, i) => {
-    const x = pk.x;
-    const sec = x.unit === "sec";
-    const base = sec ? CORE_SEC[cfg.effort] : SCHEME[x.cls][cfg.effort];
-    const sch = Object.assign({}, SCHEME[x.cls][cfg.effort], base);
-    return {
-      i:i+1, id:x.id, x, reason:pk.reason,
-      sets:sch.s, reps:sch.r, rest:sch.rest, rpe:sch.rpe, tempo:sch.tempo, note:sch.note,
-      unit:x.unit||"reps", each:!!x.uni,
-      /* to-failure belongs on isolation and accessory work, not heavy compounds */
-      failure: !!cfg.failureOn && (x.cls === "iso" || x.cls === "acc") && x.unit !== "sec",
-      doneSets:[], weight:"", claimed:false
-    };
-  });
+  const moves = prescribe(picked, cfg);
 
   const cardio = cfg.cardioOn ? buildCardio(avail, cfg.cstyle, cfg.effort, rnd, cfg.tmins) : null;
   const all = cardio ? moves.concat([{x:cardio.x}]) : moves;
@@ -1325,17 +1453,108 @@ function generate(cfg){
     mins += m.sets * (work + m.rest) / 60;
   }
   if(cardio) mins += cardio.mins;
+  /* the base 8 above is a generic warm-up and setup allowance; a real warm-up
+     replaces half of it with its own minutes */
+  const warmup = cfg.warmup === false ? null : buildWarmup(cfg, focusKeys, avail, mulberry((cfg.seed ^ 0x5eed) | 0), cardio, moves.map(m => m.id));
+  if(warmup) mins += warmup.mins - 4;
 
   return {
     id: "s"+Date.now(),
     date: new Date().toISOString(),
-    cfg, moves, cardio,
+    cfg, moves, cardio, warmup,
     act: actMap, coverage: cov,
     minutes: Math.round(mins),
     title: sessionTitle(cfg, moves),
     trimmed: cfg.count - moves.length,
     caughtUp: picked.map(pk => pk.x).reduce((a2,x) => a2.concat(x.pri.filter(m => (debt[m]||0) > 0.7)), [])
                 .filter((v,i,arr) => arr.indexOf(v) === i).slice(0,4),
+    xp: 0
+  };
+}
+/* Sets, reps and rest for an ordered pick list. Shared by generate() and
+   generateFixed(), so a split day you built by hand is dosed exactly the way
+   a rolled one is. */
+function prescribe(picked, cfg){
+  return picked.map((pk, i) => {
+    const x = pk.x;
+    const sec = x.unit === "sec";
+    const base = sec ? CORE_SEC[cfg.effort] : SCHEME[x.cls][cfg.effort];
+    const sch = Object.assign({}, SCHEME[x.cls][cfg.effort], base);
+    return {
+      i:i+1, id:x.id, x, reason:pk.reason,
+      sets:sch.s, reps:sch.r, rest:sch.rest, rpe:sch.rpe, tempo:sch.tempo, note:sch.note,
+      unit:x.unit||"reps", each:!!x.uni,
+      /* to-failure belongs on isolation and accessory work, not heavy compounds */
+      failure: !!cfg.failureOn && (x.cls === "iso" || x.cls === "acc") && x.unit !== "sec",
+      doneSets:[], weight:"", claimed:false
+    };
+  });
+}
+/* A split day built from your own movement list: those movements, in your
+   order, and nothing the generator would have added. The only judgement call
+   is the gym — a movement the floor can't do is swapped for the closest one
+   it can (same pattern, overlapping muscles), and the reason says so. The
+   result is shaped exactly like generate()'s, so the sheet, the watch and the
+   log treat it as any other session. */
+function generateFixed(cfg, ids){
+  normCfg(cfg);
+  if(!Array.isArray(cfg.focus) || !cfg.focus.length) cfg.focus = ["full"];
+  const rnd = mulberry(cfg.seed);
+  const avail = availFor(cfg).slice();
+  const lim = state.limits || [];
+  const has = x => fits(x, cfg, avail) && !blockedBy(x, lim);
+  const g = gymOf(cfg);
+  const where = g ? g.name : normLoc(cfg.loc) === "public" ? "a public gym" : "your private kit";
+  const listed = new Set(ids);
+  const picked = [], used = new Set(), dropped = [];
+  for(const id of ids){
+    if(picked.length >= limitsOf().moves) break;
+    const x = XMAP[id];
+    if(!x || x.cls === "cardio" || used.has(x.id)) continue;
+    if(has(x)){ picked.push({x, reason:"On your split."}); used.add(x.id); continue; }
+    const missing = x.eq.filter(t => avail.indexOf(t) < 0).map(t => EQUIP[t] ? EQUIP[t].n.toLowerCase() : t);
+    let best = null, bs = -1;
+    for(const y of X){
+      if(y.custom || y.cls === "cardio" || used.has(y.id) || listed.has(y.id) || y.pat !== x.pat || !has(y)) continue;
+      const ov = y.pri.filter(m => x.pri.indexOf(m) >= 0).length;
+      if(!ov) continue;
+      const sc = ov * 10 + (y.cls === x.cls ? 3 : 0) + rnd();
+      if(sc > bs){ bs = sc; best = y; }
+    }
+    if(best){
+      picked.push({x:best, reason:"Swapped in for " + x.n + " — " + where +
+        (missing.length ? " doesn't have " + missing.join(", ") : " rules it out") + "."});
+      used.add(best.id);
+    }
+    else dropped.push(x.n);         /* nothing here can stand in: say so on the sheet */
+  }
+  const moves = prescribe(picked, cfg);
+  const focusKeys = cfg.focus;
+  const wholeBody = focusKeys.includes("full");
+  const targets = new Set();
+  focusKeys.forEach(k => FOCUS[k] && FOCUS[k].m.forEach(m => targets.add(m)));
+  const cardio = cfg.cardioOn ? buildCardio(avail, cfg.cstyle, cfg.effort, rnd, cfg.tmins) : null;
+  const all = cardio ? moves.concat([{x:cardio.x}]) : moves;
+  const actMap = activationOf(all);
+  const cov = coverageOf(actMap, wholeBody ? null : targets);
+  let mins = 8;
+  for(const m of moves){
+    const rp = parseInt(m.reps) || 12;
+    const work = m.unit === "sec" ? rp : rp * 3.5 * (m.each ? 2 : 1);
+    mins += m.sets * (work + m.rest) / 60;
+  }
+  if(cardio) mins += cardio.mins;
+  const warmup = cfg.warmup === false ? null : buildWarmup(cfg, focusKeys, avail, mulberry((cfg.seed ^ 0x5eed) | 0), cardio, moves.map(m => m.id));
+  if(warmup) mins += warmup.mins - 4;
+  return {
+    id: "s"+Date.now(),
+    date: new Date().toISOString(),
+    cfg, moves, cardio, warmup,
+    act: actMap, coverage: cov,
+    minutes: Math.round(mins),
+    title: sessionTitle(cfg, moves),
+    trimmed: 0, caughtUp: [], fixed: ids.filter(id => XMAP[id]).slice(0, 40),
+    dropped, droppedWhere: where,
     xp: 0
   };
 }
@@ -1470,7 +1689,11 @@ const LEGACY_KEY = "liftedai.v2", LEGACY_OLD_KEY = "liftedai.v1";
 const PROFILE_FIELDS = ["name","color","equip","customEquip","gymPhoto","xp","streak",
                         "freezes","lastDay","history","badges","limits","cfg","session",
                         "rewards","redeemed","calView","prs","prPick","unit","lastWeight","load","body",
-                        "week","savedSplits","boardScope","offDays","reviewAsk"];
+                        "week","savedSplits","boardScope","offDays","reviewAsk",
+                        /* remind and health were set but never listed here, so save()
+                           dropped them and the training time reset on every launch */
+                        "remind","health",
+                        "gyms","privateGeo","geo","splitDraft","gymSeeded"];
 const PROFILE_COLORS = ["var(--p25)","var(--p20)","var(--p15)","var(--p10)"];
 /* Movement limitations. Each one names the muscles and patterns to keep out of
    a session, so ticking a box changes what gets generated rather than just
@@ -1497,7 +1720,7 @@ function blockedBy(x, limits){
   }
   return false;
 }
-const DEFAULT_CFG = {loc:"home", count:5, effort:2, focus:["full"], compounds:[], cardioOn:false, cstyle:"intervals", failureOn:false, preset:null};
+const DEFAULT_CFG = {loc:"private", gym:null, bw:true, warmup:true, count:5, effort:2, focus:["full"], compounds:[], cardioOn:false, cstyle:"intervals", failureOn:false, preset:null};
 
 function blankProfile(name, color){
   return {name:name||"You", color:color||PROFILE_COLORS[0],
@@ -1506,6 +1729,7 @@ function blankProfile(name, color){
           rewards:[], redeemed:[], calView:"month",
           prs:[], prPick:null, unit:"lb", lastWeight:{}, load:{}, body:{}, week:null, savedSplits:[], boardScope:"global",
           offDays:[],
+          gyms:[], privateGeo:null, geo:{on:false, auth:null}, splitDraft:null,
           cfg:Object.assign({}, DEFAULT_CFG), session:null};
 }
 let vault = {v:2, active:"p1", theme:null, plan:null, firstUse:null, auth:null, cloud:null, profiles:{}};
@@ -1582,8 +1806,8 @@ function applyPreset(k){
   c.failureOn = !!p.failure && limitsOf().failure;
   c.count = Math.min(c.count, limitsOf().moves);
   /* auto-pick the compounds this kit can actually support */
-  const avail = availFor(c.loc);
-  const bigs = X.filter(x => x.big && x.eq.every(t => avail.includes(t)));
+  const avail = availFor(c);
+  const bigs = X.filter(x => x.big && fits(x, c, avail));
   const seen = new Set(); const chosen = [];
   const order = ["squat","hinge","push_h","pull_h","push_v","pull_v","lunge","hip"];
   for(const pat of order){
@@ -1674,21 +1898,24 @@ const ASK_WORDNUM = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,
 
 /* What the workload says, in one line, so you can check what it heard. */
 function askSummary(c){
-  const bits = [c.loc === "public" ? "Public gym" : c.loc === "body" ? "Bodyweight" : "Home",
+  const bits = [locLabel(c),
                 c.focus.map(k => FOCUS[k].n).join(" + "),
                 c.count + " movement" + (c.count === 1 ? "" : "s"),
                 EFFORT_N[c.effort]];
   if(c.compounds.length) bits.push(c.compounds.map(id => XMAP[id].n).join(", "));
   if(c.cardioOn) bits.push("+ " + CSTYLE[c.cstyle].n);
   if(c.failureOn) bits.push("to failure");
+  if(c.bw === false) bits.push("no bodyweight");
+  if(c.warmup === false) bits.push("no warm-up");
   return bits.join(" · ");
 }
 
 /* Reads a request into state.cfg and returns true if it understood any of it.
    Each ask is the whole request, not an edit of the last one: anything the
    sentence does not mention goes back to its default, so yesterday's bench
-   press cannot turn up in today's leg day. Where you train is the exception —
-   that is about you, not about this session. */
+   press cannot turn up in today's leg day. Where you train and whether
+   bodyweight work is in are the exceptions — those are about you, not about
+   this session. */
 function askApply(raw){
   const t = " " + String(raw || "").toLowerCase()
     .replace(/[‘’]/g, "'").replace(/[^a-z0-9'\- ]+/g, " ")
@@ -1717,16 +1944,36 @@ function askApply(raw){
     c.failureOn = false; c.preset = null;
   }
 
-  /* where */
-  if(has("bodyweight") || has("body weight") || has("no equipment") || has("no gear") ||
-     has("no gym") || has("nothing") || has("hotel") || has("hotel room") || has("travelling") ||
-     has("traveling") || has("on the road") || has("a park") || has("the park") ||
-     has("outside") || has("anywhere") || has("calisthenics")){ c.loc = "body"; heard++; }
-  else if(has("home") || has("basement") || has("garage") || has("my house") ||
-          has("apartment") || has("at home")){ c.loc = "home"; heard++; }
+  /* where — a place named in the sentence beats the preset pill. A saved gym
+     can be named outright ("at snap"): any word of four letters or more in its
+     name that isn't just "fitness" or "gym". */
+  const GYM_STOP = {fitness:1, club:1, center:1, centre:1, health:1, studio:1, gyms:1};
+  const gymHit = (state.gyms || []).find(g =>
+    String(g.name || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/)
+      .some(w => w.length >= 4 && !GYM_STOP[w] && has(w)));
+  if(has("home") || has("basement") || has("garage") || has("my house") ||
+     has("apartment") || has("at home") || has("private")){ c.loc = "private"; heard++; }
+  else if(gymHit){ c.loc = "public"; c.gym = gymHit.id; heard++; }
   else if(has("public") || has("commercial") || has("the gym") || has("a gym") ||
           has("planet fitness") || has("my gym") || has("real gym")){ c.loc = "public"; heard++; }
-  const avail = availFor(c.loc);
+
+  /* bodyweight — persistent, like where. Exclusion is read first because
+     "no bodyweight" contains "bodyweight". */
+  if(has("no bodyweight") || has("no body weight") || has("without bodyweight") ||
+     has("without body weight") || has("exclude bodyweight") || has("skip bodyweight") ||
+     has("no bodyweight stuff")){ c.bw = false; heard++; }
+  else if(has("bodyweight") || has("body weight") || has("calisthenics") || has("include bodyweight") ||
+          has("no equipment") || has("hotel") || has("a park") || has("the park") || has("park") ||
+          has("outside")){ c.bw = true; heard++; }
+
+  /* warm-up — persistent, like where and bodyweight: the #warmOn switch holds
+     until a sentence says otherwise */
+  if(has("no warm up") || has("no warm-up") || has("no warmup") || has("skip the warm up") ||
+     has("skip the warm-up") || has("skip the warmup") || has("skip warmup") || has("skip warm up") ||
+     has("without a warm up") || has("without a warmup")){ c.warmup = false; heard++; }
+  else if(has("with a warm up") || has("with a warm-up") || has("with a warmup") ||
+          has("warm up first") || has("warm-up first")){ c.warmup = true; heard++; }
+  const avail = availFor(c);
 
   /* Named lifts are read first and then struck out of the sentence, so that
      "back squat" is not also heard as a back day and "barbell row" is not
@@ -1741,7 +1988,7 @@ function askApply(raw){
     if(!words.length) continue;
     words.forEach(w => { rest = rest.replace(rxs(w), " "); });
     const x = XMAP[id];
-    if(x && x.eq.every(t2 => avail.indexOf(t2) >= 0) && comps.indexOf(id) < 0) comps.push(id);
+    if(x && fits(x, c, avail) && comps.indexOf(id) < 0) comps.push(id);
   }
   if(comps.length){ c.compounds = comps.slice(0, 4); heard++; }
   const left = w => rx(w).test(rest);
@@ -1803,7 +2050,7 @@ function askApply(raw){
 
   if(!heard){ state.cfg = before; return false; }
 
-  c.compounds = c.compounds.filter(id => XMAP[id].eq.every(q => avail.indexOf(q) >= 0));
+  c.compounds = c.compounds.filter(id => XMAP[id] && fits(XMAP[id], c, avail));
   c.count = Math.min(Math.max(c.count, c.compounds.length), limitsOf().moves);
   if(c.failureOn && !limitsOf().failure) c.failureOn = false;
   if(heard > (preset ? 1 : 0)) c.preset = null;
@@ -1824,6 +2071,14 @@ function watchPayload(s){
   return JSON.stringify({
     sid:String(s.date), title:s.title, effort:s.cfg.effort|0, unit:state.unit || "lb",
     streak:state.streak|0, points:scoreSession(s, state.streak).total,
+    /* where and what it was forged for, so the watch can show it and re-forge
+       the same criteria. cfg is a JSON string the watch carries opaquely. */
+    loc:normLoc(s.cfg.loc), bw:s.cfg.bw !== false, place:locLabel(s.cfg),
+    /* a day built from your own list carries that list, so the watch's offline
+       re-forge rebuilds it instead of rolling a random session for the focus */
+    cfg:JSON.stringify(Object.assign({}, s.cfg, {seed:undefined, fixed:Array.isArray(s.fixed) && s.fixed.length ? s.fixed : undefined})),
+    warmup:s.warmup ? {mins:s.warmup.mins|0, moves:s.warmup.moves.map((w, i) =>
+      ({i, n:w.n, dose:w.dose, done:!!w.done}))} : null,
     moves:s.moves.map((m, i) => ({i, n:m.x.n, sets:m.sets, reps:String(repsLabel(m)), rest:m.rest|0,
       done:Array.from({length:m.sets}, (_, k) => !!m.doneSets[k]), claimed:!!m.claimed,
       failure:!!m.failure, weight:String(m.weight || ""), cls:m.x.cls, a:m.x.arch || ""})),
@@ -1834,19 +2089,45 @@ function watchPayload(s){
 }
 
 
-/** text + the person's saved kit and history in; a phone session and the watch's copy out. */
-export function forge({ text, profile = {}, seed }) {
+/** text + the person's saved kit and history in; a phone session and the watch's copy out.
+    cfg instead of text is a reset from the wrist: the same criteria, a new roll. */
+export function forge({ text, cfg, profile = {}, seed }) {
   state = blankProfile();
   if (Array.isArray(profile.equip) && profile.equip.length) state.equip = profile.equip.filter((e) => typeof e === "string");
   if (Array.isArray(profile.limits)) state.limits = profile.limits.filter((e) => typeof e === "string");
   if (Array.isArray(profile.history)) state.history = profile.history.slice(0, 14).map((h) => ({ mids: Array.isArray(h.mids) ? h.mids : [] }));
   if (typeof profile.unit === "string") state.unit = profile.unit;
   state.streak = profile.streak | 0;
-  state.cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
-  if (["home", "public", "body"].includes(profile.loc)) state.cfg.loc = profile.loc;
-  const heard = askApply(String(text || ""));
-  const cfg = JSON.parse(JSON.stringify(state.cfg));
-  cfg.seed = Number.isFinite(seed) ? seed : (Math.random() * 1e9) | 0;
-  const s = generate(cfg);
+  /* the one saved gym the phone sent, so Public means that floor */
+  const pg = profile.gym && typeof profile.gym === "object" && typeof profile.gym.id === "string" ? profile.gym : null;
+  state.gyms = pg ? [{ id: pg.id, name: String(pg.name || "Gym").slice(0, 60),
+    equip: (Array.isArray(pg.equip) ? pg.equip : []).filter((e) => typeof e === "string" && EQUIP[e]) }] : [];
+  state.cfg = normCfg(JSON.parse(JSON.stringify(DEFAULT_CFG)));
+  state.cfg.loc = normLoc(profile.loc);                 /* legacy home/body -> private */
+  state.cfg.gym = profile.loc === "public" && pg ? pg.id : null;
+  state.cfg.bw = profile.bw !== false;
+  state.cfg.warmup = profile.warmup !== false;
+  let heard, fixed = [];
+  if (cfg && typeof cfg === "object" && !Array.isArray(cfg)) {
+    state.cfg = normCfg(Object.assign({}, state.cfg, cfg));
+    /* the watch carries cfg opaquely; keep it to things generate() can read */
+    const c = state.cfg;
+    c.focus = (Array.isArray(c.focus) ? c.focus : []).filter((k) => FOCUS[k]);
+    if (!c.focus.length) c.focus = ["full"];
+    c.compounds = (Array.isArray(c.compounds) ? c.compounds : []).filter((id) => XMAP[id]);
+    c.count = Math.max(1, Math.min(limitsOf().moves, c.count | 0 || DEFAULT_CFG.count));
+    c.effort = Math.max(1, Math.min(4, c.effort | 0 || DEFAULT_CFG.effort));
+    if (!CSTYLE[c.cstyle]) c.cstyle = DEFAULT_CFG.cstyle;
+    if (c.preset && !PRESETS[c.preset]) c.preset = null;
+    /* a split day built from your own list comes back with that list */
+    fixed = (Array.isArray(c.fixed) ? c.fixed : []).filter((id) => typeof id === "string" && XMAP[id]).slice(0, 40);
+    delete c.fixed;
+    heard = true;
+  } else {
+    heard = askApply(String(text || ""));
+  }
+  const gcfg = JSON.parse(JSON.stringify(state.cfg));
+  gcfg.seed = Number.isFinite(seed) ? seed : (Math.random() * 1e9) | 0;
+  const s = fixed.length ? generateFixed(gcfg, fixed) : generate(gcfg);
   return { heard, summary: askSummary(state.cfg), packed: packSession(s), watch: watchPayload(s) };
 }

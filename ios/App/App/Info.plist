@@ -32,6 +32,10 @@
 	<string>Fatcamp reads workouts recorded by other apps so they count toward your streak. It stays on your device.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Fatcamp saves the sessions you finish to Health, so the rest of your rings and history know about them.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>With Always, Fatcamp can tell you when you walk into your gym — and have today's split day forged — even when the app is closed.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Fatcamp uses your location to know when you've arrived at a gym you pinned.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Upload Media opens the workout video you choose so Fatcamp can read the movements, sets and reps off it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

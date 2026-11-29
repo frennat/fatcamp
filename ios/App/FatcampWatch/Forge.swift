@@ -1,9 +1,12 @@
 import Foundation
 
-/// Speech to session, from the wrist alone. The dictated sentence and the
+/// Speech to session, from the wrist alone. The spoken sentence and the
 /// person's saved profile go to the `forge` function, which runs the same
 /// generator as the phone (copied out of index.html at build time). Works over
 /// cellular with the phone out of range.
+///
+/// A re-forge sends `cfg` (the criteria the current session was made from)
+/// instead of text: same place, focus and effort, a fresh seed.
 enum Forge {
     /* the project's public (publishable) key — the same one the web app ships */
     static let url = URL(string: "https://chghvwnytjlakuvkkluv.supabase.co/functions/v1/forge")!
@@ -16,14 +19,20 @@ enum Forge {
     }
 
     /// Returns (watch JSON, phone JSON) or throws a human-readable message.
-    static func run(text: String, profile: String) async throws -> (watch: String, packed: String, summary: String) {
+    static func run(text: String = "", cfg: String? = nil, profile: String) async throws -> (watch: String, packed: String, summary: String) {
         var req = URLRequest(url: url, timeoutInterval: 25)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(key, forHTTPHeaderField: "apikey")
         var prof: Any = [String: Any]()
         if let d = profile.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) { prof = o }
-        req.httpBody = try JSONSerialization.data(withJSONObject: ["text": text, "profile": prof])
+        var body: [String: Any] = ["profile": prof]
+        if let cfg, let d = cfg.data(using: .utf8), let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
+            body["cfg"] = o
+        } else {
+            body["text"] = text
+        }
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let data: Data, resp: URLResponse
         do { (data, resp) = try await URLSession.shared.data(for: req) }

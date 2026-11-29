@@ -12,6 +12,12 @@ struct WatchSession: Codable, Equatable {
     var points: Int            // points on offer
     var moves: [Move]
     var cardio: Cardio?
+    /* newer phones also send these; an older payload simply leaves them nil */
+    var loc: String? = nil     // "private" | "public"
+    var bw: Bool? = nil        // bodyweight movements included
+    var place: String? = nil   // display label: "🔒 Private", "🌎 Snap Fitness — East Aurora"
+    var cfg: String? = nil     // the criteria it was forged from, as a JSON string; carried opaquely for a re-forge
+    var warmup: Warmup? = nil
 
     struct Move: Codable, Equatable, Identifiable {
         var i: Int             // index in the phone's move list
@@ -23,7 +29,7 @@ struct WatchSession: Codable, Equatable {
         var claimed: Bool
         var failure: Bool
         var weight: String
-        var a: String? = nil   // the 3D motion (ARCH key) — the watch plays its pre-rendered strip
+        var a: String? = nil   // the phone's 3D motion key; the watch no longer draws it, kept so old payloads decode
         var cls: String        // comp | acc | iso | core
         var id: Int { i }
 
@@ -51,7 +57,27 @@ struct WatchSession: Codable, Equatable {
         }
     }
 
+    /// 2–3 easy movements for the area being trained. It never counts toward
+    /// sets, points or progress; it's there so the first working set isn't cold.
+    struct Warmup: Codable, Equatable {
+        var mins: Int
+        var moves: [Item]
+
+        struct Item: Codable, Equatable, Identifiable {
+            var i: Int
+            var n: String
+            var dose: String
+            var done: Bool
+            var id: Int { i }
+        }
+
+        var allDone: Bool { !moves.isEmpty && moves.allSatisfy(\.done) }
+    }
+
     var totalSets: Int { moves.reduce(0) { $0 + $1.sets } }
     var doneSets: Int { moves.reduce(0) { $0 + $1.doneCount } }
     var progress: Double { totalSets == 0 ? 0 : Double(doneSets) / Double(totalSets) }
+    /// Anything logged at all: what decides whether a reset asks first and
+    /// whether the Health workout is worth keeping.
+    var hasProgress: Bool { doneSets > 0 || (cardio?.done ?? false) }
 }

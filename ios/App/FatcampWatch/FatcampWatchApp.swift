@@ -9,7 +9,17 @@ import WatchConnectivity
 final class WatchAppDelegate: NSObject, WKApplicationDelegate {
     private var pending: [WKWatchConnectivityRefreshBackgroundTask] = []
 
-    func applicationDidFinishLaunching() { _ = SessionStore.shared }
+    /* the coach wires the cardio target and restores where you were, so it has
+       to exist before a recovered workout's clock starts ticking */
+    func applicationDidFinishLaunching() { _ = SessionStore.shared; _ = Coach.shared }
+
+    /// watchOS relaunched the app because a workout session was still running
+    /// when it quit (crash, or swiped closed). Reattach to it.
+    func handleActiveWorkoutRecovery() {
+        _ = SessionStore.shared
+        _ = Coach.shared
+        WorkoutManager.shared.recover()
+    }
 
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
         for task in backgroundTasks {
@@ -45,6 +55,7 @@ struct FatcampWatchApp: App {
             NavigationStack(path: $coach.path) {
                 root.navigationDestination(for: Route.self) { r in
                     switch r {
+                    case .warmup:      WarmupView()
                     case .move(let i): MoveView(moveIndex: i)
                     case .cardio:      CardioView()
                     }
@@ -68,8 +79,11 @@ struct FatcampWatchApp: App {
                     guard url.scheme == "fatcamp", url.host == "speak" else { return }
                     openMicFromWidget()
                 }
-                .fullScreenCover(isPresented: $coach.speakNow) {
-                    SpeakView(startListening: true, onFinish: { coach.speakNow = false })
+                /* with no session the start screen is already showing and opens the mic
+                   itself; over a session, the start screen slides up to listen */
+                .fullScreenCover(isPresented: Binding(get: { coach.speakNow && store.session != nil },
+                                                      set: { if !$0 { coach.speakNow = false } })) {
+                    StartView(autoListen: true, onFinish: { coach.speakNow = false })
                         .environmentObject(store).environmentObject(coach).environmentObject(workout)
                 }
                 /* ask for Health once, up front, so the prompt is answered before the first workout */
@@ -85,7 +99,7 @@ struct FatcampWatchApp: App {
     }
 
     /// Debug builds can open straight onto one screen for design review:
-    /// `-fcScreen move` or `-fcScreen cardio` (pair with `-fcDemo`).
+    /// `-fcScreen move`, `-fcScreen cardio` or `-fcScreen warmup` (pair with `-fcDemo`).
     @ViewBuilder private var root: some View {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
@@ -93,6 +107,8 @@ struct FatcampWatchApp: App {
             switch args[i + 1] {
             case "move":   MoveView(moveIndex: 0)
             case "cardio": CardioView()
+            case "warmup": WarmupView()
+            case "start":  StartView()
             default:       SessionView()
             }
         } else {

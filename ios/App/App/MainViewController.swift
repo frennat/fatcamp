@@ -17,6 +17,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SharePlugin())
         bridge?.registerPluginInstance(ReviewPlugin())
         bridge?.registerPluginInstance(WatchPlugin())
+        bridge?.registerPluginInstance(GeoPlugin())
         if #available(iOS 15.0, *) { bridge?.registerPluginInstance(StorePlugin()) }
         lockHorizontalScroll()
     }

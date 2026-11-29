@@ -9,6 +9,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        /* Gym arrival: iOS relaunches a killed app in the background to hand
+           over a region entry, before any web view exists. The location
+           manager has to be alive by the end of this method to receive it. */
+        GeoHub.shared.start()
+        /* Same for the watch: a set, bank or reset sent from the wrist can wake
+           a killed phone app, and WatchConnectivity needs its delegate set
+           here or the message is lost before the web view loads. */
+        WatchLink.shared.activate()
         return true
     }
 

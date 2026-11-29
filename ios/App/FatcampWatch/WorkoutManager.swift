@@ -16,6 +16,12 @@ import WatchKit
 /// watch's motion sensors see it). Stop to tie a shoe and the clock holds.
 /// Where no distance comes in at all (a bike, a rower, the simulator), it falls
 /// back to plain elapsed time, minus any paused stretches.
+///
+/// Closing the app doesn't lose the workout. The clock is wall-clock based and
+/// its state is written to "fc.workout" every few seconds; on relaunch
+/// `recover()` reattaches to the Health session watchOS kept running (or, with
+/// no Health session, restores the local clock). A treadmill block keeps
+/// counting the time you were away, because the belt kept going.
 @MainActor
 final class WorkoutManager: NSObject, ObservableObject {
     static let shared = WorkoutManager()
@@ -47,10 +53,21 @@ final class WorkoutManager: NSObject, ObservableObject {
     private var startedAt = Date()
     private var pausedSince: Date?
     private var pausedTotal: TimeInterval = 0
+    private var cardioStyle: String?
+    private var cardioName: String?
+    private var pace: String?
+    private var lastSaved = Date.distantPast
+    private var recovered = false
+    private static let saveKey = "fc.workout"
     /// true while Apple Health is recording this workout (false = Fatcamp-only clock)
     @Published private(set) var healthRecording = false
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
+
+    override init() {
+        super.init()
+        recover()
+    }
 
     func requestAuthorization() async -> Bool {
         guard isAvailable else { return false }
@@ -91,13 +108,13 @@ final class WorkoutManager: NSObject, ObservableObject {
         reset()
         self.kind = kind
         self.targetMinutes = targetMinutes
+        self.cardioStyle = cardioStyle; self.cardioName = cardioName; self.pace = pace
         startedAt = Date()
         lastTick = startedAt
         running = true
         paused = false
-        ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tick() }
-        }
+        startTicker()
+        persist()
 
         /* This is a real Apple Watch workout session: it shows the workout indicator
            on the watch face, fills the Move and Exercise rings, and is saved to Health,
@@ -126,6 +143,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             if let n = cardioName, kind == .cardio { meta["FatcampMovement"] = n }
             try? await b.addMetadata(meta)
             healthRecording = true
+            persist()
         } catch {
             /* no Health access yet: keep the local clock running, drop the half-made session */
             session?.end()
@@ -148,6 +166,7 @@ final class WorkoutManager: NSObject, ObservableObject {
             pausedSince = Date()
             paused = true
         }
+        persist()
     }
 
     /// Ends the workout and (by default) saves it to Health.
@@ -169,6 +188,7 @@ final class WorkoutManager: NSObject, ObservableObject {
         running = false; paused = false
         healthRecording = false
         kind = nil
+        UserDefaults.standard.removeObject(forKey: Self.saveKey)
         return summary
     }
 
@@ -179,8 +199,16 @@ final class WorkoutManager: NSObject, ObservableObject {
         pausedSince = nil; pausedTotal = 0
     }
 
+    private func startTicker() {
+        ticker?.invalidate()
+        ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tick() }
+        }
+    }
+
     private func tick() {
         let now = Date()
+        if running, now.timeIntervalSince(lastSaved) >= 5 { persist() }
         let dt = now.timeIntervalSince(lastTick)
         lastTick = now
         let own = now.timeIntervalSince(startedAt) - pausedTotal - (pausedSince.map { now.timeIntervalSince($0) } ?? 0)
@@ -215,6 +243,104 @@ final class WorkoutManager: NSObject, ObservableObject {
             km = d
         default: break
         }
+    }
+}
+
+// MARK: surviving a closed app
+
+extension WorkoutManager {
+    private struct Saved: Codable {
+        var kind: String
+        var startedAt: Date
+        var pausedTotal: TimeInterval
+        var pausedSince: Date?
+        var movingSeconds: TimeInterval
+        var savedAt: Date
+        var targetMinutes: Int
+        var targetHit: Bool
+        var style: String?
+        var name: String?
+        var pace: String?
+        var health: Bool
+    }
+
+    private func persist() {
+        guard running, let kind else { return }
+        lastSaved = Date()
+        let s = Saved(kind: kind.rawValue, startedAt: startedAt, pausedTotal: pausedTotal, pausedSince: pausedSince,
+                      movingSeconds: movingSeconds, savedAt: lastSaved, targetMinutes: targetMinutes,
+                      targetHit: targetHit, style: cardioStyle, name: cardioName, pace: pace, health: healthRecording)
+        if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: Self.saveKey) }
+    }
+
+    /// Reattach to a workout that outlived the app. Safe to call twice (the
+    /// app delegate's recovery hook and init both call it); only the first runs.
+    func recover() {
+        guard !recovered else { return }
+        recovered = true
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-fcDemo") { return }
+        #endif
+        let saved = UserDefaults.standard.data(forKey: Self.saveKey).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
+        guard isAvailable else { restoreLocal(saved); return }
+        store.recoverActiveWorkoutSession { [weak self] s, _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if let s { self.reattach(s, saved: saved) } else { self.restoreLocal(saved) }
+            }
+        }
+    }
+
+    private func reattach(_ s: HKWorkoutSession, saved: Saved?) {
+        guard !running else { return }
+        let b = s.associatedWorkoutBuilder()
+        if b.dataSource == nil {
+            b.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: s.workoutConfiguration)
+        }
+        s.delegate = self
+        b.delegate = self
+        session = s; builder = b
+        let isCardio = saved?.kind == Kind.cardio.rawValue || s.workoutConfiguration.activityType != .traditionalStrengthTraining
+        apply(saved, kind: isCardio ? .cardio : .strength, startedAt: s.startDate ?? saved?.startedAt ?? Date())
+        if s.state == .paused, pausedSince == nil { pausedSince = Date(); paused = true }
+        elapsed = b.elapsedTime(at: Date())
+        healthRecording = true
+        startTicker()
+        persist()
+    }
+
+    /// No Health session to go back to, but the wrist was mid-workout recently:
+    /// bring back the local clock so the cardio target and the timer carry on.
+    private func restoreLocal(_ saved: Saved?) {
+        guard !running, let saved, Date().timeIntervalSince(saved.startedAt) < 4 * 3600 else {
+            UserDefaults.standard.removeObject(forKey: Self.saveKey)
+            return
+        }
+        apply(saved, kind: Kind(rawValue: saved.kind) ?? .strength, startedAt: saved.startedAt)
+        healthRecording = false
+        startTicker()
+        persist()
+    }
+
+    private func apply(_ saved: Saved?, kind: Kind, startedAt: Date) {
+        reset()
+        self.kind = kind
+        self.startedAt = startedAt
+        running = true
+        if let saved {
+            pausedTotal = saved.pausedTotal
+            pausedSince = saved.pausedSince
+            paused = saved.pausedSince != nil
+            targetMinutes = saved.targetMinutes
+            targetHit = saved.targetHit
+            cardioStyle = saved.style; cardioName = saved.name; pace = saved.pace
+            movingSeconds = saved.movingSeconds
+            /* the belt didn't stop while the app was closed */
+            if kind == .cardio, !paused { movingSeconds += max(0, Date().timeIntervalSince(saved.savedAt)) }
+        }
+        lastTick = Date()
+        let now = Date()
+        elapsed = max(0, now.timeIntervalSince(startedAt) - pausedTotal - (pausedSince.map { now.timeIntervalSince($0) } ?? 0))
     }
 }
 

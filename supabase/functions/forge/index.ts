@@ -1,6 +1,7 @@
 /* forge — "speak today's lift into existence" from the wrist.
  *
- * The Apple Watch sends what was dictated plus the person's saved kit, movement
+ * The Apple Watch sends what was dictated (or, for a reset, the session's cfg)
+ * plus the person's saved kit, chosen gym, movement
  * limitations, unit and recent history (the phone keeps the watch's copy fresh).
  * This runs the very same generator the app uses — gen.js is copied out of
  * index.html by scripts/build-forge.mjs on every build — and returns:
@@ -29,17 +30,23 @@ Deno.serve(async (req) => {
 
   const raw = await req.text();
   if (raw.length > 40_000) return reply(413, { error: "request too large" });
-  let body: { text?: string; profile?: Record<string, unknown> };
+  let body: { text?: string; cfg?: unknown; profile?: Record<string, unknown>; seed?: unknown };
   try {
     body = JSON.parse(raw);
   } catch {
     return reply(400, { error: "the request was not JSON" });
   }
+  /* cfg instead of text is a reset from the watch: same criteria, fresh roll,
+     nothing to hear. profile.loc / profile.bw carry the wrist's Private/Public
+     and bodyweight picks. */
+  const cfg = body.cfg && typeof body.cfg === "object" && !Array.isArray(body.cfg)
+    ? body.cfg as Record<string, unknown> : null;
   const text = String(body.text || "").trim().slice(0, 400);
-  if (text.length < 2) return reply(400, { error: "say what you want to train" });
+  if (!cfg && text.length < 2) return reply(400, { error: "say what you want to train" });
+  const seed = typeof body.seed === "number" && Number.isFinite(body.seed) ? body.seed : undefined;
 
   try {
-    const out = forge({ text, profile: (body.profile || {}) as Record<string, unknown> });
+    const out = forge({ text, cfg, seed, profile: (body.profile || {}) as Record<string, unknown> });
     if (!out.heard) {
       return reply(422, { error: "didn't catch a workout in that — try \"push day, go hard\"" });
     }

@@ -24,20 +24,46 @@ function toast() {}
 
 ${parts.join("\n")}
 
-/** text + the person's saved kit and history in; a phone session and the watch's copy out. */
-export function forge({ text, profile = {}, seed }) {
+/** text + the person's saved kit and history in; a phone session and the watch's copy out.
+    cfg instead of text is a reset from the wrist: the same criteria, a new roll. */
+export function forge({ text, cfg, profile = {}, seed }) {
   state = blankProfile();
   if (Array.isArray(profile.equip) && profile.equip.length) state.equip = profile.equip.filter((e) => typeof e === "string");
   if (Array.isArray(profile.limits)) state.limits = profile.limits.filter((e) => typeof e === "string");
   if (Array.isArray(profile.history)) state.history = profile.history.slice(0, 14).map((h) => ({ mids: Array.isArray(h.mids) ? h.mids : [] }));
   if (typeof profile.unit === "string") state.unit = profile.unit;
   state.streak = profile.streak | 0;
-  state.cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
-  if (["home", "public", "body"].includes(profile.loc)) state.cfg.loc = profile.loc;
-  const heard = askApply(String(text || ""));
-  const cfg = JSON.parse(JSON.stringify(state.cfg));
-  cfg.seed = Number.isFinite(seed) ? seed : (Math.random() * 1e9) | 0;
-  const s = generate(cfg);
+  /* the one saved gym the phone sent, so Public means that floor */
+  const pg = profile.gym && typeof profile.gym === "object" && typeof profile.gym.id === "string" ? profile.gym : null;
+  state.gyms = pg ? [{ id: pg.id, name: String(pg.name || "Gym").slice(0, 60),
+    equip: (Array.isArray(pg.equip) ? pg.equip : []).filter((e) => typeof e === "string" && EQUIP[e]) }] : [];
+  state.cfg = normCfg(JSON.parse(JSON.stringify(DEFAULT_CFG)));
+  state.cfg.loc = normLoc(profile.loc);                 /* legacy home/body -> private */
+  state.cfg.gym = profile.loc === "public" && pg ? pg.id : null;
+  state.cfg.bw = profile.bw !== false;
+  state.cfg.warmup = profile.warmup !== false;
+  let heard, fixed = [];
+  if (cfg && typeof cfg === "object" && !Array.isArray(cfg)) {
+    state.cfg = normCfg(Object.assign({}, state.cfg, cfg));
+    /* the watch carries cfg opaquely; keep it to things generate() can read */
+    const c = state.cfg;
+    c.focus = (Array.isArray(c.focus) ? c.focus : []).filter((k) => FOCUS[k]);
+    if (!c.focus.length) c.focus = ["full"];
+    c.compounds = (Array.isArray(c.compounds) ? c.compounds : []).filter((id) => XMAP[id]);
+    c.count = Math.max(1, Math.min(limitsOf().moves, c.count | 0 || DEFAULT_CFG.count));
+    c.effort = Math.max(1, Math.min(4, c.effort | 0 || DEFAULT_CFG.effort));
+    if (!CSTYLE[c.cstyle]) c.cstyle = DEFAULT_CFG.cstyle;
+    if (c.preset && !PRESETS[c.preset]) c.preset = null;
+    /* a split day built from your own list comes back with that list */
+    fixed = (Array.isArray(c.fixed) ? c.fixed : []).filter((id) => typeof id === "string" && XMAP[id]).slice(0, 40);
+    delete c.fixed;
+    heard = true;
+  } else {
+    heard = askApply(String(text || ""));
+  }
+  const gcfg = JSON.parse(JSON.stringify(state.cfg));
+  gcfg.seed = Number.isFinite(seed) ? seed : (Math.random() * 1e9) | 0;
+  const s = fixed.length ? generateFixed(gcfg, fixed) : generate(gcfg);
   return { heard, summary: askSummary(state.cfg), packed: packSession(s), watch: watchPayload(s) };
 }
 `;
