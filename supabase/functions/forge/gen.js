@@ -145,6 +145,7 @@ const EQUIP = {
   slamball:  {n:"Slam ball",          g:"Free weight"},
   sandbag:   {n:"Sandbag",            g:"Free weight"},
   landmine:  {n:"Landmine",           g:"Free weight"},
+  chains:    {n:"Lifting chains",     g:"Free weight"},   /* NASM library (2026-11-29) */
   pullupbar: {n:"Pull-up bar",        g:"Bodyweight"},
   dipbar:    {n:"Dip bars",           g:"Bodyweight"},
   bands:     {n:"Resistance bands",   g:"Bodyweight"},
@@ -165,7 +166,10 @@ const EQUIP = {
   skierg:    {n:"Ski erg",            g:"Cardio"},
   jumprope:  {n:"Jump rope",          g:"Cardio"},
   battlerope:{n:"Battle ropes",       g:"Cardio"},
-  sled:      {n:"Sled / prowler",     g:"Cardio"}
+  sled:      {n:"Sled / prowler",     g:"Cardio"},
+  /* from the NASM library (2026-11-29) */
+  foamroller:{n:"Foam roller",        g:"Recovery"},
+  strap:     {n:"Stretch strap",      g:"Recovery"}
 };
 const EQUIP_IDS = Object.keys(EQUIP);
 const HOME_DEFAULT = ["bw","bench","incline","rack","barbell","dumbbell","kettlebell","pullupbar","bands","abwheel","box","jumprope"];
@@ -210,7 +214,7 @@ const GYM_PRESETS = [
    confirmed:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar"],
    equip:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar",
           "treadmill","bike","machine","kettlebell","medball","slamball","bands","box","trx","swissball",
-          "abwheel","ezbar","smith","legpress","ghd","rower","battlerope","jumprope"],
+          "abwheel","ezbar","smith","legpress","ghd","rower","battlerope","jumprope","foamroller"],
    geo:null}
 ];
 /* What can be loaded, given where you are. Takes a cfg; a bare location
@@ -1059,6 +1063,128 @@ const X = [
 {id:"lowleghold",n:"9-Inch Leg Hold",arch:"legraise",eq:["bw"],cls:"core",pat:"core",unit:"sec",
  pri:["abs","hipflex"],sec:["quads"],
  cue:"Legs straight, heels about nine inches up, low back flat on the floor. If it arches, the set is over."},
+/* --- from the NASM library (2026-11-29) --------------------------------
+   mob:1 marks warm-up / mobility work (stretches, foam rolling, balance).
+   Those live in WARMUP_POOL only: the generator, swap, surprise, the split
+   builder and every catalogue handed to an AI leave them out, the same way
+   they leave out custom movements. */
+{id:"pronecobra",n:"Prone Cobra",arch:"pronecobra",eq:["bw"],cls:"iso",pat:"iso_delt",unit:"sec",
+ pri:["upperback","lowerback"],sec:["delt_r","traps","glutes"],
+ cue:"Face down, lift the chest an inch or two, shoulder blades back and down, thumbs out. Neck long, eyes on the floor."},
+{id:"plankwalkup",n:"Plank Walk-Up",arch:"plankwalkup",eq:["bw"],cls:"core",pat:"core",
+ pri:["abs"],sec:["triceps","delt_f","serratus","chest"],
+ cue:"Forearms to hands one arm at a time, then back down. Feet a bit wide so the hips stay quiet."},
+{id:"highplank",n:"High Plank",arch:"highplank",eq:["bw"],cls:"core",pat:"core",unit:"sec",
+ pri:["abs"],sec:["serratus","delt_f","glutes","quads"],
+ cue:"Hands under the shoulders, push the floor away. Ribs down, glutes tight, one line head to heels."},
+{id:"dbfrontsquat",n:"Dumbbell Front Squat",arch:"frontsquat",eq:["dumbbell"],cls:"acc",pat:"squat",
+ pri:["quads","glutes"],sec:["adductors","abs","upperback"],
+ cue:"A bell on each shoulder, elbows up. Sit straight down and stand without the chest tipping forward."},
+{id:"bandpullup",n:"Band-Assisted Pull-Up",arch:"pullup",eq:["pullupbar","bands"],cls:"acc",pat:"pull_v",
+ pri:["lats","upperback"],sec:["biceps","delt_r","traps","forearms"],
+ cue:"Knee or foot in a band looped over the bar. Full hang to chin over; go lighter on the band as it gets easy."},
+{id:"sbrussian",n:"Swiss Ball Russian Twist",arch:"sbtwist",eq:["swissball"],cls:"core",pat:"core",
+ pri:["obliques","abs"],sec:["glutes","hams"],
+ cue:"Shoulder blades on the ball, hips level with the knees, arms up. Turn side to side without the hips sagging."},
+{id:"revcrunchrot",n:"Reverse Crunch with a Twist",arch:"revcablecrunch",eq:["bench"],cls:"core",pat:"core",
+ pri:["abs","obliques"],sec:["hipflex","lats"],
+ cue:"Lie on the bench, hands gripping behind your head. Curl the knees in, lift the hips, turn toward one shoulder."},
+{id:"plyopush",n:"Plyo Push-Up",arch:"pushup",eq:["bw"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f","abs","serratus"],
+ cue:"Lower under control, then push hard enough to leave the floor. Land soft on bent elbows, go again."},
+{id:"boxpikepush",n:"Box Pike Push-Up",arch:"boxpike",eq:["box"],cls:"acc",pat:"push_v",
+ pri:["delt_f","triceps"],sec:["traps","delt_s","abs"],
+ cue:"Feet on the box, hips high over the shoulders. Head down just in front of the hands, then press up."},
+{id:"declinepush",n:"Decline Push-Up",arch:"declinepush",eq:["bench"],cls:"acc",pat:"push_h",
+ pri:["chest","chest_up"],sec:["delt_f","triceps","abs"],
+ cue:"Feet up on the bench, hands on the floor. Higher feet, more upper chest. Don't let the hips pike."},
+{id:"inclinepush",n:"Incline Push-Up",arch:"inclinepush",eq:["bench"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f","abs"],
+ cue:"Hands on the bench, body in one straight line. Go lower as it gets easy, on the way to the floor."},
+{id:"kneepush",n:"Knee Push-Up",arch:"kneepush",eq:["bw"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f","abs"],
+ cue:"Knees down, hips forward: a straight line knee to shoulder. Chest to the floor, elbows angled back."},
+{id:"lpcalf",n:"Leg Press Calf Raise",arch:"calf",eq:["legpress"],cls:"iso",pat:"iso_leg",
+ pri:["calves"],sec:["tibialis"],
+ cue:"Legs straight, balls of the feet on the plate's bottom edge. Deep stretch, push through the big toe, pause."},
+{id:"jacks",n:"Jumping Jacks",arch:"jacks",eq:["bw"],cls:"cardio",pat:"cardio",unit:"sec",
+ pri:["calves","delt_s"],sec:["quads","glutes","adductors","hipflex"],
+ cue:"Light on the balls of the feet, hands all the way overhead. An easy rhythm you can breathe to."},
+{id:"slpress",n:"Single-Leg Press",arch:"legext",eq:["legpress"],cls:"acc",pat:"squat",uni:1,
+ pri:["quads","glutes"],sec:["adductors","hams"],
+ cue:"One foot mid-plate. Lower the knee toward the chest, stopping before the low back peels off the pad."},
+{id:"ironcross",n:"Iron Cross",arch:"ironcross",eq:["bw"],cls:"core",pat:"mobility",mob:1,uni:1,
+ pri:["lowerback","glutes"],sec:["chest","obliques"],
+ cue:"On your back, arms wide. Swing one straight leg across toward the other hand, shoulders down. Slow, switch."},
+{id:"kbcrushcurl",n:"Kettlebell Crush Curl Squat",arch:"crushcurlsquat",eq:["kettlebell"],cls:"iso",pat:"iso_arm",
+ pri:["biceps","forearms"],sec:["quads","glutes"],
+ cue:"Crush the bell between flat palms. Squat, stand, curl it to the chin, and never ease the squeeze."},
+{id:"childspose",n:"Child's Pose",arch:"childspose",eq:["bw"],cls:"core",pat:"mobility",mob:1,unit:"sec",
+ pri:["lats","lowerback"],sec:["delt_r","tibialis"],
+ cue:"From hands and knees, sit the hips back to the heels, hands stay put. Breathe into the back."},
+{id:"tuckjump",n:"Tuck Jump",arch:"tuckjump",eq:["bw"],cls:"cardio",pat:"cardio",fin:1,
+ pri:["quads","glutes","calves"],sec:["abs","hipflex","hams"],
+ cue:"Quick dip, jump, and pull the knees up to meet the hands. Land soft and quiet, reset, go again."},
+{id:"dbpress1",n:"Single-Arm Dumbbell Bench Press",arch:"bench",eq:["dumbbell","bench"],cls:"acc",pat:"push_h",uni:1,
+ pri:["chest"],sec:["delt_f","triceps","obliques","abs"],
+ cue:"One bell, the other hand on your belly. Don't let the body roll toward the weight — the trunk is fighting the whole set."},
+{id:"banddbpress",n:"Banded Dumbbell Bench Press",arch:"bench",eq:["dumbbell","bench","bands"],cls:"acc",pat:"push_h",
+ pri:["chest"],sec:["delt_f","triceps"],
+ cue:"Band across the back, ends in hand with the bells. Hardest at the top: press all the way, lower slow."},
+{id:"inclinedb1",n:"Single-Arm Incline Dumbbell Press",arch:"inclinebench",eq:["dumbbell","incline"],cls:"acc",pat:"push_h",uni:1,
+ pri:["chest_up","delt_f"],sec:["chest","triceps","obliques"],
+ cue:"Low incline, one bell. Both shoulders stay on the pad as you press — if one lifts off, it's too heavy."},
+{id:"hamcurl2up1",n:"Leg Curl: Two Up, One Down",arch:"legcurl",eq:["machine"],cls:"iso",pat:"iso_leg",
+ pri:["hams"],sec:["calves"],
+ cue:"Curl with both legs, then take one off and lower on the other for a slow four count. Swap the lowering leg every rep."},
+{id:"hamcurl1",n:"Single-Leg Lying Leg Curl",arch:"legcurl",eq:["machine"],cls:"iso",pat:"iso_leg",uni:1,
+ pri:["hams"],sec:["calves"],
+ cue:"Hips pinned to the pad, one leg at a time. All the way in, all the way out, no kicking."},
+{id:"seatedhamcurl",n:"Seated Leg Curl",arch:"seatedcurl",eq:["machine"],cls:"iso",pat:"iso_leg",
+ pri:["hams"],sec:["calves"],
+ cue:"Thigh pad snug, knees lined up with the pivot. Pull the heels under the seat and control the way back up."},
+{id:"seatedhamcurl1",n:"Single-Leg Seated Leg Curl",arch:"seatedcurl",eq:["machine"],cls:"iso",pat:"iso_leg",uni:1,
+ pri:["hams"],sec:["calves"],
+ cue:"Same setup, one leg at a time. Watch that the hips don't shift on the seat to finish the rep."},
+{id:"slsquat",n:"Single-Leg Squat",arch:"pistol",eq:["bw"],cls:"acc",pat:"squat",uni:1,
+ pri:["quads","glutes"],sec:["adductors","abs"],
+ cue:"On one leg, sit back to a depth you own with the knee tracking over the toes. Partial and steady beats deep and wobbly."},
+{id:"sltouchdown",n:"Single-Leg Squat Touchdown",arch:"sltouchdown",eq:["bw"],cls:"acc",pat:"squat",uni:1,
+ pri:["quads","glutes"],sec:["hams","adductors","abs"],
+ cue:"On one leg, bend and hinge to reach the opposite hand down the shin. Stand tall, squeeze the glute."},
+{id:"slsquatrow",n:"Single-Leg Squat to Row",arch:"slsquatrow",eq:["cable"],cls:"acc",pat:"pull_h",uni:1,
+ pri:["upperback","quads"],sec:["glutes","biceps","delt_r","hams"],
+ cue:"One leg, facing the stack. Squat with the arms long, then stand and row in one move, elbows to the ribs."},
+{id:"bandbench",n:"Banded Bench Press",arch:"bench",eq:["barbell","bench","rack","bands"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f"],
+ cue:"Bands anchored low and looped on the sleeves. Lower under control and press fast — the bands make you finish the lockout."},
+{id:"chainbench",n:"Chain Bench Press",arch:"bench",eq:["barbell","bench","rack","chains"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f"],
+ cue:"Chains on the sleeves, most links on the floor at the bottom. Lightest at the chest, so drive to lockout."},
+{id:"rolladductor",n:"Foam Roll: Adductors",arch:"foamrolladd",eq:["foamroller"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["adductors"],sec:[],
+ cue:"Face down on the forearms, inner thigh on the roller. Roll slowly knee to groin, pause on tight spots."},
+{id:"rollcalf",n:"Foam Roll: Calves",arch:"foamrollcalf",eq:["foamroller"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["calves"],sec:[],
+ cue:"Calves on the roller, hands behind, hips up. Roll ankle to knee; stack one leg on the other for more."},
+{id:"rolllat",n:"Foam Roll: Lats",arch:"foamrolllat",eq:["foamroller"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["lats"],sec:["delt_r"],
+ cue:"On your side, bottom arm long overhead, roller just below the armpit. Small slow rolls down toward the ribs and back."},
+{id:"butterflystretch",n:"Butterfly Stretch",arch:"butterfly",eq:["bw"],cls:"core",pat:"mobility",mob:1,unit:"sec",
+ pri:["adductors"],sec:["hipflex","glutes"],
+ cue:"Sit tall, soles together, heels in. Let the knees drop open; ease them down with the elbows, no bouncing."},
+{id:"latballstretch",n:"Swiss Ball Lat Stretch",arch:"ballstretch",eq:["swissball"],cls:"core",pat:"mobility",mob:1,unit:"sec",
+ pri:["lats"],sec:["delt_r","triceps"],
+ cue:"Kneel, hands on the ball. Sit the hips back and let the chest sink until the side of the back opens."},
+{id:"calfstrapstretch",n:"Seated Calf Stretch",arch:"calfstretch",eq:["strap"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["calves"],sec:["hams"],
+ cue:"Leg straight, strap round the ball of the foot. Draw the toes back, knee flat on the floor. Breathe."},
+{id:"adductorstretch",n:"Standing Adductor Stretch",arch:"adductorstretch",eq:["bw"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["adductors"],sec:["hams"],
+ cue:"Wide stance, toes forward. Shift to one side and bend that knee until the other inner thigh opens. Switch."},
+{id:"balancereach",n:"Single-Leg Balance Reach",arch:"balancereach",eq:["bw"],cls:"core",pat:"mobility",mob:1,uni:1,
+ pri:["glutes"],sec:["quads","adductors","abs","calves"],
+ cue:"On one leg, soft knee. Reach the free foot out to the side, tap, bring it home. Hips stay level."},
 ];
 const XMAP = Object.fromEntries(X.map(x=>[x.id,x]));
 /* ------------------------------------------------------------------ focus */
@@ -1204,7 +1330,23 @@ const WARMUP_POOL = [
   {k:"deadbug", id:"deadbug", areas:["core"], dose:"2 × 8 each side", mins:2},
   {k:"birddog", id:"birddog", areas:["core"], dose:"2 × 8 each side", mins:2},
   {k:"wu_wgs", id:null, n:"World's Greatest Stretch", eq:["bw"], areas:["full"], dose:"4 each side", mins:3, pat:"mobility", mus:[]},
-  {k:"wu_inchworm", id:null, n:"Inchworm", eq:["bw"], areas:["full"], dose:"6 reps", mins:2, pat:"mobility", mus:["hams"]}
+  {k:"wu_inchworm", id:null, n:"Inchworm", eq:["bw"], areas:["full"], dose:"6 reps", mins:2, pat:"mobility", mus:["hams"]},
+  /* from the NASM library (2026-11-29). The mob:1 ones exist only here; the
+     rest are working movements that also make a good primer. Foam rolling and
+     the strap/ball stretches only show up when that kit is on your list. */
+  {k:"pronecobra", id:"pronecobra", areas:["upper_push","upper_pull"], dose:"2 × 20 s hold", mins:2},
+  {k:"plankwalkup", id:"plankwalkup", areas:["core","upper_push"], dose:"1 × 6, slow", mins:2},
+  {k:"jacks", id:"jacks", areas:["full"], dose:"2 × 30 s easy", mins:2},
+  {k:"childspose", id:"childspose", areas:["upper_pull","core"], dose:"2 × 30 s", mins:1},
+  {k:"latballstretch", id:"latballstretch", areas:["upper_pull","upper_push"], dose:"2 × 30 s", mins:1},
+  {k:"rolllat", id:"rolllat", areas:["upper_pull"], dose:"45 s each side", mins:2},
+  {k:"ironcross", id:"ironcross", areas:["lower","core"], dose:"6 each side, slow", mins:2},
+  {k:"rolladductor", id:"rolladductor", areas:["lower"], dose:"45 s each leg", mins:2},
+  {k:"rollcalf", id:"rollcalf", areas:["lower"], dose:"45 s each leg", mins:2},
+  {k:"butterflystretch", id:"butterflystretch", areas:["lower"], dose:"2 × 30 s", mins:1},
+  {k:"adductorstretch", id:"adductorstretch", areas:["lower"], dose:"30 s each side", mins:1},
+  {k:"calfstrapstretch", id:"calfstrapstretch", areas:["lower"], dose:"30 s each leg", mins:1},
+  {k:"balancereach", id:"balancereach", areas:["lower","core","full"], dose:"6 each leg", mins:2}
 ];
 const WARM_AREA = {push:["upper_push"], chest:["upper_push"], shoulders:["upper_push"],
                    pull:["upper_pull"], back:["upper_pull"], arms:["upper_push","upper_pull"],
@@ -1342,8 +1484,9 @@ function generate(cfg){
   const lim = state.limits || [];
   const has = x => fits(x, cfg, avail) && !blockedBy(x, lim);
   /* custom:true movements came off a video someone uploaded: they belong to
-     that one session and never enter the generator's pool */
-  const pool = X.filter(x => x.cls !== "cardio" && !x.custom && has(x));
+     that one session and never enter the generator's pool; mob:1 movements
+     (stretches, foam rolling, balance) are warm-up work and don't either */
+  const pool = X.filter(x => x.cls !== "cardio" && !x.custom && !x.mob && has(x));
 
   const targets = new Set();
   const focusKeys = cfg.focus.length ? cfg.focus : ["full"];
@@ -1389,7 +1532,7 @@ function generate(cfg){
      so "battle ropes" is heard at all) have no SCHEME entry — they belong in
      the cardio block, not the prescribed list, so they're excluded here the
      same way the pool and swap already exclude cardio. */
-  const chosen = cfg.compounds.map(id => XMAP[id]).filter(x => x && x.cls !== "cardio" && !x.custom && has(x))
+  const chosen = cfg.compounds.map(id => XMAP[id]).filter(x => x && x.cls !== "cardio" && !x.custom && !x.mob && has(x))
                   .sort((a,b) => patOrd(a.pat) - patOrd(b.pat));
   for(const x of chosen){
     if(picked.length >= cfg.count) break;
@@ -1515,7 +1658,7 @@ function generateFixed(cfg, ids){
     const missing = x.eq.filter(t => avail.indexOf(t) < 0).map(t => EQUIP[t] ? EQUIP[t].n.toLowerCase() : t);
     let best = null, bs = -1;
     for(const y of X){
-      if(y.custom || y.cls === "cardio" || used.has(y.id) || listed.has(y.id) || y.pat !== x.pat || !has(y)) continue;
+      if(y.custom || y.mob || y.cls === "cardio" || used.has(y.id) || listed.has(y.id) || y.pat !== x.pat || !has(y)) continue;
       const ov = y.pri.filter(m => x.pri.indexOf(m) >= 0).length;
       if(!ov) continue;
       const sc = ov * 10 + (y.cls === x.cls ? 3 : 0) + rnd();

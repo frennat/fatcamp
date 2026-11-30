@@ -2808,6 +2808,177 @@ const ARCH = {
            null, null, J(0,0, 0,0)),
     b:POSE(J(27,191, 44,200, 53,196, 76,212, 104,212, 98,174, 103,172, 67,136, 100,103, 92,90),
            null, null, J(0,6, 0,4))},
+  /* ---- from the NASM library (2026-11-29): authored and render-checked ---- */
+  /* Prone cobra: face down, head-left like the push-up. Flat, then the chest
+     lifts a few degrees off the floor with the arms floating back toward the
+     hips, thumbs out — the shoulder blades do the work, the low back barely
+     extends. Pelvis and legs stay on the mat. */
+  pronecobra:{v:"side",root:"pelvis",pr:[],
+    a:POSE(J(50,212.3, 70,213, 79.5,213, 107.4,215, 135.4,215.9, 130,213, 135,213, 186,213, 232,213, 246.9,215.1)),
+    b:POSE(J(53.4,189.9, 72.6,195.5, 81.7,198.2, 109.6,195.3, 137.1,190.4, 130,213, 134.8,214.5, 185.8,214.5, 231.8,214.5, 246.6,216.5),
+           null,
+           null,
+           J(0,-1.5,0,-1))},
+  /* straight body from shoulder to ankle fixed at (230,212) */
+  plankwalkup:{v:"side",root:"ankle",pr:[],
+    a:POSE(J(50.5,182.4, 70.4,184.4, 79.7,186, 79.7,214, 51.7,214, 129.5,194.6, 134.4,195.5, 184.7,204.2, 230,212, 244,217.3)),
+    b:POSE(J(62.7,140.5, 81.5,147.2, 90.2,151, 90.2,179, 90.2,207, 136.5,171.2, 141.1,173.2, 187.8,193.6, 230,212, 244,217.3))},
+  /* High plank: the push-up's top position held. The only movement is a
+     breath — hips settle a unit and the shoulders push the floor away. */
+  highplank:{v:"side",root:"wrist",pr:[],
+    a:POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 133,168, 138,170, 181,187, 227,205, 241,211)),
+    b:POSE(J(54,139, 73,144, 82,147, 83,176, 84,206, 133,169, 138,171, 181,188, 227,205, 241,211))},
+  /* Swiss-ball Russian twist: upper back on the ball, hips bridged level with
+     the knees, shins vertical, arms straight over the chest. The rotation is
+     lateral and the rig has no trunk yaw, so it reads through the arms: the
+     clasped hands sweep from straight up toward the hips and back, which is
+     how the turn looks from side-on. */
+  sbtwist:{v:"side",root:"pelvis",pr:["ball_back"],
+    a:POSE(J(38.4,163.4, 58.1,166.9, 67.6,167.4, 67.6,139.4, 67.6,111.4, 118,170, 123,170.3, 174,170.3, 174,216.3, 189,216.3)),
+    b:POSE(J(38.4,163.4, 58.1,166.9, 67.6,167.4, 86.3,146.5, 106.4,127.1, 118,170, 123,170.3, 174,170.3, 174,216.3, 189,216.3))},
+  /* Iron cross: supine, arms long on the floor, one straight leg swings up and
+     across toward the opposite hand while the other stays flat. The cross is
+     lateral, so it reads as the leg rising to vertical from the hip. */
+  ironcross:{v:"side",root:"pelvis",pr:[],
+    a:POSE(J(30,213.7, 50,213, 59.5,213, 31.6,215, 3.6,215.9, 110,213, 115,213, 166,213, 212,213, 214.6,198.2),
+           J(166,213,212,213,214.6,198.2)),
+    m:POSE(J(30,213.7, 50,213, 59.5,213, 31.6,215, 3.6,215.9, 110,213, 115,213, 151.1,176.9, 183.6,144.4, 175,132.1),
+           J(166,213,212,213,214.6,198.2)),
+    b:POSE(J(30,213.7, 50,213, 59.5,213, 31.6,215, 3.6,215.9, 110,213, 115,213, 113.2,162, 111.6,116.1, 96.8,114),
+           J(166,213,212,213,214.6,198.2))},
+  /* Kettlebell crush curl squat: bell squeezed between flat palms. Three keys
+     played out and back: squat bottom with the arms long, stand, curl to the
+     chin. */
+  crushcurlsquat:{v:"side",pr:["kb_hands"],
+    k:[POSE(J(111,90, 103,109, 100,118, 110,144, 106,172, 82,165, 80,170, 130,180, 97,212, 111,218)),
+       POSE(J(100,30, 100,50, 100,59, 107,86, 103,114, 100,110, 100,115, 99,161, 97,212, 111,218)),
+       POSE(J(100,30, 100,50, 100,59, 102,87, 112,60, 100,110, 100,115, 99,161, 97,212, 111,218))]},
+  /* Child's pose: knees and shins fixed on the floor. From hands-and-knees the
+     hips sink back onto the heels, the chest settles over the thighs and the
+     arms stay long on the floor in front. */
+  /* (2026-11-29 check) the mid key keeps the hands planted: a straight
+     two-key blend swung them off the floor and through it halfway back. */
+  childspose:{v:"side",root:"ankle",pr:[],
+    a:POSE(J(194.9,148.3, 174.9,149.7, 165.7,152.1, 165.7,180.1, 165.7,208.1, 116.8,164.7, 112,166, 112,217, 66,217, 51,217)),
+    m:POSE(J(162.5,170.8, 143.2,166.3, 134,168, 158,182.3, 169,208, 84.1,176.7, 79.2,177.9, 112,217, 66,217, 51,217)),
+    b:POSE(J(144.1,210.7, 126.4,201.3, 117,202.3, 144.8,205.3, 172.7,207.2, 66.7,207.6, 61.8,208.1, 112,217, 66,217, 51,217),
+           null,
+           null,
+           J(0,-2,0,-3))},
+  /* Tuck jump: stand, quick dip with the arms back, then airborne with the
+     knees driven up to the hands. Played out and back, so the dip is also the
+     landing. */
+  /* (render check) two keys, dip and tuck: the old stand-dip-tuck spline
+     overshot and sank the feet ~7 units through the floor during the dip. */
+  tuckjump:{v:"side",pr:[],
+    a:POSE(J(115,69, 108,87, 104,96, 81,112, 86,140, 84,141, 82,146, 123,174, 97,212, 111,218)),
+    b:POSE(J(98.6,2, 97.9,22, 98.2,31.5, 113.1,55.3, 140.5,61.1, 100,82, 100.2,87, 146.8,66.3, 135.6,110.9, 147.1,120.5))},
+  /* Jumping jacks, face-on: arms by the sides and feet together, then arms
+     overhead and the feet landing wide. */
+  jacks:{v:"front",pr:[],
+    a:POSE(J(100,28, 100,48, 108,56, 112,84, 114,112, 100,108, 106,114, 110,166, 110,212, 110,220)),
+    m:POSE(J(100,32.6, 100,52.6, 106.7,59.3, 134.6,57.4, 162.4,53.5, 100,112.6, 103.5,116.1, 109.8,166.8, 115.4,212.4, 115.4,227.4)),
+    b:POSE(J(100,34.4, 100,54.4, 106.7,61.1, 119.9,36.4, 125.7,9, 100,114.4, 103.5,117.9, 120,167, 135,212, 135,227))},
+  /* Single-leg squat touchdown: on the near leg, far foot floating behind.
+     The hips sit back and down and the far hand reaches to the stance shin;
+     the near arm sweeps back for balance. */
+  sltouchdown:{v:"side",pr:[],
+    a:POSE(J(100,30, 100,50, 100,59, 105,87, 100,114, 100,110, 100,115, 99,161, 97,212, 111,218),
+           J(91.1,165.2,62.8,201.5,49.8,209),
+           J(99,87,99,115)),
+    b:POSE(J(137,92, 122,105, 115,112, 87,112, 92,140, 79,148, 76,152, 123,174, 97,212, 111,218),
+           J(42.2,169.4,2.6,192.9,-11.4,187.6),
+           J(125.5,138,133.2,164.9))},
+  /* Single-leg squat to row: on the near leg facing the stack. Bottom: hips
+     back and down with the arms long toward the handle. Top: tall on one leg,
+     elbows driven back to a row at the ribs. */
+  slsquatrow:{v:"side",pr:["db_hands"],
+    a:POSE(J(130,82, 115,95, 110,103, 138,101, 160,118, 83,146, 80,150, 124,175, 97,212, 111,218),
+           J(34.6,165.6,-4.6,189.6,-17.6,182.1)),
+    b:POSE(J(100,30, 100,50, 100,59, 88,84, 116,86, 100,110, 100,115, 99,161, 97,212, 111,218),
+           J(87.7,164.5,52.4,194.1,38.3,199.2))},
+  /* Foam roll calves: long sit, hands planted behind, hips up, calves on the
+     roller. The hands stay put and the arms rock, so the body slides over the
+     roller from just above the ankle to just below the knee. */
+  foamrollcalf:{v:"side",root:"wrist",pr:["roller_calf"],
+    a:POSE(J(56.3,123.7, 59.8,143.4, 64.8,151.4, 60.9,179.2, 58,207, 91.6,194.3, 94.2,198.5, 145.1,202.1, 191,205.3, 198,192)),
+    b:POSE(J(33.8,125.8, 38.6,145.2, 44.5,152.7, 51.2,179.8, 58,207, 75.5,192.5, 78.6,196.4, 129.5,200, 175.4,203.2, 182.4,189.9))},
+  /* Foam roll lats: lying on the side with the bottom arm long overhead and
+     the roller just under the armpit. Side-lying has no sagittal reading, so
+     it shows as the long reaching line it makes; the body rolls a hand's
+     width along the roller and back. */
+  foamrolllat:{v:"side",root:"pelvis",pr:["roller_lat"],
+    a:POSE(J(49.2,198.5, 69.1,200.6, 78.4,202.4, 50.6,205.3, 22.6,206.3, 128,212, 132.9,213, 183.9,214.7, 229.9,214.7, 242.9,207.2)),
+    b:POSE(J(62.6,202.3, 82.6,203.6, 92,205, 64.1,207.9, 36.2,208.9, 142,212, 147,212.7, 197.9,214.5, 243.9,214.5, 256.9,207),
+           J(197.8,209.1,237.7,232.1,252.4,229.5))},
+  /* Foam roll adductors: face down propped on the forearms, the far leg
+     drawn up and out with the inner thigh on the roller. The forearms pull and
+     push the body a few inches along it. */
+  foamrolladd:{v:"side",root:"pelvis",pr:["roller_add"],
+    a:POSE(J(63.3,178.9, 82.1,185.7, 90.6,189.9, 87.7,217.7, 59.7,217.7, 136,212, 140.5,214.2, 191.5,214.2, 237.5,214.2, 251.6,219.3),
+           J(89.8,208.9,135.1,216.8,149.8,219.5)),
+    b:POSE(J(74.2,181.4, 93.2,187.6, 101.9,191.5, 92.3,217.8, 64.3,217.8, 148,212, 152.6,214, 203.6,214, 249.6,214, 263.7,219.2),
+           J(102.1,206.9,147.1,216.5,161.7,219.6))},
+  /* Butterfly stretch, face-on: sitting tall, soles together, hands on the
+     feet. The knees open toward the floor and lift back a little — the
+     gentle pulse, not a bounce. */
+  butterfly:{v:"front",root:"pelvis",pr:[],
+    a:POSE(J(100,125, 100,145, 106.7,151.7, 109.2,179.6, 106.7,207.5, 100,205, 103.5,208.5, 153.4,197.9, 110.8,215.2, 97.8,222.7)),
+    b:POSE(J(98.6,125, 99,145, 105.8,151.6, 109.2,179.4, 107.7,207.4, 100,205, 103.6,208.5, 154.3,213.8, 108.3,215.4, 95.4,222.9))},
+  /* Seated calf stretch with a strap: long sit, strap round the ball of the
+     foot. The chest leans in and the hands draw the toes back toward the shin
+     while the knee stays flat on the floor. */
+  calfstretch:{v:"side",root:"pelvis",pr:["strap_foot"],
+    a:POSE(J(95.7,127.6, 92.3,147.3, 91.3,156.8, 104.4,181.5, 132,186.4, 86,207, 85.5,212, 136.4,214.6, 182.4,215.4, 186,200.9)),
+    b:POSE(J(120.4,134.9, 110.4,152.2, 106.5,160.9, 122.2,184.1, 150,187, 86,207, 84,211.6, 134.9,214.2, 180.9,215, 178.3,200.3))},
+  /* Standing adductor stretch, face-on: wide stance, hands on the thighs, the
+     hips sinking a few inches. (The face-on rig mirrors left and right, so the
+     side-to-side shift lives in the cue.) */
+  adductorstretch:{v:"front",pr:[],
+    a:POSE(J(100,36.8, 100,56.8, 106.7,63.5, 109.6,91.4, 106.7,119.2, 100,116.8, 103.5,120.4, 121,168.3, 135.2,212, 135.2,227)),
+    b:POSE(J(100,43, 100,63, 106.7,69.7, 111.6,97.3, 106.7,124.9, 100,123, 103.5,126.5, 134.9,166.7, 142.9,212, 142.9,227))},
+  /* Single-leg balance reach: tall on the near leg, hands on the hips, the
+     far foot floating. The stance knee softens as the free leg reaches out
+     and taps, then stands back up tall. */
+  balancereach:{v:"side",pr:[],
+    a:POSE(J(100,30, 100,50, 100,59, 86,88, 100,110, 100,110, 100,115, 99,161, 97,212, 111,218),
+           J(94.7,165.7,73.1,206.3,86.1,213.8)),
+    b:POSE(J(103,51, 102,71, 100,80, 86,109, 98,131, 91,129, 90,134, 119,172, 97,212, 111,218),
+           J(125,171,157,204,168,214))},
+  /* ---- NASM render check (2026-11-29): variants that read as the wrong lift
+     on a shared archetype get their own ---- */
+  /* Knee push-up: knees down on the mat, a straight line knee to shoulder,
+     the body pivoting about the knees. Shins rest with the feet lifted. */
+  kneepush:{v:"side",root:"wrist",pr:[],
+    a:POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 122.3,179.1, 126.4,182, 168.4,211, 213,200, 227,205)),
+    m:POSE(J(40.9,164, 59.9,170, 68.9,172.5, 95.7,180.6, 84,206, 116,191.2, 120.7,193, 168.4,211, 213,200, 227,205)),
+    b:POSE(J(34,188, 54,192, 63.4,193.5, 86.8,178.1, 84,206, 113.2,201.8, 118.1,202.6, 168.4,211, 213,200, 227,205))},
+  /* Box pike push-up: feet on the box, hips stacked high over the shoulders,
+     head travelling down to the floor just in front of the hands. */
+  boxpike:{v:"side",root:"wrist",pr:["box"],
+    a:POSE(J(78,176, 82,157, 88,150, 86,179, 84,206, 118,109, 122,111.9, 163.4,141.7, 200,168, 214,173)),
+    m:POSE(J(71.5,191.4, 76.5,172, 84,166, 103.6,186, 84,206, 110,122.2, 114.5,124.5, 159.9,147.6, 200,168, 214,173)),
+    b:POSE(J(65.5,204, 72.5,185.5, 80,180, 106.4,189.2, 84,206, 104.6,134.8, 109.3,136.4, 157.4,153.2, 200,168, 214,173))},
+  /* Incline push-up: hands on a box or bench, body angled up from the toes. */
+  inclinepush:{v:"side",root:"wrist",pr:["box_hands"],
+    a:POSE(J(62,104, 81,111, 90,114, 91,142, 92,170, 129.9,145.8, 134,148.7, 175.5,178.3, 212.9,205, 226.9,211)),
+    m:POSE(J(45.9,133, 65.4,138, 74,141.9, 101.9,143.9, 92,170, 120,162.8, 124.6,164.9, 171,186, 212.9,205, 226.9,211)),
+    b:POSE(J(37.3,155, 57.3,160, 66.4,162.6, 86,142.6, 92,170, 114.9,176.7, 119.7,178.1, 168.7,192.3, 212.9,205, 226.9,211))},
+  /* Decline push-up: feet up on the bench, hands on the floor. */
+  declinepush:{v:"side",root:"wrist",pr:["box"],
+    a:POSE(J(54,142, 73,147, 82,150, 83,178, 84,206, 132.4,155.5, 137.4,156.2, 187.9,163.4, 233.4,170, 247.4,176)),
+    m:POSE(J(51.6,164, 71.4,168, 80.9,168.1, 103,185.3, 84,206, 131.4,167.3, 136.4,167.2, 187.4,166.6, 233.4,170, 247.4,176)),
+    b:POSE(J(52.6,187, 72.6,190, 82,188.8, 109.4,194.3, 84,206, 132.1,182.6, 137.1,182, 187.7,175.7, 233.4,170, 247.4,176))},
+  /* Swiss-ball lat stretch: kneeling, hands on the ball in front; the hips
+     sit back and the chest sinks below the arms while the ball stays put. */
+  ballstretch:{v:"side",root:"ankle",pr:["ball_hands"],
+    a:POSE(J(178.8,114.1, 162.8,126.1, 155.5,132.2, 175.7,151.6, 195.9,171, 116.8,164.7, 112,166, 112,217, 66,217, 51,217)),
+    b:POSE(J(170.1,189, 151.1,183, 141.8,181.1, 169.4,176, 196.9,171, 92.3,171, 87.5,172.3, 112,217, 66,217, 51,217))},
+  /* Seated leg curl: the leg-extension seat run the other way. Legs long
+     under the pad, then the heels pull down and back under the seat. */
+  seatedcurl:{v:"side",root:"pelvis",pr:["seat","machine_pad"],
+    a:POSE(J(88,72, 90,88, 90,96, 78,110, 70,120, 96,140, 98,145, 128,150, 168,140, 178,150)),
+    b:POSE(J(88,72, 90,88, 90,96, 78,110, 70,120, 96,140, 98,145, 128,150, 112.4,193.2, 126.5,198.3))},
 };
 
 const lerp = (a,b,t) => a + (b-a)*t;
@@ -3475,6 +3646,9 @@ const PHASE_BIAS = {
   crunch:     {a:{abs:.80},                                b:{abs:1.38}},
   lsit:       {a:{abs:1.25, hipflex:1.20},                 b:{abs:1.32, hipflex:1.26, triceps:1.15}}
 };
+/* NASM render check (2026-11-29): the variant archetypes load like their parents */
+PHASE_BIAS.kneepush = PHASE_BIAS.boxpike = PHASE_BIAS.inclinepush = PHASE_BIAS.declinepush = PHASE_BIAS.pushup;
+PHASE_BIAS.seatedcurl = PHASE_BIAS.legcurl;
 
 /* Rebuilt in place, never reallocated: this runs once per frame at 60fps and
    the face loop it feeds is deliberately allocation-free. */
@@ -4021,6 +4195,34 @@ function drawProps3(items, list, J3, S, cam, fit, ctx, acc, line, t){
         tube3([p[0],p[1]+15,0], [p[0],216,0], 2, steel);
         tube3([p[0]-6,216,0], [a[0],216,0], 2, steel);
         break; }
+      /* ---- from the NASM library (2026-11-29) ---- */
+      /* A ball under the shoulder blades: rides with the chest, sits on the floor. */
+      case "ball_back": {
+        const c = J3.chs;
+        ballLine(P([c[0], 198, 0]), 21, steel);
+        break; }
+      /* Foam rollers stay put on the floor while the body rolls over them, so
+         each is pinned at a fixed spot under the part being rolled rather than
+         riding a joint — a roller that travels with the calf isn't rolling. */
+      case "roller_calf": tube3([158,218,-24], [158,218,24], 8, steel); break;
+      case "roller_lat":  tube3([97,219,-22],  [97,219,22],  7, steel); break;
+      case "roller_add":  tube3([116,220,-30], [116,220,6],  7, steel); break;
+      /* NASM render check: a box under the hands (incline push-up) and a ball
+         under them (lat stretch) — both sit on the floor, not on a joint */
+      case "box_hands": {
+        const w = J3.wrR;
+        box3(w[0]-2, (w[1]+6+218)/2, 0, 16, (218-(w[1]+6))/2, 26, line);
+        break; }
+      case "ball_hands": {
+        const w = J3.wrR;
+        ballLine(P([w[0], 197, 0]), 21, steel);
+        break; }
+      /* a strap from the hands to the ball of the foot */
+      case "strap_foot": {
+        const t = J3.toR, wr = J3.wrR, wl = J3.wrL || J3.wrR;
+        seg(P([wr[0],wr[1],wr[2]]), P([t[0],t[1],t[2]]), 1.6, acc, "butt");
+        seg(P([wl[0],wl[1],wl[2]]), P([t[0],t[1],t[2]]), 1.6, acc, "butt");
+        break; }
     }
   }
 }
@@ -4163,6 +4365,7 @@ const EQUIP = {
   slamball:  {n:"Slam ball",          g:"Free weight"},
   sandbag:   {n:"Sandbag",            g:"Free weight"},
   landmine:  {n:"Landmine",           g:"Free weight"},
+  chains:    {n:"Lifting chains",     g:"Free weight"},   /* NASM library (2026-11-29) */
   pullupbar: {n:"Pull-up bar",        g:"Bodyweight"},
   dipbar:    {n:"Dip bars",           g:"Bodyweight"},
   bands:     {n:"Resistance bands",   g:"Bodyweight"},
@@ -4183,7 +4386,10 @@ const EQUIP = {
   skierg:    {n:"Ski erg",            g:"Cardio"},
   jumprope:  {n:"Jump rope",          g:"Cardio"},
   battlerope:{n:"Battle ropes",       g:"Cardio"},
-  sled:      {n:"Sled / prowler",     g:"Cardio"}
+  sled:      {n:"Sled / prowler",     g:"Cardio"},
+  /* from the NASM library (2026-11-29) */
+  foamroller:{n:"Foam roller",        g:"Recovery"},
+  strap:     {n:"Stretch strap",      g:"Recovery"}
 };
 const EQUIP_IDS = Object.keys(EQUIP);
 const HOME_DEFAULT = ["bw","bench","incline","rack","barbell","dumbbell","kettlebell","pullupbar","bands","abwheel","box","jumprope"];
@@ -4228,7 +4434,7 @@ const GYM_PRESETS = [
    confirmed:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar"],
    equip:["bw","bench","incline","rack","barbell","dumbbell","cable","pullupbar",
           "treadmill","bike","machine","kettlebell","medball","slamball","bands","box","trx","swissball",
-          "abwheel","ezbar","smith","legpress","ghd","rower","battlerope","jumprope"],
+          "abwheel","ezbar","smith","legpress","ghd","rower","battlerope","jumprope","foamroller"],
    geo:null}
 ];
 /* What can be loaded, given where you are. Takes a cfg; a bare location
@@ -5077,6 +5283,128 @@ const X = [
 {id:"lowleghold",n:"9-Inch Leg Hold",arch:"legraise",eq:["bw"],cls:"core",pat:"core",unit:"sec",
  pri:["abs","hipflex"],sec:["quads"],
  cue:"Legs straight, heels about nine inches up, low back flat on the floor. If it arches, the set is over."},
+/* --- from the NASM library (2026-11-29) --------------------------------
+   mob:1 marks warm-up / mobility work (stretches, foam rolling, balance).
+   Those live in WARMUP_POOL only: the generator, swap, surprise, the split
+   builder and every catalogue handed to an AI leave them out, the same way
+   they leave out custom movements. */
+{id:"pronecobra",n:"Prone Cobra",arch:"pronecobra",eq:["bw"],cls:"iso",pat:"iso_delt",unit:"sec",
+ pri:["upperback","lowerback"],sec:["delt_r","traps","glutes"],
+ cue:"Face down, lift the chest an inch or two, shoulder blades back and down, thumbs out. Neck long, eyes on the floor."},
+{id:"plankwalkup",n:"Plank Walk-Up",arch:"plankwalkup",eq:["bw"],cls:"core",pat:"core",
+ pri:["abs"],sec:["triceps","delt_f","serratus","chest"],
+ cue:"Forearms to hands one arm at a time, then back down. Feet a bit wide so the hips stay quiet."},
+{id:"highplank",n:"High Plank",arch:"highplank",eq:["bw"],cls:"core",pat:"core",unit:"sec",
+ pri:["abs"],sec:["serratus","delt_f","glutes","quads"],
+ cue:"Hands under the shoulders, push the floor away. Ribs down, glutes tight, one line head to heels."},
+{id:"dbfrontsquat",n:"Dumbbell Front Squat",arch:"frontsquat",eq:["dumbbell"],cls:"acc",pat:"squat",
+ pri:["quads","glutes"],sec:["adductors","abs","upperback"],
+ cue:"A bell on each shoulder, elbows up. Sit straight down and stand without the chest tipping forward."},
+{id:"bandpullup",n:"Band-Assisted Pull-Up",arch:"pullup",eq:["pullupbar","bands"],cls:"acc",pat:"pull_v",
+ pri:["lats","upperback"],sec:["biceps","delt_r","traps","forearms"],
+ cue:"Knee or foot in a band looped over the bar. Full hang to chin over; go lighter on the band as it gets easy."},
+{id:"sbrussian",n:"Swiss Ball Russian Twist",arch:"sbtwist",eq:["swissball"],cls:"core",pat:"core",
+ pri:["obliques","abs"],sec:["glutes","hams"],
+ cue:"Shoulder blades on the ball, hips level with the knees, arms up. Turn side to side without the hips sagging."},
+{id:"revcrunchrot",n:"Reverse Crunch with a Twist",arch:"revcablecrunch",eq:["bench"],cls:"core",pat:"core",
+ pri:["abs","obliques"],sec:["hipflex","lats"],
+ cue:"Lie on the bench, hands gripping behind your head. Curl the knees in, lift the hips, turn toward one shoulder."},
+{id:"plyopush",n:"Plyo Push-Up",arch:"pushup",eq:["bw"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f","abs","serratus"],
+ cue:"Lower under control, then push hard enough to leave the floor. Land soft on bent elbows, go again."},
+{id:"boxpikepush",n:"Box Pike Push-Up",arch:"boxpike",eq:["box"],cls:"acc",pat:"push_v",
+ pri:["delt_f","triceps"],sec:["traps","delt_s","abs"],
+ cue:"Feet on the box, hips high over the shoulders. Head down just in front of the hands, then press up."},
+{id:"declinepush",n:"Decline Push-Up",arch:"declinepush",eq:["bench"],cls:"acc",pat:"push_h",
+ pri:["chest","chest_up"],sec:["delt_f","triceps","abs"],
+ cue:"Feet up on the bench, hands on the floor. Higher feet, more upper chest. Don't let the hips pike."},
+{id:"inclinepush",n:"Incline Push-Up",arch:"inclinepush",eq:["bench"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f","abs"],
+ cue:"Hands on the bench, body in one straight line. Go lower as it gets easy, on the way to the floor."},
+{id:"kneepush",n:"Knee Push-Up",arch:"kneepush",eq:["bw"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f","abs"],
+ cue:"Knees down, hips forward: a straight line knee to shoulder. Chest to the floor, elbows angled back."},
+{id:"lpcalf",n:"Leg Press Calf Raise",arch:"calf",eq:["legpress"],cls:"iso",pat:"iso_leg",
+ pri:["calves"],sec:["tibialis"],
+ cue:"Legs straight, balls of the feet on the plate's bottom edge. Deep stretch, push through the big toe, pause."},
+{id:"jacks",n:"Jumping Jacks",arch:"jacks",eq:["bw"],cls:"cardio",pat:"cardio",unit:"sec",
+ pri:["calves","delt_s"],sec:["quads","glutes","adductors","hipflex"],
+ cue:"Light on the balls of the feet, hands all the way overhead. An easy rhythm you can breathe to."},
+{id:"slpress",n:"Single-Leg Press",arch:"legext",eq:["legpress"],cls:"acc",pat:"squat",uni:1,
+ pri:["quads","glutes"],sec:["adductors","hams"],
+ cue:"One foot mid-plate. Lower the knee toward the chest, stopping before the low back peels off the pad."},
+{id:"ironcross",n:"Iron Cross",arch:"ironcross",eq:["bw"],cls:"core",pat:"mobility",mob:1,uni:1,
+ pri:["lowerback","glutes"],sec:["chest","obliques"],
+ cue:"On your back, arms wide. Swing one straight leg across toward the other hand, shoulders down. Slow, switch."},
+{id:"kbcrushcurl",n:"Kettlebell Crush Curl Squat",arch:"crushcurlsquat",eq:["kettlebell"],cls:"iso",pat:"iso_arm",
+ pri:["biceps","forearms"],sec:["quads","glutes"],
+ cue:"Crush the bell between flat palms. Squat, stand, curl it to the chin, and never ease the squeeze."},
+{id:"childspose",n:"Child's Pose",arch:"childspose",eq:["bw"],cls:"core",pat:"mobility",mob:1,unit:"sec",
+ pri:["lats","lowerback"],sec:["delt_r","tibialis"],
+ cue:"From hands and knees, sit the hips back to the heels, hands stay put. Breathe into the back."},
+{id:"tuckjump",n:"Tuck Jump",arch:"tuckjump",eq:["bw"],cls:"cardio",pat:"cardio",fin:1,
+ pri:["quads","glutes","calves"],sec:["abs","hipflex","hams"],
+ cue:"Quick dip, jump, and pull the knees up to meet the hands. Land soft and quiet, reset, go again."},
+{id:"dbpress1",n:"Single-Arm Dumbbell Bench Press",arch:"bench",eq:["dumbbell","bench"],cls:"acc",pat:"push_h",uni:1,
+ pri:["chest"],sec:["delt_f","triceps","obliques","abs"],
+ cue:"One bell, the other hand on your belly. Don't let the body roll toward the weight — the trunk is fighting the whole set."},
+{id:"banddbpress",n:"Banded Dumbbell Bench Press",arch:"bench",eq:["dumbbell","bench","bands"],cls:"acc",pat:"push_h",
+ pri:["chest"],sec:["delt_f","triceps"],
+ cue:"Band across the back, ends in hand with the bells. Hardest at the top: press all the way, lower slow."},
+{id:"inclinedb1",n:"Single-Arm Incline Dumbbell Press",arch:"inclinebench",eq:["dumbbell","incline"],cls:"acc",pat:"push_h",uni:1,
+ pri:["chest_up","delt_f"],sec:["chest","triceps","obliques"],
+ cue:"Low incline, one bell. Both shoulders stay on the pad as you press — if one lifts off, it's too heavy."},
+{id:"hamcurl2up1",n:"Leg Curl: Two Up, One Down",arch:"legcurl",eq:["machine"],cls:"iso",pat:"iso_leg",
+ pri:["hams"],sec:["calves"],
+ cue:"Curl with both legs, then take one off and lower on the other for a slow four count. Swap the lowering leg every rep."},
+{id:"hamcurl1",n:"Single-Leg Lying Leg Curl",arch:"legcurl",eq:["machine"],cls:"iso",pat:"iso_leg",uni:1,
+ pri:["hams"],sec:["calves"],
+ cue:"Hips pinned to the pad, one leg at a time. All the way in, all the way out, no kicking."},
+{id:"seatedhamcurl",n:"Seated Leg Curl",arch:"seatedcurl",eq:["machine"],cls:"iso",pat:"iso_leg",
+ pri:["hams"],sec:["calves"],
+ cue:"Thigh pad snug, knees lined up with the pivot. Pull the heels under the seat and control the way back up."},
+{id:"seatedhamcurl1",n:"Single-Leg Seated Leg Curl",arch:"seatedcurl",eq:["machine"],cls:"iso",pat:"iso_leg",uni:1,
+ pri:["hams"],sec:["calves"],
+ cue:"Same setup, one leg at a time. Watch that the hips don't shift on the seat to finish the rep."},
+{id:"slsquat",n:"Single-Leg Squat",arch:"pistol",eq:["bw"],cls:"acc",pat:"squat",uni:1,
+ pri:["quads","glutes"],sec:["adductors","abs"],
+ cue:"On one leg, sit back to a depth you own with the knee tracking over the toes. Partial and steady beats deep and wobbly."},
+{id:"sltouchdown",n:"Single-Leg Squat Touchdown",arch:"sltouchdown",eq:["bw"],cls:"acc",pat:"squat",uni:1,
+ pri:["quads","glutes"],sec:["hams","adductors","abs"],
+ cue:"On one leg, bend and hinge to reach the opposite hand down the shin. Stand tall, squeeze the glute."},
+{id:"slsquatrow",n:"Single-Leg Squat to Row",arch:"slsquatrow",eq:["cable"],cls:"acc",pat:"pull_h",uni:1,
+ pri:["upperback","quads"],sec:["glutes","biceps","delt_r","hams"],
+ cue:"One leg, facing the stack. Squat with the arms long, then stand and row in one move, elbows to the ribs."},
+{id:"bandbench",n:"Banded Bench Press",arch:"bench",eq:["barbell","bench","rack","bands"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f"],
+ cue:"Bands anchored low and looped on the sleeves. Lower under control and press fast — the bands make you finish the lockout."},
+{id:"chainbench",n:"Chain Bench Press",arch:"bench",eq:["barbell","bench","rack","chains"],cls:"acc",pat:"push_h",
+ pri:["chest","triceps"],sec:["delt_f"],
+ cue:"Chains on the sleeves, most links on the floor at the bottom. Lightest at the chest, so drive to lockout."},
+{id:"rolladductor",n:"Foam Roll: Adductors",arch:"foamrolladd",eq:["foamroller"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["adductors"],sec:[],
+ cue:"Face down on the forearms, inner thigh on the roller. Roll slowly knee to groin, pause on tight spots."},
+{id:"rollcalf",n:"Foam Roll: Calves",arch:"foamrollcalf",eq:["foamroller"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["calves"],sec:[],
+ cue:"Calves on the roller, hands behind, hips up. Roll ankle to knee; stack one leg on the other for more."},
+{id:"rolllat",n:"Foam Roll: Lats",arch:"foamrolllat",eq:["foamroller"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["lats"],sec:["delt_r"],
+ cue:"On your side, bottom arm long overhead, roller just below the armpit. Small slow rolls down toward the ribs and back."},
+{id:"butterflystretch",n:"Butterfly Stretch",arch:"butterfly",eq:["bw"],cls:"core",pat:"mobility",mob:1,unit:"sec",
+ pri:["adductors"],sec:["hipflex","glutes"],
+ cue:"Sit tall, soles together, heels in. Let the knees drop open; ease them down with the elbows, no bouncing."},
+{id:"latballstretch",n:"Swiss Ball Lat Stretch",arch:"ballstretch",eq:["swissball"],cls:"core",pat:"mobility",mob:1,unit:"sec",
+ pri:["lats"],sec:["delt_r","triceps"],
+ cue:"Kneel, hands on the ball. Sit the hips back and let the chest sink until the side of the back opens."},
+{id:"calfstrapstretch",n:"Seated Calf Stretch",arch:"calfstretch",eq:["strap"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["calves"],sec:["hams"],
+ cue:"Leg straight, strap round the ball of the foot. Draw the toes back, knee flat on the floor. Breathe."},
+{id:"adductorstretch",n:"Standing Adductor Stretch",arch:"adductorstretch",eq:["bw"],cls:"core",pat:"mobility",mob:1,uni:1,unit:"sec",
+ pri:["adductors"],sec:["hams"],
+ cue:"Wide stance, toes forward. Shift to one side and bend that knee until the other inner thigh opens. Switch."},
+{id:"balancereach",n:"Single-Leg Balance Reach",arch:"balancereach",eq:["bw"],cls:"core",pat:"mobility",mob:1,uni:1,
+ pri:["glutes"],sec:["quads","adductors","abs","calves"],
+ cue:"On one leg, soft knee. Reach the free foot out to the side, tap, bring it home. Hips stay level."},
 ];
 const XMAP = Object.fromEntries(X.map(x=>[x.id,x]));
 /* ------------------------------------------------------------------ focus */
@@ -5222,7 +5550,23 @@ const WARMUP_POOL = [
   {k:"deadbug", id:"deadbug", areas:["core"], dose:"2 × 8 each side", mins:2},
   {k:"birddog", id:"birddog", areas:["core"], dose:"2 × 8 each side", mins:2},
   {k:"wu_wgs", id:null, n:"World's Greatest Stretch", eq:["bw"], areas:["full"], dose:"4 each side", mins:3, pat:"mobility", mus:[]},
-  {k:"wu_inchworm", id:null, n:"Inchworm", eq:["bw"], areas:["full"], dose:"6 reps", mins:2, pat:"mobility", mus:["hams"]}
+  {k:"wu_inchworm", id:null, n:"Inchworm", eq:["bw"], areas:["full"], dose:"6 reps", mins:2, pat:"mobility", mus:["hams"]},
+  /* from the NASM library (2026-11-29). The mob:1 ones exist only here; the
+     rest are working movements that also make a good primer. Foam rolling and
+     the strap/ball stretches only show up when that kit is on your list. */
+  {k:"pronecobra", id:"pronecobra", areas:["upper_push","upper_pull"], dose:"2 × 20 s hold", mins:2},
+  {k:"plankwalkup", id:"plankwalkup", areas:["core","upper_push"], dose:"1 × 6, slow", mins:2},
+  {k:"jacks", id:"jacks", areas:["full"], dose:"2 × 30 s easy", mins:2},
+  {k:"childspose", id:"childspose", areas:["upper_pull","core"], dose:"2 × 30 s", mins:1},
+  {k:"latballstretch", id:"latballstretch", areas:["upper_pull","upper_push"], dose:"2 × 30 s", mins:1},
+  {k:"rolllat", id:"rolllat", areas:["upper_pull"], dose:"45 s each side", mins:2},
+  {k:"ironcross", id:"ironcross", areas:["lower","core"], dose:"6 each side, slow", mins:2},
+  {k:"rolladductor", id:"rolladductor", areas:["lower"], dose:"45 s each leg", mins:2},
+  {k:"rollcalf", id:"rollcalf", areas:["lower"], dose:"45 s each leg", mins:2},
+  {k:"butterflystretch", id:"butterflystretch", areas:["lower"], dose:"2 × 30 s", mins:1},
+  {k:"adductorstretch", id:"adductorstretch", areas:["lower"], dose:"30 s each side", mins:1},
+  {k:"calfstrapstretch", id:"calfstrapstretch", areas:["lower"], dose:"30 s each leg", mins:1},
+  {k:"balancereach", id:"balancereach", areas:["lower","core","full"], dose:"6 each leg", mins:2}
 ];
 const WARM_AREA = {push:["upper_push"], chest:["upper_push"], shoulders:["upper_push"],
                    pull:["upper_pull"], back:["upper_pull"], arms:["upper_push","upper_pull"],
@@ -5360,8 +5704,9 @@ function generate(cfg){
   const lim = state.limits || [];
   const has = x => fits(x, cfg, avail) && !blockedBy(x, lim);
   /* custom:true movements came off a video someone uploaded: they belong to
-     that one session and never enter the generator's pool */
-  const pool = X.filter(x => x.cls !== "cardio" && !x.custom && has(x));
+     that one session and never enter the generator's pool; mob:1 movements
+     (stretches, foam rolling, balance) are warm-up work and don't either */
+  const pool = X.filter(x => x.cls !== "cardio" && !x.custom && !x.mob && has(x));
 
   const targets = new Set();
   const focusKeys = cfg.focus.length ? cfg.focus : ["full"];
@@ -5407,7 +5752,7 @@ function generate(cfg){
      so "battle ropes" is heard at all) have no SCHEME entry — they belong in
      the cardio block, not the prescribed list, so they're excluded here the
      same way the pool and swap already exclude cardio. */
-  const chosen = cfg.compounds.map(id => XMAP[id]).filter(x => x && x.cls !== "cardio" && !x.custom && has(x))
+  const chosen = cfg.compounds.map(id => XMAP[id]).filter(x => x && x.cls !== "cardio" && !x.custom && !x.mob && has(x))
                   .sort((a,b) => patOrd(a.pat) - patOrd(b.pat));
   for(const x of chosen){
     if(picked.length >= cfg.count) break;
@@ -5533,7 +5878,7 @@ function generateFixed(cfg, ids){
     const missing = x.eq.filter(t => avail.indexOf(t) < 0).map(t => EQUIP[t] ? EQUIP[t].n.toLowerCase() : t);
     let best = null, bs = -1;
     for(const y of X){
-      if(y.custom || y.cls === "cardio" || used.has(y.id) || listed.has(y.id) || y.pat !== x.pat || !has(y)) continue;
+      if(y.custom || y.mob || y.cls === "cardio" || used.has(y.id) || listed.has(y.id) || y.pat !== x.pat || !has(y)) continue;
       const ov = y.pri.filter(m => x.pri.indexOf(m) >= 0).length;
       if(!ov) continue;
       const sc = ov * 10 + (y.cls === x.cls ? 3 : 0) + rnd();
@@ -6412,7 +6757,7 @@ function renderPRs(){
 
     <form class="pradd" id="prAdd">
       <input id="prName" list="prLifts" placeholder="Movement" maxlength="40" aria-label="Movement" required>
-      <datalist id="prLifts">${X.map(x => `<option value="${esc(x.n)}"></option>`).join("")}</datalist>
+      <datalist id="prLifts">${X.filter(x => !x.mob).map(x => `<option value="${esc(x.n)}"></option>`).join("")}</datalist>
       <input id="prW" type="number" min="1" step="any" placeholder="Load" inputmode="decimal" aria-label="Load" required>
       <span class="unitpick" role="group" aria-label="Unit">
         <button type="button" data-punit="lb" aria-pressed="${unit==="lb"}">lb</button>
@@ -6596,7 +6941,7 @@ function remindEditor(){
 /* how much of the library survives the current limitations, for the note above */
 function poolLeft(){
   const avail = availFor(state.cfg);
-  return X.filter(x => x.cls !== "cardio" && !x.custom && fits(x, state.cfg, avail)
+  return X.filter(x => x.cls !== "cardio" && !x.custom && !x.mob && fits(x, state.cfg, avail)
                        && !blockedBy(x, state.limits || [])).length;
 }
 function wireSettings(){
@@ -7139,7 +7484,10 @@ const EQ_SYN = {
   sandbag:   ["sandbag","sand bag","sandbags","strongman bag","bulgarian bag"],
   landmine:  ["landmine","land mine","landmine attachment","corner bar"],
   ghd:       ["ghd","glute ham developer","glute-ham developer","hyper bench","hyperextension bench","roman chair","back extension bench"],
-  skierg:    ["ski erg","skierg","ski machine","ski ergometer"]
+  skierg:    ["ski erg","skierg","ski machine","ski ergometer"],
+  chains:    ["chains","lifting chains","weight chains","bench chains"],
+  foamroller:["foam roller","foam rollers","roller","foam roll","massage roller"],
+  strap:     ["stretch strap","stretching strap","yoga strap"]
 };
 const EQ_LOOKUP = (() => {
   const t = {};
@@ -9126,7 +9474,14 @@ function buildDrawer(row, m){
   row._autoClaim = doClaim;
 }
 function phaseWord(x, i){
-  const p = {squat:["Descend","Drive"],hinge:["Set & pull","Lock out"],rdl:["Lower","Stand"],
+  const p = {pronecobra:["Down","Lift"],plankwalkup:["Forearms","Hands"],highplank:["Hold","Hold"],sbtwist:["Up","Turn"],
+             ironcross:["Flat","Cross"],crushcurlsquat:["Squat","Curl"],childspose:["All fours","Sit back"],tuckjump:["Dip","Tuck"],
+             jacks:["In","Out"],sltouchdown:["Stand","Reach"],slsquatrow:["Squat","Row"],foamrollcalf:["Roll","Roll"],
+             foamrolllat:["Roll","Roll"],foamrolladd:["Roll","Roll"],butterfly:["Open","Press"],calfstretch:["Ease","Pull"],
+             adductorstretch:["Stand","Sink"],balancereach:["Balance","Reach"],
+             kneepush:["Top","Lower"],boxpike:["Top","Lower"],inclinepush:["Top","Lower"],declinepush:["Top","Lower"],
+             ballstretch:["Kneel","Sink"],seatedcurl:["Extend","Curl"],
+             squat:["Descend","Drive"],hinge:["Set & pull","Lock out"],rdl:["Lower","Stand"],
              bench:["Lower","Press"],inclinebench:["Lower","Press"],fly:["Open","Squeeze"],
              ohp:["Rack","Press"],pushpress:["Dip","Drive"],row:["Extend","Row"],dbrow:["Extend","Row"],
              pullup:["Hang","Pull"],pulldown:["Reach","Pull"],pushup:["Top","Lower"],dip:["Top","Lower"],
@@ -9150,7 +9505,7 @@ function swapMove(m){
   const off = wholeBody ? 3.2 : 0.5;
   let best = null, bs = -1e9;
   for(const x of X){
-    if(x.cls === "cardio" || x.custom || x.id === m.id) continue;
+    if(x.cls === "cardio" || x.custom || x.mob || x.id === m.id) continue;
     if(!fits(x, s.cfg, avail)) continue;
     if(s.moves.some(o => o.id === x.id)) continue;
     if(!wholeBody && x.pat !== "core" &&
@@ -9190,7 +9545,7 @@ function surpriseMove(m){
   const wholeBody = (s.cfg.focus.length ? s.cfg.focus : ["full"]).includes("full");
 
   const pool = X.filter(x =>
-    x.cls !== "cardio" && !x.custom && x.id !== m.id &&
+    x.cls !== "cardio" && !x.custom && !x.mob && x.id !== m.id &&
     fits(x, s.cfg, avail) &&
     !s.moves.some(o => o.id === x.id) &&
     (x.pat === m.x.pat || x.cls === m.x.cls) &&
@@ -10571,7 +10926,7 @@ let sbQ = "", sbGrp = null, sbCls = null, sbFitOnly = true;
 let sbSug = {key:"", list:[], via:"local"}, sbSugTimer = 0, sbSugSeq = 0;
 const SB_CLS = {comp:"Compound", iso:"Isolation", acc:"Accessory", core:"Core work"};
 
-function libCount(){ return X.filter(x => !x.custom).length; }
+function libCount(){ return X.filter(x => !x.custom && !x.mob).length; }   /* what the split builder can search: warm-up-only (mob:1) work is left out */
 function fcOwnerKey(){ try{ return localStorage.getItem("fc.ownerKey") || ""; }catch(e){ return ""; } }
 
 function sbBlank(){
@@ -10786,7 +11141,7 @@ function sbLibPaint(){
   const on = new Set(sbDayIds(d.cur));
   const q = sbNorm(sbQ);
   const grpM = sbGrp && FOCUS[sbGrp] ? new Set(FOCUS[sbGrp].m) : null;
-  const hit = X.filter(x => !x.custom && x.cls !== "cardio" &&
+  const hit = X.filter(x => !x.custom && !x.mob && x.cls !== "cardio" &&
     (!sbFitOnly || fits(x, cfg, avail)) &&
     (!sbCls || x.cls === sbCls) &&
     (!grpM || x.pri.some(m => grpM.has(m))) &&
@@ -10854,7 +11209,7 @@ async function suggestSplit(i){
   if(!own || !navigator.onLine || !sbSug.list.length && !sbDayIds(i).length && !sbFocus(i)) return;
   try{
     const cfg = sbCfg(), avail = availFor(cfg), lim = state.limits || [];
-    const catalog = X.filter(x => !x.custom && x.cls !== "cardio" && fits(x, cfg, avail) && !blockedBy(x, lim)).slice(0, 300)
+    const catalog = X.filter(x => !x.custom && !x.mob && x.cls !== "cardio" && fits(x, cfg, avail) && !blockedBy(x, lim)).slice(0, 300)
       .map(x => ({id:x.id, n:x.n, cls:x.cls, pat:x.pat, pri:x.pri, sec:x.sec, eq:x.eq}));
     const body = {owner:own, jws:null,
       day:{dow:i, focus:sbFocus(i), moves:sbDayIds(i)},
@@ -11943,7 +12298,7 @@ $("#brand").insertAdjacentHTML("afterbegin",
     /* the whole strength catalogue, not the kit-filtered slice — the picker
        reports "read N your kit can't do", and it can only do that if the AI
        was allowed to name them */
-    const catalog = X.filter(x => x.cls !== "cardio" && !x.custom).map(x => ({id: x.id, n: x.n}));
+    const catalog = X.filter(x => x.cls !== "cardio" && !x.custom && !x.mob).map(x => ({id: x.id, n: x.n}));
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 90000);
     try{
@@ -12013,7 +12368,7 @@ $("#brand").insertAdjacentHTML("afterbegin",
     const owner = PAYWALL ? "" : ownerKey();
     const jws = owner ? null : await upEnt();
     if(!jws && !owner){ upVidErr = "no Max subscription on this device"; return null; }
-    const catalog = X.filter(x => x.cls !== "cardio" && !x.custom).map(x => ({id: x.id, n: x.n, eq: x.eq}));
+    const catalog = X.filter(x => x.cls !== "cardio" && !x.custom && !x.mob).map(x => ({id: x.id, n: x.n, eq: x.eq}));
     /* video-agent rejects the whole read over one span longer than 500 chars or
        a list over 2000 rows, and a text-heavy frame can OCR past that: trim here */
     const spans = a => (Array.isArray(a) ? a : []).filter(s => s && typeof s.text === "string" && s.text.trim())
@@ -12171,7 +12526,7 @@ $("#brand").insertAdjacentHTML("afterbegin",
   function mvRender(filter){
     const list = $("#mvList"), q = ocrNorm(filter || "").trim();
     const avail = availFor(state.cfg);
-    const kit = X.filter(x => x.cls !== "cardio" && !x.custom && fits(x, state.cfg, avail));
+    const kit = X.filter(x => x.cls !== "cardio" && !x.custom && !x.mob && fits(x, state.cfg, avail));
     const hit = q ? kit.filter(x => ocrNorm(x.n).indexOf(q) >= 0) : kit;
     const chosen = hit.filter(x => mvPicked.has(x.id));
     const rest   = hit.filter(x => !mvPicked.has(x.id));
