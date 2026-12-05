@@ -1,0 +1,116 @@
+{
+  "name": "Back Squat",
+  "arch": "squat",
+  "ids": [
+    "backsquat",
+    "pausesquat",
+    "boxsquat",
+    "smithsquat"
+  ],
+  "view": {
+    "yaw": -50,
+    "pitch": 10
+  },
+  "crop": "full",
+  "accent": [
+    "thigh",
+    "pelvis"
+  ],
+  "props": [
+    {
+      "id": "bar",
+      "type": "barbell",
+      "plates": 2
+    }
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          0,
+          0.93
+        ],
+        "rot": [
+          3,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        1,
+        1,
+        1
+      ],
+      "neck": -2,
+      "head": -2,
+      "props": {
+        "bar": {
+          "attach": {
+            "bone": "chest",
+            "offset": [
+              0,
+              0.075,
+              0.18
+            ]
+          }
+        }
+      },
+      "grip": {
+        "prop": "bar",
+        "half": 0.42
+      },
+      "foot": [
+        0.16,
+        0,
+        0.085
+      ],
+      "foot_rot": [
+        0,
+        0,
+        20
+      ],
+      "poles": {
+        "elbow": [
+          0.3,
+          1,
+          -1
+        ],
+        "knee": [
+          0.35,
+          -1,
+          0
+        ]
+      }
+    },
+    "end": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.166,
+          0.531
+        ],
+        "rot": [
+          20,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        4,
+        4,
+        4
+      ],
+      "neck": -12,
+      "head": -6
+    }
+  },
+  "arrow": {
+    "follow": "bone:pelvis",
+    "offset": [
+      0.36,
+      0.24,
+      -0.2
+    ]
+  }
+}

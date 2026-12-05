@@ -1,0 +1,123 @@
+{
+ "name": "Russian Twist",
+ "arch": "twist",
+ "ids": [
+  "russian",
+  "mbtwist",
+  "kbtwist",
+  "sbrussian"
+ ],
+ "view": {
+  "yaw": -78,
+  "pitch": 58
+ },
+ "crop": "full",
+ "accent": [
+  "abs"
+ ],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "size": [
+    0.62,
+    1.9,
+    0.012
+   ]
+  },
+  {
+   "id": "ball",
+   "type": "assembly",
+   "attach": "hands",
+   "parts": [
+    {
+     "sphere": [
+      0,
+      0,
+      0
+     ],
+     "r": 0.11,
+     "mat": "#5b4636"
+    }
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.02,
+     0.135
+    ],
+    "rot": [
+     -38,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    6,
+    6,
+    4
+   ],
+   "neck": 6,
+   "head": 0,
+   "twist": -42,
+   "hand": {
+    "bone": "chest",
+    "offset": [
+     0.115,
+     -0.36,
+     0.02
+    ]
+   },
+   "foot": [
+    0.12,
+    -0.52,
+    0.095
+   ],
+   "foot_rot": [
+    0,
+    0,
+    8
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.2,
+     -0.6
+    ],
+    "knee": [
+     0.3,
+     -1,
+     0.3
+    ]
+   }
+  },
+  "end": {
+   "twist": 42
+  }
+ },
+ "arrow": {
+  "follow": "prop:ball",
+  "radial": {
+   "pivot": [
+    0,
+    0.15,
+    0.45
+   ],
+   "d": 0.32
+  },
+  "offset": [
+   0,
+   0,
+   0.1
+  ]
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "name": "Chest-Supported Row",
+ "arch": "row",
+ "ids": [
+  "chestrow"
+ ],
+ "view": {
+  "yaw": -8,
+  "pitch": 10
+ },
+ "crop": "full",
+ "accent": [
+  "chest",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "incline",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    180
+   ],
+   "angle": 40,
+   "length": 1.15
+  },
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.02,
+     0.66
+    ],
+    "rot": [
+     50,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": -22,
+   "head": -6,
+   "foot": [
+    0.14,
+    0.5,
+    0.085
+   ],
+   "foot_rot": [
+    25,
+    0,
+    0
+   ],
+   "poles": {
+    "elbow": [
+     0.6,
+     1,
+     0
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   },
+   "hand": [
+    0.22,
+    -0.4,
+    0.42
+   ],
+   "clav": [
+    10,
+    0
+   ],
+   "props": {
+    "db_l": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    "db_r": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   }
+  },
+  "end": {
+   "clav": [
+    -10,
+    0
+   ],
+   "hand": [
+    0.24,
+    -0.1,
+    0.78
+   ],
+   "poles": {
+    "elbow": [
+     0.4,
+     1,
+     0.3
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "offset": [
+   0.0,
+   -0.1,
+   -0.17
+  ]
+ }
+}

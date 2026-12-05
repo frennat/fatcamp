@@ -1,0 +1,114 @@
+{
+ "name": "Pike Push-Up",
+ "arch": "pushup",
+ "ids": [
+  "pikepush",
+  "boxpikepush"
+ ],
+ "view": {
+  "yaw": -6,
+  "pitch": 8
+ },
+ "crop": "full",
+ "accent": [
+  "shoulder",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [
+    0,
+    0.05,
+    0
+   ],
+   "size": [
+    0.7,
+    1.9,
+    0.012
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.2,
+     0.98
+    ],
+    "rot": [
+     128,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": 10,
+   "head": 6,
+   "hand": [
+    0.22,
+    -0.4,
+    0.04
+   ],
+   "hand_dir": [
+    0,
+    -1,
+    0
+   ],
+   "foot": [
+    0.11,
+    0.72,
+    0.12
+   ],
+   "foot_rot": [
+    55,
+    0,
+    0
+   ],
+   "poles": {
+    "elbow": [
+     0.5,
+     -0.17,
+     -0.76
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.12,
+     0.86
+    ],
+    "rot": [
+     142,
+     0,
+     0
+    ]
+   },
+   "neck": 18,
+   "head": 8
+  }
+ },
+ "arrow": {
+  "follow": "tail:head",
+  "offset": [
+   0,
+   -0.2,
+   0.1
+  ]
+ },
+ "pad": 0.1,
+ "lens": 90
+}

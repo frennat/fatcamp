@@ -1,0 +1,207 @@
+{
+ "name": "Battle Rope Waves",
+ "arch": "rope",
+ "ids": [
+  "ropewave",
+  "ropeint",
+  "ropecircle"
+ ],
+ "cycle": true,
+ "frames": 16,
+ "delay": 0.06,
+ "hold": [
+  0.06,
+  0.06
+ ],
+ "view": {
+  "yaw": 50,
+  "pitch": 16
+ },
+ "crop": "full",
+ "accent": [
+  "upper_arm",
+  "shoulder"
+ ],
+ "props": [
+  {
+   "id": "rope_l",
+   "type": "rope",
+   "pts": [
+    "hand",
+    [
+     0.3,
+     -2.6,
+     0.02
+    ]
+   ],
+   "r": 0.02,
+   "mat": "#6b6f78",
+   "wave": {
+    "amp": 0.13,
+    "waves": 1.6,
+    "phase": 0.0,
+    "decay": 0.5,
+    "drop": 2.0
+   },
+   "n": 48
+  },
+  {
+   "id": "rope_r",
+   "type": "rope",
+   "pts": [
+    "hand_r",
+    [
+     -0.3,
+     -2.6,
+     0.02
+    ]
+   ],
+   "r": 0.02,
+   "mat": "#6b6f78",
+   "wave": {
+    "amp": 0.13,
+    "waves": 1.6,
+    "phase": 0.5,
+    "decay": 0.5,
+    "drop": 2.0
+   },
+   "n": 48
+  }
+ ],
+ "poses": {
+  "seq_ease": "smooth",
+  "seq": [
+   {
+    "pelvis": {
+     "pos": [
+      0,
+      0.08,
+      0.8
+     ],
+     "rot": [
+      22,
+      0,
+      0
+     ]
+    },
+    "spine": [
+     2,
+     2,
+     2
+    ],
+    "neck": -14,
+    "head": 0,
+    "clav": [
+     4,
+     0
+    ],
+    "hand": [
+     0.25,
+     -0.42,
+     1.08
+    ],
+    "hand_r": [
+     -0.25,
+     -0.42,
+     0.8
+    ],
+    "props": {
+     "rope_l": {
+      "phase": 0
+     },
+     "rope_r": {
+      "phase": 0
+     }
+    },
+    "foot": [
+     0.22,
+     0.02,
+     0.085
+    ],
+    "foot_rot": [
+     0,
+     0,
+     12
+    ],
+    "poles": {
+     "elbow": [
+      0.4,
+      1,
+      -0.3
+     ],
+     "knee": [
+      0.3,
+      -1,
+      0
+     ]
+    }
+   },
+   {
+    "u": 0.5,
+    "hand": [
+     0.25,
+     -0.42,
+     0.8
+    ],
+    "hand_r": [
+     -0.25,
+     -0.42,
+     1.08
+    ],
+    "props": {
+     "rope_l": {
+      "phase": 0.5
+     },
+     "rope_r": {
+      "phase": 0.5
+     }
+    }
+   },
+   {
+    "u": 1.0,
+    "hand": [
+     0.25,
+     -0.42,
+     1.08
+    ],
+    "hand_r": [
+     -0.25,
+     -0.42,
+     0.8
+    ],
+    "props": {
+     "rope_l": {
+      "phase": 1.0
+     },
+     "rope_r": {
+      "phase": 1.0
+     }
+    }
+   }
+  ]
+ },
+ "arrow": {
+  "follow": "hand",
+  "range": [
+   0,
+   0.5
+  ],
+  "offset": [
+   0.3,
+   0,
+   0
+  ]
+ },
+ "frame_extra": [
+  [
+   0.3,
+   -1.3,
+   0.05
+  ],
+  [
+   -0.3,
+   -1.3,
+   0.05
+  ]
+ ]
+}

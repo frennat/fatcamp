@@ -1,0 +1,88 @@
+{
+ "name": "Dumbbell Shoulder Press",
+ "arch": "ohp",
+ "ids": [
+  "dbohp",
+  "seateddbpress",
+  "kbpress"
+ ],
+ "view": {
+  "yaw": -62,
+  "pitch": 6
+ },
+ "crop": "upper",
+ "accent": [
+  "shoulder",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "clav": [
+    0,
+    0
+   ],
+   "hand": [
+    0.42,
+    -0.06,
+    1.6
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.1,
+     -0.9
+    ]
+   }
+  },
+  "end": {
+   "clav": [
+    0,
+    14
+   ],
+   "hand": [
+    0.24,
+    -0.01,
+    2.04
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.2,
+     -0.2
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "offset": [
+   0.2,
+   0,
+   0
+  ]
+ }
+}

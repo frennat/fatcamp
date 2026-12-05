@@ -1,0 +1,96 @@
+{
+ "name": "Sit-Up",
+ "arch": "crunch",
+ "ids": ["situp", "twistsitup", "ghdsitup"],
+ "view": {
+  "yaw": -24,
+  "pitch": 12
+ },
+ "crop": "full",
+ "accent": ["abs"],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [0, 0.1, 0],
+   "size": [0.62, 1.9, 0.012]
+  },
+  {
+   "id": "anchor",
+   "type": "assembly",
+   "pos": [0, -0.6799999999999999, 0],
+   "parts": [
+    {
+     "cyl": [
+      [-0.25, 0, 0.142],
+      [0.25, 0, 0.142]
+     ],
+     "r": 0.045,
+     "bevel": 0.01,
+     "mat": "foam"
+    },
+    {
+     "box": [-0.29, 0, 0.08],
+     "size": [0.04, 0.05, 0.16],
+     "mat": "frame"
+    },
+    {
+     "box": [0.29, 0, 0.08],
+     "size": [0.04, 0.05, 0.16],
+     "mat": "frame"
+    },
+    {
+     "box": [0, 0, 0.012],
+     "size": [0.64, 0.08, 0.024],
+     "mat": "frame"
+    }
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [0, 0, 0.128],
+    "rot": [-90, 0, 0]
+   },
+   "spine": [0, 0, 0],
+   "neck": 4,
+   "head": 0,
+   "hand": {
+    "bone": "head",
+    "offset": [0.1, 0.0, 0.07]
+   },
+   "foot": [0.11, -0.6, 0.097],
+   "foot_rot": [0, 0, 6],
+   "poles": {
+    "elbow": [0.8, -0.6, 0.1],
+    "knee": [0.15, -1, 0]
+   }
+  },
+  "mid": {
+   "pelvis": {
+    "pos": [0, 0, 0.132],
+    "rot": [-72, 0, 0]
+   },
+   "spine": [14, 14, 10],
+   "neck": 12
+  },
+  "end": {
+   "pelvis": {
+    "pos": [0, -0.01, 0.14],
+    "rot": [-28, 0, 0]
+   },
+   "spine": [8, 9, 7],
+   "neck": 8,
+   "head": 0
+  }
+ },
+ "arrow": {
+  "follow": "tail:head",
+  "radial": {
+   "pivot": [0, -0.02, 0.14],
+   "d": 0.1
+  },
+  "offset": [0, 0, 0]
+ }
+}

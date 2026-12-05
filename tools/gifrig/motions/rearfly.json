@@ -1,0 +1,146 @@
+{
+ "name": "Rear Delt Fly",
+ "arch": "rearfly",
+ "ids": [
+  "rearfly"
+ ],
+ "view": {
+  "yaw": -68,
+  "pitch": 24
+ },
+ "crop": "upper",
+ "accent": [
+  "shoulder",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.185,
+   -0.29,
+   1.08
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.15,
+     0.86
+    ],
+    "rot": [
+     65,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": -20,
+   "head": -6,
+   "clav": [
+    4,
+    0
+   ],
+   "hand": [
+    0.13,
+    -0.32,
+    0.5
+   ],
+   "props": {
+    "db_l": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    "db_r": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   },
+   "foot": [
+    0.14,
+    0.0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    8
+   ],
+   "poles": {
+    "elbow": [
+     0.4,
+     1,
+     0
+    ],
+    "knee": [
+     0.2,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "clav": [
+    -8,
+    0
+   ],
+   "hand": [
+    0.76,
+    -0.3,
+    1.0
+   ],
+   "poles": {
+    "elbow": [
+     0.1,
+     1,
+     0.3
+    ],
+    "knee": [
+     0.2,
+     -1,
+     0
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.185,
+    -0.29,
+    1.08
+   ],
+   "d": 0.13
+  }
+ },
+ "frame_extra": [
+  [
+   -0.8,
+   -0.3,
+   1.05
+  ]
+ ]
+}

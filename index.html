@@ -727,40 +727,39 @@ input[type=range]::-moz-range-thumb{
   overflow:hidden;box-shadow:var(--sh-1);
 }
 .rigbox .phase{
-  position:absolute;top:8px;left:10px;font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;
-  text-transform:uppercase;color:var(--ink-3);
+  position:absolute;top:22px;left:10px;z-index:1;font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;
+  text-transform:uppercase;color:#8d8a93;
 }
 .rigbox .tempo{
-  position:absolute;top:8px;right:10px;font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;color:var(--ink-3);
+  position:absolute;top:8px;left:10px;z-index:1;font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;color:#8d8a93;
 }
-.rig3d{position:relative;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.rig3d.grabbing{cursor:grabbing}
-.rig3d.media{cursor:default;touch-action:auto;overflow:hidden;border-radius:inherit;background:#000}
-.rig3d.media video,.rig3d.media img{display:block;width:100%;height:100%;object-fit:contain}
-.rig3d.media .drag-hint{display:none}
-.rig3d canvas{display:block;width:100%;outline:none}
-.rig3d canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* replays: the GIFs are rendered on #16161a, so the box is that colour in
+   both themes and the picture has no visible edge */
+.replay{margin:0}
+.rp-box{position:relative;aspect-ratio:1/1;width:100%;max-width:340px;margin:0 auto;border-radius:var(--r-card);
+  overflow:hidden;background:#16161a}
+/* in the drawer the dark runs edge to edge and the picture stops at about its
+   rendered size, so a wide column never blows a 320px GIF up into mush */
+.rigbox .replay{background:#16161a}
+.rigbox .rp-box{border-radius:0}
+.rp-box img.rp-gif{display:block;width:100%;height:100%;object-fit:contain}
+.rp-none{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.rp-none img{width:44px;height:44px;border-radius:50%;opacity:.38;filter:grayscale(.6)}
+.rp-none span{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#7d7a84}
+.replay figcaption{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);text-align:center;padding:8px 10px 2px}
+.rigbox .replay figcaption{background:#16161a;color:#8d8a93;padding:7px 10px 9px;margin:0}
+.movemedia{position:relative;width:100%;overflow:hidden;border-radius:inherit;background:#000}
+.movemedia video,.movemedia img{display:block;width:100%;height:100%;object-fit:contain}
 .rigctl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
-.viewbtns{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.viewbtns button{font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
-  padding:6px 8px;border:0;background:var(--surface-2);color:var(--ink-3);cursor:pointer;transition:all .14s}
-.viewbtns button + button{border-left:1px solid var(--line)}
-.viewbtns button:hover{color:var(--ink)}
-.viewbtns button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.drag-hint{position:absolute;left:10px;bottom:8px;font-family:var(--f-mono);font-size:8.5px;
-  letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);pointer-events:none;
-  opacity:.85;transition:opacity .4s}
-.rig3d.touched .drag-hint{opacity:0}
 .rigctl .sp{font-family:var(--f-mono);font-size:9.5px;color:var(--ink-3);letter-spacing:.1em}
 .anatomybox{border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg-sunk);padding:12px;box-shadow:var(--sh-1)}
-.mapbox{position:relative;border-radius:var(--r-sm);overflow:hidden;background:var(--bg-sunk)}
+.mapmus{margin-top:2px}
 .mappick{
   width:100%;font:inherit;font-size:13px;padding:8px 12px;border-radius:var(--r-sm);
   border:1px solid var(--line-hard);background:var(--surface-2);color:var(--ink);outline:none;
 }
 .mappick:focus{border-color:var(--accent)}
-.mapviews{margin-top:8px;width:100%}
-.mapviews button{flex:1}
 .cuebox{margin-top:12px;border-left:2px solid var(--accent);padding:2px 0 2px 12px}
 .cuebox p{margin:0;font-size:13.5px;color:var(--ink-2)}
 .cuebox .why{margin-top:6px;font-size:12px;color:var(--ink-3);font-style:italic}
@@ -2098,7 +2097,7 @@ html.splash-handover #paneCreate .ask-in > *:nth-child(n+5){ animation-delay:.56
 <script>
 /* ==========================================================================
    FATCAMP
-   A coverage-first session generator with an articulated movement rig.
+   A coverage-first session generator with a replay for every movement.
    No dependencies, no network, no build step.
    ========================================================================== */
 (function(){
@@ -2269,2034 +2268,109 @@ function paintAnatomy(root, act){
   });
 }
 /* @forge:end */
-/* ------------------------------------------------------------ movement rig
-   A jointed figure. Joints, in order:
-   0 head  1 neck  2 shoulder  3 elbow  4 wrist
-   5 pelvis 6 hip  7 knee  8 ankle  9 toe        (x,y pairs, 200x240 space)
-   l2 = far leg [knee,ankle,toe]   a2 = far arm [elbow,wrist]
-   ------------------------------------------------------------------------ */
-const J = (...n) => n;
-/* sp: optional spine bend, [lumDX,lumDY,chsDX,chsDY] — offsets pushed onto
-   the straight pelvis->neck line at its lumbar and thoracic points, in the
-   pose's own 2D space. Offsets, not positions, on purpose: solve() re-lengths
-   the trunk to SEG.torso after the raw pose, so absolute points can never be
-   authored against coordinates you can see, and (0,0,0,0) being "straight"
-   makes the neutral case cost nothing to write. Omitted entirely, the spine
-   interpolates straight — the old behaviour, not a degraded one. */
-const POSE = (j,l2,a2,sp) => ({j,l2:l2||null,a2:a2||null,sp:sp||null});
+/* ------------------------------------------------------- movement replays
+   Every catalogue movement plays a short looping replay: a GIF rendered
+   offline in Blender (tools/gifrig) — a clean figure, cropped to the working
+   region, with an arrow on the part that moves. They replace the old canvas
+   rig, which drew every frame on the phone and never looked right.
 
-const ARCH = {
-  /* High-bar back squat, authored on the segment-true solver (tools/
-     author-poses.mjs): the bar rides the shoulders, so shoulder x IS bar x
-     and holds over mid-foot all the way down (97→103→105 vs mid-foot 104).
-     Hips break back first (m), knees track forward past the toes at depth —
-     that is what high-bar ankles do — and the bottom sits just below
-     parallel at a ~34° torso. */
-  squat:{v:"side",pr:["bb_back"],
-    a:POSE(J(98,30, 97,50, 97,59, 86,74, 93,57, 99,110, 99,115, 98,161, 97,212, 111,218)),
-    m:POSE(J(117,69, 108,87, 103,95, 92,110, 99,93, 75,144, 73,148, 118,171, 97,212, 111,218)),
-    b:POSE(J(122,101, 110,117, 105,125, 94,140, 101,123, 73,172, 70,176, 124,175, 97,212, 111,218))},
-  /* Front squat: elbows HIGH (upper arm near horizontal — the rack collapses
-     if they drop), torso ~20° vs the back squat's 34°, knees further forward. */
-  frontsquat:{v:"side",pr:["bb_front"],
-    a:POSE(J(100,30, 99,50, 99,59, 125,67, 110,58, 100,110, 100,115, 98,161, 97,212, 111,218)),
-    m:POSE(J(106,61, 100,80, 97,89, 123,97, 108,88, 81,141, 80,146, 121,173, 97,212, 111,218)),
-    b:POSE(J(108,91, 102,110, 99,119, 125,127, 110,118, 80,170, 78,175, 130,180, 97,212, 111,218))},
-  /* Spine: dead straight at lockout; at the floor the thoracic rounds a
-     touch (2.5u on a 60u trunk) while the lumbar stays near neutral — what a
-     braced heavy pull actually looks like, kept far from "rounded". Offsets
-     lie along the bent pose's back normal (-0.57,-0.82). */
-  /* Deadlift bottom re-authored on the Blender IK rig (3D Animation/Fatcamp
-     Rig.blend): bar starts at plate height over mid-foot instead of floating
-     at mid-shin 8u in front of it, shins travel 12u instead of 22, hips set
-     back at knee height for this figure's long legs, and the neck stays
-     neutral on the spine line instead of cranking up. */
-  hinge:{v:"side",pr:["bb_hands"],
-    a:POSE(J(100,32, 101,52, 99,59, 98,88, 97,116, 100,110, 100,115, 99,166, 97,212, 111,218),
-           null, null, J(0,0, 0,0)),
-    /* m is the half-rep keypose off the Blender rig: hips travel back before
-       they travel down, so the knees never cross the toes mid-descent and
-       the bar rides the thigh on a vertical line over mid-foot. */
-    m:POSE(J(129,70, 116,85, 110,88, 107,117, 104,145, 74,124, 70,128, 104,166, 97,212, 111,218)),
-    b:POSE(J(129,125, 113,136, 106,138, 105,167, 104,195, 62,164, 58,167, 109,168, 97,212, 111,218),
-           null, null, J(-0.5,-1, -1.5,-2.5))},
-  /* Spine: the opposite cue to the deadlift — chest proud, slight arch, so
-     the line bows toward the belly normal (0.27,0.96) at the bottom. This is
-     the first time an RDL and a deadlift read differently through the trunk. */
-  rdl:{v:"side",pr:["bb_hands"],
-    a:POSE(J(100,32, 101,52, 99,59, 98,88, 97,116, 100,110, 100,115, 100,166, 98,212, 112,218),
-           null, null, J(0,0, 0,0)),
-    /* Bar tracks the thigh. It used to drift 38 forward of where it starts,
-       finishing 45 in front of the shin — a bar path nobody should copy.
-       Hips go back rather than down: 30 of travel, 4 of drop, shins near
-       vertical. Hips dropping is what made this read as a squat. */
-    /* Half-rep: hips keep travelling BACK with barely any drop, torso tips
-       through ~40°, bar glued to the thigh — the arms hang at an angle
-       because the lats hold the bar in, not plumb. */
-    m:POSE(J(144,46, 130,60, 124,67, 115,94, 106,120, 88,109, 85,113, 93,160, 97,212, 111,218)),
-    b:POSE(J(136,92, 123,100, 120,107, 115,134, 111,162, 70,114, 70,119, 92,168, 96,212, 110,218),
-           null, null, J(0.5,1.5, 0.5,2.5))},
-  /* Kettlebell swing: a hinge that floats. Bottom is the hike — bell behind
-     the knees, forearms on the thighs, hips high; top is a standing plank
-     with the bell chest-high on straight arms. dn<1 makes the up-swing the
-     snap and the drop the slow(er) phase, which is how a swing breathes. */
-  swing:{v:"side",pr:["kb_hands"],dn:0.88,
-    a:POSE(J(141,74, 124,85, 116,90, 103,115, 82,152, 74,117, 70,120, 86,167, 97,212, 111,218)),
-    m:POSE(J(111,41, 106,61, 104,70, 106,98, 108,142, 91,121, 90,126, 111,168, 97,212, 111,218)),
-    b:POSE(J(100,29, 100,49, 100,58, 128,53, 154,62, 100,110, 100,115, 99,161, 97,212, 111,218))},
-  bench:{v:"side",root:"pelvis",pr:["bench","bb_hands"],
-    /* The body is a set platform — only the bar moves: touch low on the
-       chest, J-curve up-and-back through m, lockout stacked over the
-       shoulder. Legs re-solved at true segment lengths: the old knee sat
-       where a half-metre thigh cannot reach, and the renormaliser was
-       quietly redrawing it anyway — this is the honest leg-drive tuck. */
-    a:POSE(J(54,136, 73,144, 82,145, 97,142, 86,137, 121,151, 126,152, 169,168, 146,208, 160,214)),
-    m:POSE(J(54,136, 73,144, 82,145, 106,131, 85,112, 121,151, 126,152, 169,168, 146,208, 160,214)),
-    b:POSE(J(54,136, 73,144, 82,145, 83,117, 84,89, 121,151, 126,152, 169,168, 146,208, 160,214))},
-  /* Incline press: body is furniture on the bench; the bar runs from an
-     upper-chest touch to a lockout stacked over the shoulder — the old pair
-     floated 23 above the chest and travelled 26. */
-  inclinebench:{v:"side",root:"pelvis",pr:["bench_incl","db_hands"],
-    a:POSE(J(54,119, 72,127, 80,132, 96,130, 88,122, 118,153, 122,155, 170,180, 150,220, 166,224)),
-    m:POSE(J(54,119, 72,127, 80,132, 105,119, 84,100, 118,153, 122,155, 170,180, 150,220, 166,224)),
-    b:POSE(J(54,119, 72,127, 80,132, 85,105, 80,77, 118,153, 122,155, 170,180, 150,220, 166,224))},
-  fly:{v:"side",root:"pelvis",pr:["bench","db_hands"],
-    a:POSE(J(58,138, 74,142, 82,145, 74,120, 62,106, 122,150, 126,152, 152,176, 146,208, 160,214)),
-    b:POSE(J(58,138, 74,142, 82,145, 82,118, 86,94,  122,150, 126,152, 152,176, 146,208, 160,214))},
-  /* Overhead press: bar starts ON the clavicle and arcs AROUND the face —
-     hips nudge forward and the head retreats at half-rep (m), then the head
-     comes "through the window" at a stacked lockout with a hint of shrug.
-     The old pair started the bar at chin height and pressed on a straight
-     line through where the chin would be. */
-  ohp:{v:"side",pr:["bb_hands"],
-    a:POSE(J(100,29, 100,49, 100,58, 112,83, 102,66, 100,110, 100,115, 99,161, 97,212, 111,218)),
-    m:POSE(J(94,29, 98,49, 99,58, 126,51, 104,34, 104,110, 104,115, 100,161, 97,212, 111,218)),
-    b:POSE(J(103,26, 100,46, 100,55, 105,28, 100,0, 101,110, 101,115, 99,161, 97,212, 111,218))},
-  pushpress:{v:"side",pr:["bb_hands"],
-    a:POSE(J(98,44, 98,62, 97,69, 86,86, 95,66,  98,120, 98,125, 102,166, 98,212, 112,218)),
-    b:POSE(J(100,30, 100,48, 100,56, 101,34, 101,12, 100,108, 100,113, 100,166, 98,212, 112,218))},
-  /* Barbell row: the torso is a 42° table that does NOT move — the bar hangs
-     plumb from the shoulder (over mid-foot), pulls to the lower ribs, and
-     the elbow drives back past the plane of the back. The old pair leaned a
-     30° torso and barely moved the bar. */
-  row:{v:"side",pr:["bb_hands"],
-    a:POSE(J(135,58, 121,73, 115,80, 114,108, 113,136, 78,121, 75,125, 102,166, 97,212, 111,218)),
-    m:POSE(J(135,58, 121,73, 115,80, 92,96, 110,118, 78,121, 75,125, 102,166, 97,212, 111,218)),
-    b:POSE(J(135,58, 121,73, 115,80, 87,77, 104,99, 78,121, 75,125, 102,166, 97,212, 111,218))},
-  dbrow:{v:"side",pr:["bench_low","db_hands"],
-    a:POSE(J(134,68, 120,82, 115,90, 114,118, 113,146, 95,125, 92,129, 117,171, 97,212, 111,218)),
-    m:POSE(J(134,68, 120,82, 115,90, 93,107, 111,128, 95,125, 92,129, 117,171, 97,212, 111,218)),
-    b:POSE(J(134,68, 120,82, 115,90, 87,93, 108,112, 95,125, 92,129, 117,171, 97,212, 111,218))},
-  /* Pull-up: the bar is the fixed point and the body travels. Dead hang with
-     honest full-length legs, then the chest rises TO the bar with a growing
-     lay-back — chin clears bar height at the top, elbows finishing down-back,
-     knees drifting into a soft tuck. */
-  pullup:{v:"side",root:"wrist",pr:["pullup_bar"],
-    a:POSE(J(106,59, 99,78, 98,87, 97,59, 96,30, 94,141, 94,146, 98,192, 102,238, 112,243)),
-    m:POSE(J(113,33, 102,51, 101,60, 122,41, 96,30, 93,114, 92,119, 85,164, 100,208, 110,214)),
-    b:POSE(J(117,18, 106,35, 104,44, 77,50, 96,30, 91,98, 90,103, 73,146, 96,186, 106,192))},
-  /* Pulldown: seated, so the pelvis and legs are furniture; the bar comes to
-     the collarbone while the torso rocks back a few degrees and the elbows
-     travel down-back. */
-  pulldown:{v:"side",root:"wrist",pr:["cable_high","seat"],
-    a:POSE(J(111,62, 102,80, 102,89, 95,62, 96,34, 104,140, 104,145, 132,158, 134,204, 148,210)),
-    m:POSE(J(109,62, 100,81, 101,90, 74,84, 100,74, 104,140, 104,145, 132,158, 134,204, 148,210)),
-    b:POSE(J(107,62, 98,81, 99,90, 71,88, 98,96, 104,140, 104,145, 132,158, 134,204, 148,210))},
-  /* Push-up: the body pivots rigidly about the toes, so shoulder height sets
-     everything. Re-authored at true segment lengths — the old legs were 30
-     units short and the renormaliser drew the feet through the floor. Elbows
-     track back at ~45°, chest stops a fist above the deck. */
-  pushup:{v:"side",root:"wrist",pr:[],
-    a:POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 133,168, 138,170, 181,187, 227,205, 241,211)),
-    m:POSE(J(47,163, 66,169, 75,171, 100,183, 84,206, 128,184, 133,185, 178,196, 228,208, 241,211)),
-    b:POSE(J(42,189, 62,193, 71,194, 96,180, 84,206, 126,200, 131,200, 177,205, 228,210, 241,211))},
-  /* Dip: hands fixed on the bars, elbows travel BACK (the old pair sent them
-     forward), and the torso tips forward as it sinks until the upper arm
-     reaches parallel at the bottom. */
-  dip:{v:"side",root:"wrist",pr:["dip_bars"],
-    a:POSE(J(103,47, 100,67, 100,76, 89,102, 98,128, 103,128, 103,133, 118,166, 108,196, 122,200)),
-    m:POSE(J(113,67, 103,85, 102,94, 78,108, 98,128, 98,145, 98,150, 118,172, 108,202, 122,206)),
-    b:POSE(J(117,76, 105,93, 104,102, 77,109, 98,128, 97,155, 96,160, 118,178, 108,208, 122,212))},
-  /* Split squat: BOTH feet stay planted — the old rear foot slid a metre
-     between keys. Torso vertical, hips drop straight down, the rear knee
-     travels under the hip to brush the floor while the rear heel pivots up
-     over its fixed toe. Dumbbells hang plumb throughout. */
-  lunge:{v:"side",pr:["db_hands"],
-    a:POSE(J(100,29, 100,49, 100,58, 100,86, 100,114, 100,110, 100,115, 114,159, 128,206, 142,212),
-           J(92,175, 52,201, 56,216)),
-    m:POSE(J(100,48, 100,68, 100,77, 100,105, 100,133, 100,129, 100,134, 139,161, 128,206, 142,212),
-           J(97,192, 52,202, 56,216)),
-    b:POSE(J(100,66, 100,86, 100,95, 100,123, 100,151, 100,147, 100,152, 148,165, 128,206, 142,212),
-           J(98,213, 54,201, 56,216))},
-  /* Step-up: slight forward lean INTO the drive at half-rep, trailing heel
-     peeling off the floor, tall finish on the box. */
-  stepup:{v:"side",pr:["box","db_hands"],
-    a:POSE(J(96,41, 96,61, 96,70, 96,98, 96,126, 96,122, 96,127, 122,152, 126,186, 140,192),
-           J(90,172, 88,212, 102,218)),
-    m:POSE(J(110,31, 109,51, 108,60, 108,88, 108,116, 104,112, 104,117, 122,148, 126,184, 140,190),
-           J(100,160, 102,196, 116,201)),
-    b:POSE(J(102,17, 102,37, 102,46, 102,74, 102,102, 102,98, 102,103, 116,132, 126,182, 140,188),
-           J(114,142, 118,182, 132,188))},
-  hipthrust:{v:"side",root:"pelvis",pr:["bench_low","bb_lap"],
-    a:POSE(J(62,168, 76,172, 84,175, 78,192, 74,204, 116,200, 120,202, 148,178, 152,212, 166,217)),
-    b:POSE(J(62,164, 76,168, 84,171, 78,188, 74,200, 118,172, 122,174, 150,162, 152,212, 166,217))},
-  calf:{v:"side",pr:["db_hands"],
-    a:POSE(J(100,34, 100,54, 100,62, 100,90, 100,118, 100,114, 100,119, 100,168, 99,212, 113,218)),
-    b:POSE(J(100,20, 100,40, 100,48, 100,76, 100,104, 100,100, 100,105, 100,156, 99,200, 113,218))},
-  legext:{v:"side",root:"pelvis",pr:["seat","machine_pad"],
-    a:POSE(J(88,72, 90,88, 90,96, 78,110, 70,120, 96,140, 98,145, 128,150, 130,192, 144,198)),
-    b:POSE(J(88,72, 90,88, 90,96, 78,110, 70,120, 96,140, 98,145, 128,150, 168,140, 178,150))},
-  legcurl:{v:"side",root:"pelvis",pr:["bench_low","machine_pad2"],
-    a:POSE(J(46,182, 62,184, 70,186, 74,204, 66,214, 110,190, 114,192, 152,192, 186,192, 196,184)),
-    b:POSE(J(46,182, 62,184, 70,186, 74,204, 66,214, 110,190, 114,192, 152,192, 154,146, 166,140))},
-  /* Spine: this movement IS segmental extension, so the bottom finally shows
-     it — the trunk drapes over the pad edge, leaving the pelvis near
-     horizontal and rounding down to the hanging head (offsets up-left of the
-     chord, along its normal (-0.71,-0.71)). The top is dead straight: "stop
-     level" is the cue, and hyperextending buys nothing. */
-  hyperext:{v:"side",root:"pelvis",pr:["bench_incl"],
-    a:POSE(J(76,168, 88,158, 94,153, 94,138, 92,124, 122,124, 126,122, 152,150, 148,196, 162,202),
-           null, null, J(-3,-3, -2.5,-2.5)),
-    b:POSE(J(58,126, 76,124, 84,124, 88,110, 88,96,  122,124, 126,122, 152,150, 148,196, 162,202),
-           null, null, J(0,0, 0,0))},
-  curl:{v:"side",pr:["db_hands"],
-    a:POSE(J(100,30, 100,50, 100,58, 100,88, 103,116, 100,110, 100,115, 100,166, 98,212, 112,218)),
-    b:POSE(J(100,30, 100,50, 100,58, 101,88, 90,64,  100,110, 100,115, 100,166, 98,212, 112,218))},
-  pushdown:{v:"side",pr:["cable_high"],
-    a:POSE(J(100,30, 100,50, 100,58, 99,86, 96,64,  100,110, 100,115, 100,166, 98,212, 112,218)),
-    b:POSE(J(100,30, 100,50, 100,58, 99,86, 100,114, 100,110, 100,115, 100,166, 98,212, 112,218))},
-  lyingext:{v:"side",root:"pelvis",pr:["bench","bb_hands"],
-    a:POSE(J(58,138, 74,142, 82,145, 84,118, 64,108, 122,150, 126,152, 152,176, 146,208, 160,214)),
-    b:POSE(J(58,138, 74,142, 82,145, 84,118, 88,90,  122,150, 126,152, 152,176, 146,208, 160,214))},
-  ohext:{v:"side",pr:["db_hands"],
-    a:POSE(J(100,30, 100,50, 100,58, 100,38, 114,56, 100,110, 100,115, 100,166, 98,212, 112,218)),
-    b:POSE(J(100,30, 100,50, 100,58, 100,38, 100,14, 100,110, 100,115, 100,166, 98,212, 112,218))},
-  lateral:{v:"front",pr:["db_hands"],
-    a:POSE(J(100,28, 100,48, 108,56, 112,84, 114,112, 100,108, 106,114, 110,166, 110,212, 110,220)),
-    b:POSE(J(100,28, 100,48, 108,56, 132,58, 158,54, 100,108, 106,114, 110,166, 110,212, 110,220))},
-  frontraise:{v:"front",pr:["db_hands"],
-    a:POSE(J(100,28, 100,48, 108,56, 110,84, 111,112, 100,108, 106,114, 110,166, 110,212, 110,220)),
-    b:POSE(J(100,28, 100,48, 108,56, 112,66, 116,32,  100,108, 106,114, 110,166, 110,212, 110,220))},
-  rearfly:{v:"front",pr:["db_hands"],
-    a:POSE(J(100,44, 100,62, 108,70, 116,92, 118,112, 100,116, 106,122, 110,168, 110,212, 110,220)),
-    b:POSE(J(100,44, 100,62, 108,70, 136,76, 158,66,  100,116, 106,122, 110,168, 110,212, 110,220))},
-  facepull:{v:"front",pr:["cable_high"],
-    a:POSE(J(100,30, 100,50, 108,58, 118,72, 130,64, 100,110, 106,116, 110,166, 110,212, 110,220)),
-    b:POSE(J(100,30, 100,50, 108,58, 136,58, 132,44, 100,110, 106,116, 110,166, 110,212, 110,220))},
-  shrug:{v:"front",pr:["db_hands"],
-    a:POSE(J(100,32, 100,52, 110,62, 116,90, 118,118, 100,112, 106,118, 110,166, 110,212, 110,220)),
-    b:POSE(J(100,32, 100,50, 110,52, 116,82, 118,110, 100,112, 106,118, 110,166, 110,212, 110,220))},
-  uprightrow:{v:"front",pr:["bb_hands"],
-    a:POSE(J(100,30, 100,50, 108,58, 112,88, 112,118, 100,110, 106,116, 110,166, 110,212, 110,220)),
-    b:POSE(J(100,30, 100,50, 108,58, 134,64, 112,74,  100,110, 106,116, 110,166, 110,212, 110,220))},
-  carry:{v:"front",pr:["db_hands"],
-    a:POSE(J(100,28, 100,48, 110,56, 116,84, 118,114, 100,108, 106,114, 112,164, 112,208, 116,216),
-           J(96,168, 92,206, 88,214)),
-    b:POSE(J(100,26, 100,46, 110,54, 116,82, 118,112, 100,106, 106,112, 118,158, 124,204, 130,210),
-           J(92,164, 84,208, 78,214))},
-  plank:{v:"side",root:"wrist",pr:[],
-    a:POSE(J(58,150, 74,155, 82,158, 84,184, 62,206, 128,172, 132,174, 158,190, 182,206, 194,210)),
-    b:POSE(J(58,146, 74,151, 82,154, 84,182, 62,206, 128,166, 132,168, 158,186, 182,206, 194,210))},
-  /* First archetype to author its own spine. A crunch is not a hip hinge and
-     it is not a straight trunk rotating: the lumbar stays pinned to the mat
-     and the thoracic curls off it. With one rigid segment those were the same
-     picture, which is why this movement never read correctly. */
-  crunch:{v:"side",root:"pelvis",pr:[],
-    a:POSE(J(62,188, 78,190, 88,191, 80,176, 68,182, 126,190, 130,192, 158,166, 178,196, 192,200),
-           null, null, J(0,0, 0,0)),
-    b:POSE(J(94,158, 102,170, 108,176, 100,160, 90,166, 126,190, 130,192, 158,166, 178,196, 192,200),
-           null, null, J(0,9, 0,7))},
-  legraise:{v:"side",root:"pelvis",pr:[],
-    a:POSE(J(58,192, 76,194, 86,196, 106,211, 132,213, 126,196, 130,196, 160,196, 188,196, 196,186)),
-    b:POSE(J(58,192, 76,194, 86,196, 106,211, 132,213, 126,196, 130,196, 146,156, 144,118, 156,112))},
-  hanglegraise:{v:"side",root:"wrist",pr:["pullup_bar"],
-    a:POSE(J(100,56, 100,76, 100,86, 100,58, 100,30, 100,136, 100,142, 100,192, 100,238, 112,244)),
-    b:POSE(J(100,56, 100,76, 100,86, 100,58, 100,30, 100,136, 100,142, 140,130, 178,112, 190,118))},
-  /* Ab wheel: the wheel ROLLS ALONG THE FLOOR — it used to float 48 units
-     above it at the start. Only the wrist changed; the wheel prop rides it. */
-  abwheel:{v:"side",root:"pelvis",pr:["wheel"],
-    a:POSE(J(96,116, 106,128, 110,132, 120,166, 126,196, 118,164, 120,168, 108,196, 96,206, 84,212)),
-    b:POSE(J(52,168, 66,172, 74,175, 58,187, 44,198, 116,186, 120,188, 110,204, 96,208, 84,212))},
-  twist:{v:"front",pr:["kb_hands"],
-    a:POSE(J(96,32, 98,52, 106,60, 118,80, 124,96, 100,112, 106,118, 110,166, 110,212, 110,220)),
-    b:POSE(J(104,32, 102,52, 94,60, 78,74, 66,64, 100,112, 106,118, 110,166, 110,212, 110,220))},
-  pullover:{v:"side",root:"pelvis",pr:["bench","db_hands"],
-    a:POSE(J(58,138, 74,142, 82,145, 68,124, 54,112, 122,150, 126,152, 152,176, 146,208, 160,214)),
-    b:POSE(J(58,138, 74,142, 82,145, 82,120, 86,96,  122,150, 126,152, 152,176, 146,208, 160,214))},
-  /* Run is the first CYCLIC archetype: four gait phases — contact, mid-stance,
-     push-off, swing (knee lift, heel tucked) — with the far leg and far arm
-     riding the same cycle two phases out. cyc closes the spline into a loop,
-     so the stride never plays backwards; the old two-key run moonwalked back
-     through itself every other beat. */
-  run:{v:"side",pr:[],cyc:1,
-    k:[POSE(J(110,28, 105,48, 104,57, 88,92, 78,110, 100,108, 100,113, 118,164, 128,206, 142,210),
-            J(82,162, 64,198, 72,212), J(112,86, 126,70)),
-       POSE(J(110,28, 105,48, 104,57, 96,92, 98,114, 100,111, 100,116, 104,170, 98,214, 112,218),
-            J(136,147, 124,187, 130,199), J(96,92, 98,114)),
-       POSE(J(110,28, 105,48, 104,57, 112,86, 126,70, 100,108, 100,113, 82,162, 64,198, 72,212),
-            J(118,164, 128,206, 142,210), J(88,92, 78,110)),
-       POSE(J(110,28, 105,48, 104,57, 96,92, 98,114, 100,111, 100,116, 136,147, 124,187, 130,199),
-            J(104,170, 98,214, 112,218), J(96,92, 98,114))]},
-  /* Pedalling is a circle, and a ping-pong blend rode it backwards half the
-     time. The ankles now trace the crank circle through four keys and the
-     far leg holds the opposite pedal. */
-  bike:{v:"side",root:"pelvis",pr:["bike"],cyc:1,
-    k:[POSE(J(84,79, 94,97, 96,106, 108,124, 122,132, 107,145, 108,150, 157,135, 165,180, 179,183),
-            J(152,168, 165,212, 179,215)),
-       POSE(J(84,79, 94,97, 96,106, 108,124, 122,132, 107,145, 108,150, 156,157, 181,196, 195,199),
-            J(157,151, 149,196, 163,199)),
-       POSE(J(84,79, 94,97, 96,106, 108,124, 122,132, 107,145, 108,150, 152,168, 165,212, 179,215),
-            J(157,135, 165,180, 179,183)),
-       POSE(J(84,79, 94,97, 96,106, 108,124, 122,132, 107,145, 108,150, 157,151, 149,196, 163,199),
-            J(156,157, 181,196, 195,199))]},
-  erg:{v:"side",root:"pelvis",pr:["erg"],
-    a:POSE(J(76,120, 88,130, 92,136, 108,146, 126,150, 100,166, 104,170, 140,150, 156,180, 168,180)),
-    b:POSE(J(60,130, 74,138, 78,144, 100,152, 124,154, 92,172, 96,176, 148,178, 160,182, 172,180))},
-  jumprope:{v:"front",pr:["rope"],
-    a:POSE(J(100,26, 100,46, 110,54, 118,80, 126,94, 100,108, 106,114, 108,162, 110,212, 110,220)),
-    b:POSE(J(100,16, 100,36, 110,44, 118,70, 127,82, 100,98, 106,104, 108,150, 110,198, 110,208))},
-  /* Burpee, four keys: stand, hip-hinge crouch, hands planted in a deep
-     squat, plank — the spline sweeps the feet back through the air on the
-     last segment (the jump back) and reverses the story on the way up. The
-     old pair blended a standing reach straight into a plank, which is a
-     fall, not a burpee. */
-  burpee:{v:"side",pr:[],
-    k:[POSE(J(100,29, 100,49, 100,58, 100,86, 100,114, 100,110, 100,115, 99,161, 97,212, 111,218)),
-       POSE(J(126,97, 109,108, 104,116, 106,144, 108,180, 77,160, 74,164, 125,176, 97,212, 111,218)),
-       POSE(J(127,126, 109,134, 104,142, 107,170, 110,208, 81,178, 78,182, 132,182, 97,212, 111,218)),
-       POSE(J(79,138, 97,147, 106,150, 108,178, 110,206, 157,170, 162,172, 205,189, 250,206, 264,212))]},
-  /* Mountain climbers: tuck under the chest, airborne switch (both legs pass
-     low together, hips popping up a touch), full extension — a real
-     alternating cycle instead of two legs sliding past each other. */
-  mountain:{v:"side",root:"wrist",pr:[],cyc:1,
-    k:[POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 129,164, 134,166, 89,192, 129,206, 142,210),
-            J(177,184, 219,202, 233,207)),
-       POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 129,162, 134,163, 155,208, 199,212, 213,216),
-            J(155,208, 199,212, 213,216)),
-       POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 129,164, 134,166, 177,184, 219,202, 233,207),
-            J(89,192, 129,206, 142,210)),
-       POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 129,162, 134,163, 155,208, 199,212, 213,216),
-            J(155,208, 199,212, 213,216))]},
-  sled:{v:"side",pr:["sled"],
-    a:POSE(J(80,58, 90,70, 94,76, 108,90, 122,96, 100,116, 102,120, 118,158, 108,204, 122,208),
-           J(90,166, 76,202, 64,206)),
-    b:POSE(J(78,60, 88,72, 92,78, 106,92, 120,98, 98,118, 100,122, 88,160, 74,200, 62,204),
-           J(122,156, 116,202, 130,206))},
-  stretch:{v:"side",pr:[],
-    a:POSE(J(100,30, 100,50, 100,58, 100,86, 100,114, 100,110, 100,115, 100,166, 98,212, 112,218)),
-    b:POSE(J(118,56, 112,68, 110,74, 108,102, 106,130, 92,112, 92,117, 94,166, 96,212, 110,218))},
-
-  /* ---------------------------------------------------- suspension & rope
-     On a strap the hands barely move — they hang off a fixed anchor and the
-     body travels to meet them. So both poses keep the wrists near the anchor
-     line and swing the torso instead, which is the opposite of how a bar row
-     is built and the reason these need their own archetypes. */
-  trxrow:{v:"side",pr:["trx_straps"],
-    a:POSE(J(58,112, 70,124, 76,130, 90,110, 102,92, 100,168, 104,172, 124,196, 134,214, 146,216)),
-    b:POSE(J(70,98,  82,110, 88,116, 94,104, 102,92, 108,156, 112,160, 128,190, 136,214, 148,216))},
-  ringrow:{v:"side",pr:["rings_straps"],
-    a:POSE(J(58,112, 70,124, 76,130, 90,110, 102,92, 100,168, 104,172, 124,196, 134,214, 146,216)),
-    b:POSE(J(70,98,  82,110, 88,116, 94,104, 102,92, 108,156, 112,160, 128,190, 136,214, 148,216))},
-  trxpush:{v:"side",pr:["trx_straps"],
-    a:POSE(J(52,120, 64,130, 70,136, 86,124, 100,112, 110,180, 114,184, 140,206, 152,216, 164,218)),
-    b:POSE(J(44,132, 58,140, 66,146, 86,140, 100,112, 108,186, 112,190, 138,210, 152,218, 164,220))},
-  ringdip:{v:"side",root:"wrist",pr:["rings_straps"],
-    a:POSE(J(100,52, 101,68, 100,76, 100,102, 98,128, 102,124, 103,129, 118,166, 108,196, 122,200)),
-    b:POSE(J(98,78,  100,94, 99,102, 112,124, 98,128, 100,150, 101,155, 116,190, 106,214, 120,218))},
-  /* The ropes carry the motion in the prop, so the figure only has to hold a
-     credible athletic base — a big arm swing here fights the wave. */
-  ropewave:{v:"side",pr:["battle_ropes"],
-    a:POSE(J(100,44, 100,62, 100,70, 108,96, 116,118, 98,124, 98,129, 96,172, 96,212, 110,218)),
-    b:POSE(J(100,42, 100,60, 100,68, 110,90, 118,96,  98,122, 98,127, 96,170, 96,212, 110,218))},
-  /* Slams: the DOWN is the throw — dn<1 makes the descent the snap. The mid
-     key sweeps the arms through horizontal as the trunk starts to crunch. */
-  ropeslam:{v:"side",pr:["battle_ropes"],dn:0.8,
-    a:POSE(J(100,34, 100,52, 100,60, 100,36, 100,14, 100,110, 100,115, 100,166, 98,212, 112,218)),
-    m:POSE(J(104,37, 103,57, 102,66, 130,61, 146,84, 97,115, 96,120, 97,166, 97,212, 111,218)),
-    b:POSE(J(112,86, 108,102, 106,109, 116,132, 124,158, 92,144, 92,149, 98,180, 96,212, 110,218))},
-  ballslam:{v:"side",pr:["slam_ball"],dn:0.8,
-    a:POSE(J(100,34, 100,52, 100,60, 100,36, 100,14, 100,110, 100,115, 100,166, 98,212, 112,218)),
-    m:POSE(J(104,37, 103,57, 102,66, 130,61, 146,84, 97,115, 96,120, 97,166, 97,212, 111,218)),
-    b:POSE(J(112,86, 108,102, 106,109, 116,132, 124,158, 92,144, 92,149, 98,180, 96,212, 110,218))},
-
-  /* ------------------------------------------------------- odd implements */
-  landminepress:{v:"side",pr:["landmine_bar"],
-    a:POSE(J(96,40, 98,58, 98,66, 108,86, 114,74,  98,118, 98,123, 98,168, 96,212, 110,218)),
-    b:POSE(J(96,42, 98,60, 98,68, 118,58, 140,40,  98,118, 98,123, 98,168, 96,212, 110,218))},
-  /* Sandbag clean: floor pickup, bag at the lap as the hips snap through,
-     racked at the shoulder standing tall. */
-  sandbagclean:{v:"side",pr:["sandbag_hold"],dn:0.85,
-    a:POSE(J(132,90, 116,102, 110,110, 113,138, 116,170, 83,146, 80,150, 125,175, 97,212, 111,218)),
-    m:POSE(J(108,39, 105,59, 103,68, 106,96, 110,124, 95,117, 94,122, 106,167, 97,212, 111,218)),
-    b:POSE(J(100,29, 100,49, 100,58, 112,76, 106,62, 100,110, 100,115, 99,161, 97,212, 111,218))},
-  skierg:{v:"side",pr:["skierg_frame"],
-    a:POSE(J(100,44, 100,62, 100,70, 104,44,  108,22,  100,120, 100,125, 100,170, 98,212, 112,218)),
-    b:POSE(J(106,74, 104,90, 103,97, 108,124, 112,150, 94,140, 94,145, 98,180, 96,212, 110,218))},
-  /* Spine: same drape as hyperext — the exercise cue is "round up one
-     vertebra at a time and stop level", which is a literal description of
-     what these offsets now draw. */
-  ghdraise:{v:"side",root:"pelvis",pr:["ghd_pad"],
-    a:POSE(J(76,168, 88,158, 94,153, 94,138, 92,124, 122,124, 126,122, 152,150, 148,196, 162,202),
-           null, null, J(-3,-3, -2.5,-2.5)),
-    b:POSE(J(58,126, 76,124, 84,124, 88,110, 88,96,  122,124, 126,122, 152,150, 148,196, 162,202),
-           null, null, J(0,0, 0,0))},
-  sbcurl:{v:"side",root:"pelvis",pr:["swiss_ball"],
-    a:POSE(J(46,196, 62,194, 70,193, 80,206, 90,214, 110,182, 114,182, 152,182, 186,184, 196,178)),
-    b:POSE(J(46,196, 62,194, 70,193, 80,206, 90,214, 110,176, 114,176, 146,158, 152,196, 160,202))},
-  lsit:{v:"side",root:"wrist",pr:["parallettes"],
-    a:POSE(J(72,96, 76,114, 78,122, 78,150, 78,178, 86,172, 90,174, 124,172, 156,170, 168,166)),
-    b:POSE(J(72,92, 76,110, 78,118, 78,148, 78,178, 86,166, 90,168, 126,164, 158,160, 170,156))},
-
-  /* ------------------------------------------------------------ bodyweight */
-  pistol:{v:"side",pr:[],
-    a:POSE(J(100,32, 100,50, 100,58, 108,80,  116,96,  100,110, 100,115, 100,166, 98,212, 112,218),
-           J(124,150, 150,150, 162,146)),
-    b:POSE(J(108,96, 104,114, 104,122, 118,132, 132,138, 92,172, 92,177, 118,182, 98,212, 112,218),
-           J(128,168, 156,158, 168,154))},
-  bearcrawl:{v:"side",root:"wrist",pr:[],
-    a:POSE(J(56,146, 70,152, 78,156, 80,182, 82,208, 128,168, 132,170, 146,192, 150,212, 162,214)),
-    b:POSE(J(60,142, 74,148, 82,152, 92,176, 100,204, 130,164, 134,166, 152,188, 158,210, 170,212))},
-  /* ---- from the notebook (2026-11-28): authored and render-checked ---- */
-  /* Incline fly: the inclinebench body untouched (pelvis on the seat, back on
-     the pad, feet planted) with the fly arc re-angled to the incline. The
-     shoulder is the only moving joint: the elbow holds a fixed ~18° bend
-     all rep, the top (b) stacks the bells perpendicular to the torso over
-     the upper chest, the bottom (a) opens the arc wide toward the head the
-     way ARCH.fly reads it in side view. m is the chord's midpoint so the
-     bells travel a true arc instead of cutting the corner. */
-  inclinefly:{v:"side",root:"pelvis",pr:["bench_incl","db_hands"],
-    a:POSE(J(54,119, 72,127, 80,132, 66,108, 46,88, 118,153, 122,155, 170,180, 150,220, 166,224)),
-    m:POSE(J(54,119, 72,127, 80,132, 81,104, 73,77, 118,153, 122,155, 170,180, 150,220, 166,224)),
-    b:POSE(J(54,119, 72,127, 80,132, 95,109, 102,81, 118,153, 122,155, 170,180, 150,220, 166,224))},
-  /* Barbell Y raise (lower-trap raise): prone on a ~35° incline, chest on
-     the pad, toes on the floor behind. Only the arms move, and they move as
-     one locked lever: the bar hangs plumb under the shoulder, sweeps forward
-     through m, and finishes at ear level in the line of the trunk, so the
-     arms read as an extension of the torso — the Y. */
-  bbtrapraise:{v:"side",root:"pelvis",pr:["bench_incl","bb_hands"],
-    a:POSE(J(37,100, 52,113, 60,118, 60,146, 60,174, 102,147, 106,150, 134,186, 176,206, 182,220)),
-    m:POSE(J(37,100, 52,113, 60,118, 36,132, 12,146, 102,147, 106,150, 134,186, 176,206, 182,220)),
-    b:POSE(J(37,100, 52,113, 60,118, 36,103, 13,88, 102,147, 106,150, 134,186, 176,206, 182,220))},
-  /* Cable Y raise, crossed low cables, face-on. The front plane mirrors the
-     arms, so this is the two-handed version: each hand starts across the
-     front of the opposite hip and sweeps up and out on a locked elbow to
-     ~30 deg off vertical — one arm of the Y each. The arc is 167 deg, too
-     wide for a two-key chord (the hands would cut through the shoulder at
-     mid-rep), so m holds the arms level out to the side. Shoulders stay put
-     at y56 the whole rep: the blade drives down, not up into a shrug.
-     pr "cable_low" is a new prop case (see notes); without it nothing is drawn. */
-  cabletrapraise:{v:"front",pr:["cable_low"],
-    a:POSE(J(100,28, 100,48, 108,56, 100,83, 92,110,  100,108, 106,114, 110,166, 110,212, 110,220)),
-    m:POSE(J(100,28, 100,48, 108,56, 136,58, 164,58,  100,108, 106,114, 110,166, 110,212, 110,220)),
-    b:POSE(J(100,28, 100,48, 108,56, 122,32, 136,8,   100,108, 106,114, 110,166, 110,212, 110,220))},
-  /* Power clean, four keys: deadlift start (hips above the knees, shins on
-     the bar), bar past the knees with the shoulders over it, triple
-     extension up on the toes with a shrug and the elbows high, then the
-     elbows whip round into a front rack caught in a quarter squat. The bar
-     stays on a near-vertical line over mid-foot until the turnover; dn<1
-     makes the pull the fast half. */
-  powerclean:{v:"side",pr:["bb_hands"],dn:0.85,
-    k:[POSE(J(133,126, 116,136, 107,140, 106,168, 105,196, 69,158, 64,160, 118,171, 97,212, 111,218), null, null, J(0,0, 0,0)),
-       POSE(J(138,73, 120,81, 113,88, 111,116, 109,144, 75,126, 72,130, 106,167, 97,212, 111,218), null, null, J(0,0, 0,0)),
-       POSE(J(97,26, 96,46, 97,55, 91,82, 109,104, 102,108, 103,113, 103,159, 104,205, 111,218), null, null, J(0,0, 0,0)),
-       POSE(J(103,45, 101,65, 99,74, 125,82, 110,73, 90,126, 89,131, 116,170, 97,212, 111,218), null, null, J(0,0, 0,0))]},
-  /* Sit-up: the crunch keeps going. Same flat start and the same planted
-     legs; the thoracic curls off the mat first (m, rounded back, chin
-     tucked), then the hip hinges the whole trunk up to near vertical with the
-     chest over the knees, finishing tall. Pelvis and feet never move. */
-  situp:{v:"side",root:"pelvis",pr:[],
-    a:POSE(J(62,188, 78,190, 88,191, 80,176, 68,182, 126,190, 130,192, 158,166, 178,196, 192,200),
-           null, null, J(0,0, 0,0)),
-    m:POSE(J(81,129, 82,149, 89,155, 103,131, 76,138, 126,189, 130,192, 158,166, 178,196, 192,200),
-           null, null, J(-3,4, -5,7)),
-    b:POSE(J(151,111, 143,129, 141,138, 164,121, 138,110, 131,187, 130,192, 158,166, 178,196, 192,200),
-           null, null, J(0,0, 0,0))},
-  /* Twisting sit-up: the sit-up with a rotation at the top, alternating.
-     Cyclic, two reps per loop: flat, curl up, elbow to the far knee, back
-     down, flat, then the same to the other side. The rig has no trunk yaw,
-     so the twist is carried by the arms: at the top the working elbow drives
-     down onto the knees while the other flares back and open, then they
-     swap. Hands stay at the ears on every key (mid-curl keys keep the spline
-     from dragging them off the head). Floor-true like the lying presses. */
-  twistsitup:{v:"side",root:"pelvis",pr:[],cyc:1,
-    k:[POSE(J(47,214, 67,214, 76,214, 69,187, 51,208, 121,214, 126,214, 157,178, 176,220, 190,224),
-           null, J(69,187,51,208), J(0,0,0,0)),
-       POSE(J(67,162, 77,180, 85,185, 95,159, 68,166, 122,211, 126,214, 160,177, 176,220, 190,224),
-           null, J(95,159,68,166), J(-3,4,-5,7)),
-       POSE(J(136,136, 128,155, 128,164, 156,161, 136,141, 126,209, 126,214, 165,175, 176,220, 190,224),
-           null, J(104,148,129,136), J(-2,0,-3,0)),
-       POSE(J(67,162, 77,180, 85,185, 95,159, 68,166, 122,211, 126,214, 160,177, 176,220, 190,224),
-           null, J(95,159,68,166), J(-3,4,-5,7)),
-       POSE(J(47,214, 67,214, 76,214, 69,187, 51,208, 121,214, 126,214, 157,178, 176,220, 190,224),
-           null, J(69,187,51,208), J(0,0,0,0)),
-       POSE(J(67,162, 77,180, 85,185, 95,159, 68,166, 122,211, 126,214, 160,177, 176,220, 190,224),
-           null, J(95,159,68,166), J(-3,4,-5,7)),
-       POSE(J(136,136, 128,155, 128,164, 104,148, 129,136, 126,209, 126,214, 165,175, 176,220, 190,224),
-           null, J(156,161,136,141), J(-2,0,-3,0)),
-       POSE(J(67,162, 77,180, 85,185, 95,159, 68,166, 122,211, 126,214, 160,177, 176,220, 190,224),
-           null, J(95,159,68,166), J(-3,4,-5,7))]},
-  /* Heel touches: a crunch held, not repeated. Lumbar pinned (sp), shoulder
-     blades off the floor the whole set, hips and feet furniture. The side
-     bend itself lives in the frontal plane, which a side-view rig cannot
-     draw, so it reads through the hands: one arm slides straight down the
-     floor toward its heel while the other draws up the side, then they
-     swap. Four keys on a loop (centre, near touch, centre, far touch) so
-     the alternation never plays backwards. Laid on the floor grid (y~226)
-     rather than hovering at crunch height. */
-  heeltouch:{v:"side",root:"pelvis",pr:[],cyc:1,
-    k:[POSE(J(52,183, 69,194, 78,197, 106,194, 126,213, 126,212, 131,213, 158,170, 164,216, 178,221),
-            null, J(106,194,126,213), J(0,3, 0,2)),
-       POSE(J(53,181, 69,192, 78,196, 105,205, 131,215, 126,212, 131,213, 158,170, 164,216, 178,221),
-            null, J(104,185,112,212), J(0,3, 0,2)),
-       POSE(J(52,183, 69,194, 78,197, 106,194, 126,213, 126,212, 131,213, 158,170, 164,216, 178,221),
-            null, J(106,194,126,213), J(0,3, 0,2)),
-       POSE(J(53,181, 69,192, 78,196, 104,185, 112,212, 126,212, 131,213, 158,170, 164,216, 178,221),
-            null, J(105,205,131,215), J(0,3, 0,2))]},
-  /* Butterfly kicks: the legraise floor set — lumbar pinned, palms under the
-     glutes — with the shoulders curled a touch off the mat and both straight
-     legs hovering 6-12 inches up. The scissor itself is lateral, which the
-     sagittal rig cannot extrude, so it reads here as the cross: the near leg
-     passes over the far, they level out as they open, then the far leg
-     passes over. cyc closes it into a loop so the cross never rewinds. */
-  butterflykick:{v:"side",root:"pelvis",pr:[],cyc:1,
-    k:[POSE(J(50,181, 66,194, 75,195, 96,214, 124,217, 125,203, 130,204, 179,192, 224,181, 238,176),
-            J(179,192,224,181,238,176), null, J(0,3, 0,1.5)),
-       POSE(J(50,181, 66,194, 75,195, 96,214, 124,217, 125,203, 130,204, 179,188, 222,174, 236,168),
-            J(180,195,226,187,240,184), null, J(0,3, 0,1.5)),
-       POSE(J(50,181, 66,194, 75,195, 96,214, 124,217, 125,203, 130,204, 179,192, 224,181, 238,176),
-            J(179,192,224,181,238,176), null, J(0,3, 0,1.5)),
-       POSE(J(50,181, 66,194, 75,195, 96,214, 124,217, 125,203, 130,204, 180,195, 226,187, 240,184),
-            J(179,188,222,174,236,168), null, J(0,3, 0,1.5))]},
-  /* Flutter kicks: legraise's supine base (hands tucked under the glutes, low
-     back on the mat) with the head nodded up off the floor. Straight legs
-     scissor vertically from the hip, one leg at ~34 deg while the other (l2)
-     hovers ~6 deg off the deck, crossing at ~20 deg in between. cyc closes the
-     loop so the kicks keep alternating and never play backwards. Knees stay
-     locked, toes pointed, and the low heel never reaches the floor. */
-  flutterkick:{v:"side",root:"pelvis",pr:[],cyc:1,
-    k:[POSE(J(59,186, 77,196, 86,196, 106,211, 132,213, 125,196, 130,196, 172,167, 210,142, 220,130),
-           J(181,191,226,186,240,180)),
-       POSE(J(59,186, 77,196, 86,196, 106,211, 132,213, 125,196, 130,196, 178,179, 221,163, 233,154),
-           J(178,179,221,163,233,154)),
-       POSE(J(59,186, 77,196, 86,196, 106,211, 132,213, 125,196, 130,196, 181,191, 226,186, 240,180),
-           J(172,167,210,142,220,130)),
-       POSE(J(59,186, 77,196, 86,196, 106,211, 132,213, 125,196, 130,196, 178,179, 221,163, 233,154),
-           J(178,179,221,163,233,154))]},
-  /* Starfish crunch: the trunk and the straight legs leave the floor TOGETHER
-     and meet in a V over the hips, balanced on the glutes — the shape crunch
-     (thoracic curl, bent knees) and legraise (trunk pinned) cannot draw. The
-     star is read in the sagittal plane as a long hollow-body line, arms
-     overhead and heels hovering; the rig's side view has no lateral splay, so
-     the spread itself lives in the cue. m is the half-rep: arms sweeping
-     through vertical while trunk and legs rise ~30 deg each. Straight limbs
-     are solved off the hip anchor at true segment lengths. */
-  starfish:{v:"side",root:"pelvis",pr:[],
-    a:POSE(J(36,188, 56,191, 65,192, 37,188, 10,184, 115,196, 120,196, 171,192, 217,188, 228,178),
-           null, null, J(0,0, 0,0)),
-    m:POSE(J(55,147, 64,165, 72,170, 77,142, 82,115, 116,195, 120,198, 164,173, 204,150, 212,137),
-           null, null, J(-0.5,0.5, -1,1.5)),
-    b:POSE(J(86,122, 87,142, 92,150, 118,140, 145,131, 117,194, 120,198, 144,153, 166,112, 167,97),
-           null, null, J(-1,0.5, -2.5,1.5))},
-  /* Reverse cable crunch: supine, feet toward a LOW pulley, ankle strap on
-     both feet. The shoulders and upper back stay on the mat and the hands
-     press the floor beside the hips; the work is the pelvis curling up toward
-     the ribs (posterior tilt, lumbar rounding into the sp offsets), which
-     draws the bent knees to the chest against the cable. Not legraise: there
-     the pelvis is fixed and straight legs swing from the hip. */
-  revcablecrunch:{v:"side",root:"pelvis",pr:["cable_low"],
-    a:POSE(J(24,191, 43,196, 53,196, 79,204, 106,212, 103,196, 108,196, 106,145, 152,145, 156,131),
-           null, null, J(0,0, 0,0)),
-    b:POSE(J(27,191, 44,200, 53,196, 76,212, 104,212, 98,174, 103,172, 67,136, 100,103, 92,90),
-           null, null, J(0,6, 0,4))},
-  /* ---- from the NASM library (2026-11-29): authored and render-checked ---- */
-  /* Prone cobra: face down, head-left like the push-up. Flat, then the chest
-     lifts a few degrees off the floor with the arms floating back toward the
-     hips, thumbs out — the shoulder blades do the work, the low back barely
-     extends. Pelvis and legs stay on the mat. */
-  pronecobra:{v:"side",root:"pelvis",pr:[],
-    a:POSE(J(50,212.3, 70,213, 79.5,213, 107.4,215, 135.4,215.9, 130,213, 135,213, 186,213, 232,213, 246.9,215.1)),
-    b:POSE(J(53.4,189.9, 72.6,195.5, 81.7,198.2, 109.6,195.3, 137.1,190.4, 130,213, 134.8,214.5, 185.8,214.5, 231.8,214.5, 246.6,216.5),
-           null,
-           null,
-           J(0,-1.5,0,-1))},
-  /* straight body from shoulder to ankle fixed at (230,212) */
-  plankwalkup:{v:"side",root:"ankle",pr:[],
-    a:POSE(J(50.5,182.4, 70.4,184.4, 79.7,186, 79.7,214, 51.7,214, 129.5,194.6, 134.4,195.5, 184.7,204.2, 230,212, 244,217.3)),
-    b:POSE(J(62.7,140.5, 81.5,147.2, 90.2,151, 90.2,179, 90.2,207, 136.5,171.2, 141.1,173.2, 187.8,193.6, 230,212, 244,217.3))},
-  /* High plank: the push-up's top position held. The only movement is a
-     breath — hips settle a unit and the shoulders push the floor away. */
-  highplank:{v:"side",root:"wrist",pr:[],
-    a:POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 133,168, 138,170, 181,187, 227,205, 241,211)),
-    b:POSE(J(54,139, 73,144, 82,147, 83,176, 84,206, 133,169, 138,171, 181,188, 227,205, 241,211))},
-  /* Swiss-ball Russian twist: upper back on the ball, hips bridged level with
-     the knees, shins vertical, arms straight over the chest. The rotation is
-     lateral and the rig has no trunk yaw, so it reads through the arms: the
-     clasped hands sweep from straight up toward the hips and back, which is
-     how the turn looks from side-on. */
-  sbtwist:{v:"side",root:"pelvis",pr:["ball_back"],
-    a:POSE(J(38.4,163.4, 58.1,166.9, 67.6,167.4, 67.6,139.4, 67.6,111.4, 118,170, 123,170.3, 174,170.3, 174,216.3, 189,216.3)),
-    b:POSE(J(38.4,163.4, 58.1,166.9, 67.6,167.4, 86.3,146.5, 106.4,127.1, 118,170, 123,170.3, 174,170.3, 174,216.3, 189,216.3))},
-  /* Iron cross: supine, arms long on the floor, one straight leg swings up and
-     across toward the opposite hand while the other stays flat. The cross is
-     lateral, so it reads as the leg rising to vertical from the hip. */
-  ironcross:{v:"side",root:"pelvis",pr:[],
-    a:POSE(J(30,213.7, 50,213, 59.5,213, 31.6,215, 3.6,215.9, 110,213, 115,213, 166,213, 212,213, 214.6,198.2),
-           J(166,213,212,213,214.6,198.2)),
-    m:POSE(J(30,213.7, 50,213, 59.5,213, 31.6,215, 3.6,215.9, 110,213, 115,213, 151.1,176.9, 183.6,144.4, 175,132.1),
-           J(166,213,212,213,214.6,198.2)),
-    b:POSE(J(30,213.7, 50,213, 59.5,213, 31.6,215, 3.6,215.9, 110,213, 115,213, 113.2,162, 111.6,116.1, 96.8,114),
-           J(166,213,212,213,214.6,198.2))},
-  /* Kettlebell crush curl squat: bell squeezed between flat palms. Three keys
-     played out and back: squat bottom with the arms long, stand, curl to the
-     chin. */
-  crushcurlsquat:{v:"side",pr:["kb_hands"],
-    k:[POSE(J(111,90, 103,109, 100,118, 110,144, 106,172, 82,165, 80,170, 130,180, 97,212, 111,218)),
-       POSE(J(100,30, 100,50, 100,59, 107,86, 103,114, 100,110, 100,115, 99,161, 97,212, 111,218)),
-       POSE(J(100,30, 100,50, 100,59, 102,87, 112,60, 100,110, 100,115, 99,161, 97,212, 111,218))]},
-  /* Child's pose: knees and shins fixed on the floor. From hands-and-knees the
-     hips sink back onto the heels, the chest settles over the thighs and the
-     arms stay long on the floor in front. */
-  /* (2026-11-29 check) the mid key keeps the hands planted: a straight
-     two-key blend swung them off the floor and through it halfway back. */
-  childspose:{v:"side",root:"ankle",pr:[],
-    a:POSE(J(194.9,148.3, 174.9,149.7, 165.7,152.1, 165.7,180.1, 165.7,208.1, 116.8,164.7, 112,166, 112,217, 66,217, 51,217)),
-    m:POSE(J(162.5,170.8, 143.2,166.3, 134,168, 158,182.3, 169,208, 84.1,176.7, 79.2,177.9, 112,217, 66,217, 51,217)),
-    b:POSE(J(144.1,210.7, 126.4,201.3, 117,202.3, 144.8,205.3, 172.7,207.2, 66.7,207.6, 61.8,208.1, 112,217, 66,217, 51,217),
-           null,
-           null,
-           J(0,-2,0,-3))},
-  /* Tuck jump: stand, quick dip with the arms back, then airborne with the
-     knees driven up to the hands. Played out and back, so the dip is also the
-     landing. */
-  /* (render check) two keys, dip and tuck: the old stand-dip-tuck spline
-     overshot and sank the feet ~7 units through the floor during the dip. */
-  tuckjump:{v:"side",pr:[],
-    a:POSE(J(115,69, 108,87, 104,96, 81,112, 86,140, 84,141, 82,146, 123,174, 97,212, 111,218)),
-    b:POSE(J(98.6,2, 97.9,22, 98.2,31.5, 113.1,55.3, 140.5,61.1, 100,82, 100.2,87, 146.8,66.3, 135.6,110.9, 147.1,120.5))},
-  /* Jumping jacks, face-on: arms by the sides and feet together, then arms
-     overhead and the feet landing wide. */
-  jacks:{v:"front",pr:[],
-    a:POSE(J(100,28, 100,48, 108,56, 112,84, 114,112, 100,108, 106,114, 110,166, 110,212, 110,220)),
-    m:POSE(J(100,32.6, 100,52.6, 106.7,59.3, 134.6,57.4, 162.4,53.5, 100,112.6, 103.5,116.1, 109.8,166.8, 115.4,212.4, 115.4,227.4)),
-    b:POSE(J(100,34.4, 100,54.4, 106.7,61.1, 119.9,36.4, 125.7,9, 100,114.4, 103.5,117.9, 120,167, 135,212, 135,227))},
-  /* Single-leg squat touchdown: on the near leg, far foot floating behind.
-     The hips sit back and down and the far hand reaches to the stance shin;
-     the near arm sweeps back for balance. */
-  sltouchdown:{v:"side",pr:[],
-    a:POSE(J(100,30, 100,50, 100,59, 105,87, 100,114, 100,110, 100,115, 99,161, 97,212, 111,218),
-           J(91.1,165.2,62.8,201.5,49.8,209),
-           J(99,87,99,115)),
-    b:POSE(J(137,92, 122,105, 115,112, 87,112, 92,140, 79,148, 76,152, 123,174, 97,212, 111,218),
-           J(42.2,169.4,2.6,192.9,-11.4,187.6),
-           J(125.5,138,133.2,164.9))},
-  /* Single-leg squat to row: on the near leg facing the stack. Bottom: hips
-     back and down with the arms long toward the handle. Top: tall on one leg,
-     elbows driven back to a row at the ribs. */
-  slsquatrow:{v:"side",pr:["db_hands"],
-    a:POSE(J(130,82, 115,95, 110,103, 138,101, 160,118, 83,146, 80,150, 124,175, 97,212, 111,218),
-           J(34.6,165.6,-4.6,189.6,-17.6,182.1)),
-    b:POSE(J(100,30, 100,50, 100,59, 88,84, 116,86, 100,110, 100,115, 99,161, 97,212, 111,218),
-           J(87.7,164.5,52.4,194.1,38.3,199.2))},
-  /* Foam roll calves: long sit, hands planted behind, hips up, calves on the
-     roller. The hands stay put and the arms rock, so the body slides over the
-     roller from just above the ankle to just below the knee. */
-  foamrollcalf:{v:"side",root:"wrist",pr:["roller_calf"],
-    a:POSE(J(56.3,123.7, 59.8,143.4, 64.8,151.4, 60.9,179.2, 58,207, 91.6,194.3, 94.2,198.5, 145.1,202.1, 191,205.3, 198,192)),
-    b:POSE(J(33.8,125.8, 38.6,145.2, 44.5,152.7, 51.2,179.8, 58,207, 75.5,192.5, 78.6,196.4, 129.5,200, 175.4,203.2, 182.4,189.9))},
-  /* Foam roll lats: lying on the side with the bottom arm long overhead and
-     the roller just under the armpit. Side-lying has no sagittal reading, so
-     it shows as the long reaching line it makes; the body rolls a hand's
-     width along the roller and back. */
-  foamrolllat:{v:"side",root:"pelvis",pr:["roller_lat"],
-    a:POSE(J(49.2,198.5, 69.1,200.6, 78.4,202.4, 50.6,205.3, 22.6,206.3, 128,212, 132.9,213, 183.9,214.7, 229.9,214.7, 242.9,207.2)),
-    b:POSE(J(62.6,202.3, 82.6,203.6, 92,205, 64.1,207.9, 36.2,208.9, 142,212, 147,212.7, 197.9,214.5, 243.9,214.5, 256.9,207),
-           J(197.8,209.1,237.7,232.1,252.4,229.5))},
-  /* Foam roll adductors: face down propped on the forearms, the far leg
-     drawn up and out with the inner thigh on the roller. The forearms pull and
-     push the body a few inches along it. */
-  foamrolladd:{v:"side",root:"pelvis",pr:["roller_add"],
-    a:POSE(J(63.3,178.9, 82.1,185.7, 90.6,189.9, 87.7,217.7, 59.7,217.7, 136,212, 140.5,214.2, 191.5,214.2, 237.5,214.2, 251.6,219.3),
-           J(89.8,208.9,135.1,216.8,149.8,219.5)),
-    b:POSE(J(74.2,181.4, 93.2,187.6, 101.9,191.5, 92.3,217.8, 64.3,217.8, 148,212, 152.6,214, 203.6,214, 249.6,214, 263.7,219.2),
-           J(102.1,206.9,147.1,216.5,161.7,219.6))},
-  /* Butterfly stretch, face-on: sitting tall, soles together, hands on the
-     feet. The knees open toward the floor and lift back a little — the
-     gentle pulse, not a bounce. */
-  butterfly:{v:"front",root:"pelvis",pr:[],
-    a:POSE(J(100,125, 100,145, 106.7,151.7, 109.2,179.6, 106.7,207.5, 100,205, 103.5,208.5, 153.4,197.9, 110.8,215.2, 97.8,222.7)),
-    b:POSE(J(98.6,125, 99,145, 105.8,151.6, 109.2,179.4, 107.7,207.4, 100,205, 103.6,208.5, 154.3,213.8, 108.3,215.4, 95.4,222.9))},
-  /* Seated calf stretch with a strap: long sit, strap round the ball of the
-     foot. The chest leans in and the hands draw the toes back toward the shin
-     while the knee stays flat on the floor. */
-  calfstretch:{v:"side",root:"pelvis",pr:["strap_foot"],
-    a:POSE(J(95.7,127.6, 92.3,147.3, 91.3,156.8, 104.4,181.5, 132,186.4, 86,207, 85.5,212, 136.4,214.6, 182.4,215.4, 186,200.9)),
-    b:POSE(J(120.4,134.9, 110.4,152.2, 106.5,160.9, 122.2,184.1, 150,187, 86,207, 84,211.6, 134.9,214.2, 180.9,215, 178.3,200.3))},
-  /* Standing adductor stretch, face-on: wide stance, hands on the thighs, the
-     hips sinking a few inches. (The face-on rig mirrors left and right, so the
-     side-to-side shift lives in the cue.) */
-  adductorstretch:{v:"front",pr:[],
-    a:POSE(J(100,36.8, 100,56.8, 106.7,63.5, 109.6,91.4, 106.7,119.2, 100,116.8, 103.5,120.4, 121,168.3, 135.2,212, 135.2,227)),
-    b:POSE(J(100,43, 100,63, 106.7,69.7, 111.6,97.3, 106.7,124.9, 100,123, 103.5,126.5, 134.9,166.7, 142.9,212, 142.9,227))},
-  /* Single-leg balance reach: tall on the near leg, hands on the hips, the
-     far foot floating. The stance knee softens as the free leg reaches out
-     and taps, then stands back up tall. */
-  balancereach:{v:"side",pr:[],
-    a:POSE(J(100,30, 100,50, 100,59, 86,88, 100,110, 100,110, 100,115, 99,161, 97,212, 111,218),
-           J(94.7,165.7,73.1,206.3,86.1,213.8)),
-    b:POSE(J(103,51, 102,71, 100,80, 86,109, 98,131, 91,129, 90,134, 119,172, 97,212, 111,218),
-           J(125,171,157,204,168,214))},
-  /* ---- NASM render check (2026-11-29): variants that read as the wrong lift
-     on a shared archetype get their own ---- */
-  /* Knee push-up: knees down on the mat, a straight line knee to shoulder,
-     the body pivoting about the knees. Shins rest with the feet lifted. */
-  kneepush:{v:"side",root:"wrist",pr:[],
-    a:POSE(J(54,140, 73,145, 82,148, 83,176, 84,206, 122.3,179.1, 126.4,182, 168.4,211, 213,200, 227,205)),
-    m:POSE(J(40.9,164, 59.9,170, 68.9,172.5, 95.7,180.6, 84,206, 116,191.2, 120.7,193, 168.4,211, 213,200, 227,205)),
-    b:POSE(J(34,188, 54,192, 63.4,193.5, 86.8,178.1, 84,206, 113.2,201.8, 118.1,202.6, 168.4,211, 213,200, 227,205))},
-  /* Box pike push-up: feet on the box, hips stacked high over the shoulders,
-     head travelling down to the floor just in front of the hands. */
-  boxpike:{v:"side",root:"wrist",pr:["box"],
-    a:POSE(J(78,176, 82,157, 88,150, 86,179, 84,206, 118,109, 122,111.9, 163.4,141.7, 200,168, 214,173)),
-    m:POSE(J(71.5,191.4, 76.5,172, 84,166, 103.6,186, 84,206, 110,122.2, 114.5,124.5, 159.9,147.6, 200,168, 214,173)),
-    b:POSE(J(65.5,204, 72.5,185.5, 80,180, 106.4,189.2, 84,206, 104.6,134.8, 109.3,136.4, 157.4,153.2, 200,168, 214,173))},
-  /* Incline push-up: hands on a box or bench, body angled up from the toes. */
-  inclinepush:{v:"side",root:"wrist",pr:["box_hands"],
-    a:POSE(J(62,104, 81,111, 90,114, 91,142, 92,170, 129.9,145.8, 134,148.7, 175.5,178.3, 212.9,205, 226.9,211)),
-    m:POSE(J(45.9,133, 65.4,138, 74,141.9, 101.9,143.9, 92,170, 120,162.8, 124.6,164.9, 171,186, 212.9,205, 226.9,211)),
-    b:POSE(J(37.3,155, 57.3,160, 66.4,162.6, 86,142.6, 92,170, 114.9,176.7, 119.7,178.1, 168.7,192.3, 212.9,205, 226.9,211))},
-  /* Decline push-up: feet up on the bench, hands on the floor. */
-  declinepush:{v:"side",root:"wrist",pr:["box"],
-    a:POSE(J(54,142, 73,147, 82,150, 83,178, 84,206, 132.4,155.5, 137.4,156.2, 187.9,163.4, 233.4,170, 247.4,176)),
-    m:POSE(J(51.6,164, 71.4,168, 80.9,168.1, 103,185.3, 84,206, 131.4,167.3, 136.4,167.2, 187.4,166.6, 233.4,170, 247.4,176)),
-    b:POSE(J(52.6,187, 72.6,190, 82,188.8, 109.4,194.3, 84,206, 132.1,182.6, 137.1,182, 187.7,175.7, 233.4,170, 247.4,176))},
-  /* Swiss-ball lat stretch: kneeling, hands on the ball in front; the hips
-     sit back and the chest sinks below the arms while the ball stays put. */
-  ballstretch:{v:"side",root:"ankle",pr:["ball_hands"],
-    a:POSE(J(178.8,114.1, 162.8,126.1, 155.5,132.2, 175.7,151.6, 195.9,171, 116.8,164.7, 112,166, 112,217, 66,217, 51,217)),
-    b:POSE(J(170.1,189, 151.1,183, 141.8,181.1, 169.4,176, 196.9,171, 92.3,171, 87.5,172.3, 112,217, 66,217, 51,217))},
-  /* Seated leg curl: the leg-extension seat run the other way. Legs long
-     under the pad, then the heels pull down and back under the seat. */
-  seatedcurl:{v:"side",root:"pelvis",pr:["seat","machine_pad"],
-    a:POSE(J(88,72, 90,88, 90,96, 78,110, 70,120, 96,140, 98,145, 128,150, 168,140, 178,150)),
-    b:POSE(J(88,72, 90,88, 90,96, 78,110, 70,120, 96,140, 98,145, 128,150, 112.4,193.2, 126.5,198.3))},
+   MOVE_GIF maps catalogue id -> media/moves/<key>.gif. Several ids share one
+   replay (a band bench and a chain bench are the same picture). It is
+   GENERATED from the motion specs' ids (tools/gifrig/motions/*.json); an id
+   missing here gets the quiet placeholder, never a broken image. */
+const MOVE_GIF = {
+  trxrow:"invrow", trxfacepull:"facepull", trxcurl:"trxcurl", trxpush:"trxpush", trxfly:"trxfly",
+  trxtricep:"trxtricep", trxpike:"sbpike", ringrow:"invrow", ringdip:"dip", ringpush:"trxpush",
+  muscleup:"muscleup", ropewave:"ropewave", ropeslam:"ropeslam", ropecircle:"ropewave", ropeint:"ropewave",
+  ballslam:"ballslam", mbtwist:"russian", sandbagclean:"sandbagclean", sandbagover:"sandbagclean",
+  sandbagsquat:"gobletsquat", sandbagcarry:"sandbagcarry", landminepress:"landminepress",
+  landminesquat:"gobletsquat", landminetwist:"landminetwist", sbcurl:"sbcurl", sbrollout:"abwheel",
+  sbpike:"sbpike", lsit:"lsit", parallettepush:"pushup", tuckplanche:"lsit", ghdraise:"backext",
+  glutehamraise:"nordic", ghdsitup:"situp", ski_int:"skierg", ski_steady:"skierg", pausesquat:"backsquat",
+  zercher:"frontsquat", hacksquat:"hacksquat", sissysquat:"sissysquat", bbsplitsquat:"splitsquat",
+  jumplunge:"jumplunge", boxjump:"boxjump", sumodl:"sumodl", deficitdl:"deadlift", rackpull:"deadlift",
+  snatchrdl:"rdl", kbdeadlift:"kbdeadlift", kbclean:"kbclean", kbsnatch:"kbsnatch", barbellhighpull:"uprightrow",
+  floorpress:"floorpress", spotopress:"bench", declinedb:"dbbench", cgdbpress:"dbbench", machinefly:"pecdeck",
+  dbpullover:"dbpullover", zpress:"seatedohp", arnold:"arnold", seateddbpress:"dbohp", kbpress:"dbohp",
+  pushjerk:"pushpress", bradford:"ohp", tbarrow:"tbarrow", meadowsrow:"tbarrow", krocrow:"dbrow",
+  renegaderow:"renegaderow", gorillarow:"gorillarow", machinehighrow:"machinerow", neutralpulldown:"latpulldown",
+  straightarm:"straightarm", archerpullup:"archerpullup", commandopullup:"pullup", scappullup:"pullup",
+  preachercurl:"preachercurl", inclinecurl:"inclinecurl", concentration:"concentration",
+  spidercurl:"preachercurl", zottman:"curl", reversecurl:"bbcurl", cablecurl:"cablecurl", kickback:"kickback",
+  ropepushdown:"pushdown", jmpress:"skullcrusher", tatepress:"dbskull", benchdip:"benchdip",
+  wristcurl:"wristcurl", leaninglateral:"lateral", machinelateral:"lateral", platefront:"frontraise",
+  reversepecdeck:"reversepecdeck", cablerearfly:"cablerearfly", bandpullapart:"cablerearfly", dbshrug:"shrug",
+  seatedcalf:"seatedcalf", singlecalf:"calfraise", adductor:"adductor", abductor:"abductor",
+  reversehyper:"reversehyper", frogpump:"glutebridge", bandwalk:"bandwalk", pistol:"pistol",
+  shrimpsquat:"pistol", pallof:"pallof", cablecrunch:"cablecrunch", hangingknee:"hanglegraise",
+  toestobar:"hanglegraise", windshield:"windshield", sidebend:"sidebend", vup:"vup", birddog:"birddog",
+  copenhagen:"sideplank", weightedplank:"plank", bearcrawl:"bearcrawl", shuttlerun:"shadowrun",
+  doubleunders:"jumprope", sleddrag:"sleddrag", assaultbike_int:"bike", backsquat:"backsquat",
+  frontsquat:"frontsquat", gobletsquat:"gobletsquat", kbfrontsquat:"gobletsquat", legpress:"legpress",
+  smithsquat:"backsquat", boxsquat:"backsquat", deadlift:"deadlift", trapbardl:"trapbardl", rdl:"rdl",
+  dbrdl:"dbrdl", goodmorning:"goodmorning", kbswing:"kbswing", backext:"backext", machinehinge:"pullthrough",
+  bench:"bench", dbbench:"dbbench", inclinebb:"inclinebb", inclinedb:"inclinedb", pushup:"pushup", dip:"dip",
+  fly:"dbfly", cablefly:"cablefly", machinepress:"machinepress", ohp:"ohp", dbohp:"dbohp", pushpress:"pushpress",
+  pikepush:"pikepush", thruster:"thruster", bbrow:"bbrow", pendlay:"bbrow", dbrow:"dbrow", chestrow:"chestrow",
+  cablerow:"cablerow", invrow:"invrow", bandrow:"cablerow", machinerow:"machinerow", pullup:"pullup",
+  wpullup:"pullup", chinup:"chinup", latpulldown:"latpulldown", bandpulldown:"latpulldown",
+  bulgarian:"bulgarian", walklunge:"walklunge", revlunge:"revlunge", stepup:"stepup", splitsquat:"splitsquat",
+  hipthrust:"hipthrust", glutebridge:"glutebridge", hamcurl:"hamcurl", nordic:"nordic",
+  legextension:"legextension", calfraise:"calfraise", bwcalf:"calfraise", lateral:"lateral",
+  cablelateral:"cablelateral", bandlateral:"cablelateral", rearfly:"rearfly", facepull:"facepull",
+  bandfacepull:"facepull", frontraise:"frontraise", shrug:"shrug", uprightrow:"uprightrow", curl:"curl",
+  bbcurl:"bbcurl", hammercurl:"hammercurl", bandcurl:"cablecurl", pushdown:"pushdown", bandpushdown:"pushdown",
+  ohext:"ohext", skullcrusher:"skullcrusher", closegrip:"bench", farmerwalk:"farmerwalk", suitcase:"farmerwalk",
+  plank:"plank", abwheel:"abwheel", hanglegraise:"hanglegraise", legraise:"legraise", crunch:"crunch",
+  russian:"russian", woodchop:"woodchop", kbtwist:"russian", deadbug:"deadbug", mountainclimb:"mountainclimb",
+  run_int:"treadmill", run_steady:"treadmill", bike_int:"bike", row_int:"rower", rope:"jumprope",
+  airsquat:"airsquat", jumpsquat:"jumpsquat", reverselunge:"revlunge", cossack:"cossack", bwgm:"goodmorning",
+  slrdl:"slrdl", singleglute:"singleglute", superman:"pronecobra", ytw:"ytw", diamondpush:"pushup",
+  archerpush:"archerpush", sideplank:"sideplank", hollowhold:"hollowhold", bicyclecrunch:"bicyclecrunch",
+  skater:"skater", burpee:"burpee", sledpush:"sledpush", kbcondition:"kbswing", shadowrun:"shadowrun",
+  inclinefly:"dbfly", bbtrapraise:"ytw", cabletrapraise:"cablelateral", powerclean:"powerclean", situp:"situp",
+  twistsitup:"situp", heeltouch:"crunch", butterflykick:"flutterkick", flutterkick:"flutterkick", starfish:"vup",
+  revcablecrunch:"revcrunch", banddip:"dip", dbskull:"dbskull", dbskull1:"dbskull", seatedohp:"seatedohp",
+  supfrontraise:"frontraise", bbfrontraise:"frontraise", bbshrug:"shrug", ezcurl:"bbcurl",
+  dbsplitsquat:"splitsquat", bbcalf:"calfraise", dbsinglecalf:"calfraise", bandbridge:"glutebridge",
+  elevbridge:"glutebridge", bwcrunch:"crunch", lowleghold:"hollowhold", pronecobra:"pronecobra",
+  plankwalkup:"plankwalkup", highplank:"highplank", dbfrontsquat:"gobletsquat", bandpullup:"pullup",
+  sbrussian:"russian", revcrunchrot:"revcrunch", plyopush:"pushup", boxpikepush:"pikepush",
+  declinepush:"declinepush", inclinepush:"inclinepush", kneepush:"pushup", lpcalf:"lpcalf", jacks:"jacks",
+  slpress:"legpress", ironcross:"ironcross", kbcrushcurl:"gobletsquat", childspose:"childspose",
+  tuckjump:"jumpsquat", dbpress1:"dbbench", banddbpress:"dbbench", inclinedb1:"inclinedb", hamcurl2up1:"hamcurl",
+  hamcurl1:"hamcurl", seatedhamcurl:"seatedhamcurl", seatedhamcurl1:"seatedhamcurl", slsquat:"pistol",
+  sltouchdown:"pistol", slsquatrow:"slsquatrow", bandbench:"bench", chainbench:"bench",
+  rolladductor:"rolladductor", rollcalf:"rollcalf", rolllat:"rolllat", butterflystretch:"butterflystretch",
+  latballstretch:"latballstretch", calfstrapstretch:"calfstretch", adductorstretch:"adductorstretch",
+  balancereach:"balancereach"
 };
-
-const lerp = (a,b,t) => a + (b-a)*t;
-function lerpArr(a,b,t){ if(!a||!b) return a||b; const o=[]; for(let i=0;i<a.length;i++) o[i]=lerp(a[i],b[i],t); return o; }
-
-/* Poses are authored by eye, so segment lengths drift between them and the
-   figure visibly grows and shrinks mid-rep. Every frame is re-solved against
-   one canonical skeleton: joint *angles* come from the pose, lengths never do.
-   Each archetype declares which joint is planted, and the chain builds out
-   from there — feet on the floor when standing, hands on the bar when hanging. */
-const SEG = {torso:60, head:20, neck2sh:9.5, uarm:28, farm:28, pel2hip:5, thigh:51, shin:46, foot:15};
-const CHAIN = {
-  ankle:  [[8,7,"shin"],[7,6,"thigh"],[6,5,"pel2hip"],[8,9,"foot"],
-           [5,1,"torso"],[1,0,"head"],[1,2,"neck2sh"],[2,3,"uarm"],[3,4,"farm"]],
-  pelvis: [[5,6,"pel2hip"],[6,7,"thigh"],[7,8,"shin"],[8,9,"foot"],
-           [5,1,"torso"],[1,0,"head"],[1,2,"neck2sh"],[2,3,"uarm"],[3,4,"farm"]],
-  wrist:  [[4,3,"farm"],[3,2,"uarm"],[2,1,"neck2sh"],[1,0,"head"],[1,5,"torso"],
-           [5,6,"pel2hip"],[6,7,"thigh"],[7,8,"shin"],[8,9,"foot"]]
-};
-function solve(j, root, l2, a2, sp){
-  const q = j.slice();
-  const put = (ai,bi,len) => {
-    const ax=q[ai*2], ay=q[ai*2+1], dx=q[bi*2]-ax, dy=q[bi*2+1]-ay;
-    const d = Math.hypot(dx,dy) || 1;
-    q[bi*2] = ax + dx/d*len; q[bi*2+1] = ay + dy/d*len;
-  };
-  for(const [a,b,s] of (CHAIN[root]||CHAIN.ankle)) put(a,b,SEG[s]);
-  /* far limbs hang off the joints the chain just settled */
-  let L2 = null, A2 = null;
-  const ext = (ax,ay,bx,by,len) => { const dx=bx-ax, dy=by-ay, d=Math.hypot(dx,dy)||1;
-    return [ax+dx/d*len, ay+dy/d*len]; };
-  if(l2){
-    const k = ext(q[12],q[13], l2[0],l2[1], SEG.thigh);
-    const a = ext(k[0],k[1],   l2[2],l2[3], SEG.shin);
-    const t = ext(a[0],a[1],   l2[4],l2[5], SEG.foot);
-    L2 = [k[0],k[1],a[0],a[1],t[0],t[1]];
+const gifOf = x => (x && !x.custom && MOVE_GIF[x.id]) ? "media/moves/" + MOVE_GIF[x.id] + ".gif" : null;
+function replayPlaceholder(){
+  return '<div class="rp-none"><img src="icons/icon-192.png" alt="" decoding="async"><span>Replay coming soon</span></div>';
+}
+function replayHTML(x){
+  const src = gifOf(x), n = x ? esc(x.n) : "";
+  return '<figure class="replay"><div class="rp-box">' +
+    (src ? '<img class="rp-gif" src="' + src + '" alt="' + n + ', demonstrated" width="320" height="320" loading="lazy" decoding="async">'
+         : replayPlaceholder()) +
+    '</div>' + (n ? '<figcaption>' + n + '</figcaption>' : '') + '</figure>';
+}
+/* A replay that fails to load (a file not shipped yet) becomes the placeholder.
+   error does not bubble, so this listens in the capture phase. */
+document.addEventListener("error", e => {
+  const t = e.target;
+  if(t && t.classList && t.classList.contains("rp-gif") && t.parentNode){
+    t.parentNode.innerHTML = replayPlaceholder();
   }
-  if(a2){
-    const e2 = ext(q[4],q[5], a2[0],a2[1], SEG.uarm);
-    const w2 = ext(e2[0],e2[1], a2[2],a2[3], SEG.farm);
-    A2 = [e2[0],e2[1],w2[0],w2[1]];
-  }
-  /* Spine points ride through as authored. Unlike the far limbs they are not
-     length-clamped: they sit between two joints the chain has already
-     settled, so a bad value bulges the trunk rather than detaching it. */
-  return {q, L2, A2, SP: sp || null};
+}, true);
+/* Same handle shape as the video player below, so the drawer drives either. */
+function mountGif(host, x){
+  host.innerHTML = replayHTML(x);
+  return {media:false, phase:0, playing:true, speed:1};
 }
-
-/* ====================================================================== 3D
-   The figure is a real 3D skeleton drawn to canvas: joints carry depth, the
-   camera orbits, and bones paint back-to-front. The authored 2D poses supply
-   the plane the lift actually happens in — sagittal for side archetypes,
-   frontal for front ones — and limbs extrude off that plane to left and right.
-   ====================================================================== */
-const SH_W = 18, HIP_W = 10, SPLAY = 2;
-const BODY_CY = 120;
-
-const HAND_POS = {bb_back:"back", bb_front:"hands", bb_hands:"hands", bb_lap:"lap",
-                  db_hands:"hands", kb_hands:"hands"};
-function implementOf(x){
-  const e = x.eq;
-  if(e.includes("barbell") || e.includes("ezbar") || e.includes("trapbar")) return "bar";
-  if(e.includes("dumbbell")) return "db";
-  if(e.includes("kettlebell")) return "kb";
-  if(e.includes("medball")) return "med";
-  if(e.includes("cable")) return "cable";
-  if(e.includes("bands")) return "band";
-  if(e.includes("pullupbar")) return "barOnly";
-  return "none";
-}
-function propsFor(arch, x){
-  if(!x) return arch.pr;
-  const impl = implementOf(x), out = [];
-  for(const t of arch.pr){
-    const pos = HAND_POS[t];
-    if(!pos){ out.push(t); continue; }
-    if(impl !== "none") out.push(impl + "@" + pos);
-  }
-  return out;
-}
-
-/* solved 2D pose -> named 3D joints */
-function pose3(sol, view){
-  const q = sol.q, L2 = sol.L2, A2 = sol.A2;
-  const P = i => [q[i*2], q[i*2+1]];
-  const hd=P(0), nk=P(1), sh=P(2), el=P(3), wr=P(4), pv=P(5), hp=P(6), kn=P(7), an=P(8), to=P(9);
-  /* Lumbar and thoracic hinges. A pose that says nothing about its spine gets
-     them straight off the pelvis-to-neck line, which is exactly where the old
-     single tube put that geometry — so every archetype authored before this
-     renders unchanged and none of the 64 needed editing. An archetype that
-     does care supplies sol.SP and bends. */
-  const SP = sol.SP;
-  const spn = (u, i) => {
-    const x = pv[0] + (nk[0]-pv[0])*u, y = pv[1] + (nk[1]-pv[1])*u;
-    return SP ? [x + SP[i], y + SP[i+1]] : [x, y];
-  };
-  const lu = spn(0.34, 0), ch = spn(0.68, 2);
-  if(view === "front"){
-    const M = x => 200 - x;                     /* frontal plane: no extrusion */
-    return {head:[hd[0],hd[1],0], neck:[nk[0],nk[1],0], pelvis:[pv[0],pv[1],0],
-      lum:[lu[0],lu[1],0], chs:[ch[0],ch[1],0],
-      shR:[sh[0],sh[1],0], elR:[el[0],el[1],0], wrR:[wr[0],wr[1],0],
-      shL:[M(sh[0]),sh[1],0], elL:[M(el[0]),el[1],0], wrL:[M(wr[0]),wr[1],0],
-      hipR:[hp[0],hp[1],0], knR:[kn[0],kn[1],0], anR:[an[0],an[1],0], toR:[to[0],to[1],0],
-      hipL:[M(hp[0]),hp[1],0], knL:[M(kn[0]),kn[1],0], anL:[M(an[0]),an[1],0], toL:[M(to[0]),to[1],0]};
-  }
-  const lk = L2 ? [L2[0],L2[1]] : kn, la = L2 ? [L2[2],L2[3]] : an, lt = L2 ? [L2[4],L2[5]] : to;
-  const ae = A2 ? [A2[0],A2[1]] : el, aw = A2 ? [A2[2],A2[3]] : wr;
-  return {head:[hd[0],hd[1],0], neck:[nk[0],nk[1],0], pelvis:[pv[0],pv[1],0],
-    lum:[lu[0],lu[1],0], chs:[ch[0],ch[1],0],
-    shR:[sh[0],sh[1],SH_W],  elR:[el[0],el[1],SH_W],  wrR:[wr[0],wr[1],SH_W],
-    shL:[sh[0],sh[1],-SH_W], elL:[ae[0],ae[1],-SH_W], wrL:[aw[0],aw[1],-SH_W],
-    hipR:[hp[0],hp[1],HIP_W],  knR:[kn[0],kn[1],HIP_W+SPLAY],  anR:[an[0],an[1],HIP_W],  toR:[to[0],to[1],HIP_W],
-    hipL:[hp[0],hp[1],-HIP_W], knL:[lk[0],lk[1],-(HIP_W+SPLAY)], anL:[la[0],la[1],-HIP_W], toL:[lt[0],lt[1],-HIP_W]};
-}
-
-/* ===================================================================== body
-   A shaded anatomical figure instead of a stick rig. Each limb is a lofted
-   tube whose radius profile gives it muscle bulk; every quad on the surface
-   knows which muscle it belongs to, from its position along the bone and its
-   angle around it. So the same mesh draws the movement AND the heat map —
-   colour a quad by that muscle's activation and the body itself is the chart.
-
-   This is a procedural figure, not a scanned medical mesh: a real anatomical
-   model is tens of megabytes and licensed, and this app is one offline file. */
-
-const FWD = [1,0,0];                       /* the body faces +X in pose space */
-
-/* radius profile helpers: [t, radius] pairs, linearly interpolated */
-function prof(pairs){
-  return t => {
-    for(let i=0;i<pairs.length-1;i++){
-      const [t0,r0] = pairs[i], [t1,r1] = pairs[i+1];
-      if(t <= t1){ const u = (t-t0)/(t1-t0 || 1); return r0 + (r1-r0)*u; }
-    }
-    return pairs[pairs.length-1][1];
-  };
-}
-const deg = a => a*Math.PI/180;
-const front = a => Math.abs(a) < deg(68);
-const back  = a => Math.abs(Math.abs(a) - Math.PI) < deg(68);
-
-/* which muscle owns a point, given the limb, how far along it and where around */
-const MUSCLE_AT = {
-  torso(t, a, side){
-    if(front(a)){
-      if(t < 0.40) return Math.abs(a) > deg(42) ? "obliques" : "abs";
-      if(t < 0.70) return Math.abs(a) > deg(52) ? "serratus" : "chest";
-      return "chest_up";
-    }
-    if(back(a)){
-      if(t < 0.34) return "lowerback";
-      if(t < 0.66) return "lats";
-      return t > 0.84 ? "traps" : "upperback";
-    }
-    if(t < 0.38) return "obliques";
-    if(t < 0.68) return "lats";
-    return "traps";
-  },
-  uarm(t, a){
-    if(t < 0.20) return front(a) ? "delt_f" : back(a) ? "delt_r" : "delt_s";
-    return front(a) ? "biceps" : back(a) ? "triceps" : (Math.abs(a) < Math.PI/2 ? "biceps" : "triceps");
-  },
-  farm(){ return "forearms"; },
-  thigh(t, a, side){
-    if(back(a) && t < 0.22) return "glutes";
-    if(front(a)) return "quads";
-    if(back(a))  return "hams";
-    const inner = side * Math.sin(a) < 0;
-    return inner ? "adductors" : (t < 0.5 ? "quads" : "hams");
-  },
-  shin(t, a){ return front(a) ? "tibialis" : "calves"; },
-  neck(){ return "neck"; },
-  hand(){ return "forearms"; },
-  foot(){ return "calves"; }
-};
-
-/* limb specs: bone endpoints come from the pose, the profile gives it flesh */
-/* Hoisted out of the limb table because the three trunk segments all read from
-   it — the silhouette stays authored in one place across a continuous 0..1. */
-const TORSO_R = prof([[0,11.4],[.10,11.0],[.20,10.4],[.32,10.9],[.46,12.6],
-                      [.60,14.6],[.74,16.2],[.86,16.0],[.94,14.6],[1,12.8]]);
-
-const LIMBS = [
-  /* Anatomy, not tubes. Every profile is a real silhouette read off a body:
-     the torso flares at the lats and narrows at the waist, the upper arm
-     bulges at the biceps belly and necks into the elbow, the calf carries its
-     mass high and tapers hard to the ankle. Straight tapers are what read as
-     robotic — a limb that is widest in the middle is what reads as flesh.
-
-     `flat` squashes front-to-back. Limbs are not round: a thigh is deeper
-     than it is wide, a torso is far wider than it is deep. */
-  /* The trunk is three segments, not one.
-     A single lofted tube from pelvis to neck is rigid by construction: it can
-     only translate and rotate, so a deadlift, a good morning and a row all
-     read as the same straight plank tipping over, and the one cue that
-     matters most in a hinge — whether the back is flat or rounded — cannot be
-     drawn at all.
-     The three share one profile and one muscle map through t0/t1, so with the
-     spine straight this is vertex-for-vertex what the single tube produced.
-     Ring counts sum to the original 14. */
-  {k:"torso", a:"pelvis", b:"lum",  t0:0,    t1:0.34, rings:5, seg:20, flat:0.62, r:TORSO_R},
-  {k:"torso", a:"lum",    b:"chs",  t0:0.34, t1:0.68, rings:4, seg:20, flat:0.62, r:TORSO_R},
-  {k:"torso", a:"chs",    b:"neck", t0:0.68, t1:1,    rings:5, seg:20, flat:0.62, r:TORSO_R},
-  {k:"neck",  a:"neck", b:"headBase", rings:3, seg:10, flat:0.92,
-   r:prof([[0,6.2],[.5,5.4],[1,5.0]])},
-
-  /* Limb muscle carries a flex triple: the three joints whose interior angle
-     says how hard that limb is folded, and amp, how much the belly swells at
-     full flexion. A biceps at the top of a curl is a different shape from a
-     biceps at the bottom, and that change — not the heat map — is what makes
-     flesh read as working muscle. skinMesh applies it per frame. */
-  /* upper arm: deltoid tie-in, biceps belly at a third, elbow narrow */
-  {k:"uarm",  a:"shR", b:"elR", side:1,  rings:8, seg:12, flat:0.94,
-   flex:["shR","elR","wrR"], amp:0.17,
-   r:prof([[0,9.2],[.16,9.6],[.34,9.3],[.58,8.2],[.82,7.2],[1,6.6]])},
-  {k:"uarm",  a:"shL", b:"elL", side:-1, rings:8, seg:12, flat:0.94,
-   flex:["shL","elL","wrL"], amp:0.17,
-   r:prof([[0,9.2],[.16,9.6],[.34,9.3],[.58,8.2],[.82,7.2],[1,6.6]])},
-  /* forearm: mass high near the elbow, long taper to a narrow wrist */
-  {k:"farm",  a:"elR", b:"wrR", side:1,  rings:7, seg:11, flat:0.9,
-   flex:["shR","elR","wrR"], amp:0.09,
-   r:prof([[0,6.7],[.18,7.4],[.40,6.8],[.70,5.4],[1,4.2]])},
-  {k:"farm",  a:"elL", b:"wrL", side:-1, rings:7, seg:11, flat:0.9,
-   flex:["shL","elL","wrL"], amp:0.09,
-   r:prof([[0,6.7],[.18,7.4],[.40,6.8],[.70,5.4],[1,4.2]])},
-
-  /* thigh: thick at the hip, sweep through the belly, narrow above the knee */
-  {k:"thigh", a:"hipR", b:"knR", side:1,  rings:10, seg:14, flat:0.93,
-   flex:["hipR","knR","anR"], amp:0.12,
-   r:prof([[0,13.0],[.16,13.6],[.36,13.1],[.62,11.6],[.85,9.8],[1,9.0]])},
-  {k:"thigh", a:"hipL", b:"knL", side:-1, rings:10, seg:14, flat:0.93,
-   flex:["hipL","knL","anL"], amp:0.12,
-   r:prof([[0,13.0],[.16,13.6],[.36,13.1],[.62,11.6],[.85,9.8],[1,9.0]])},
-  /* calf: belly high, then a hard taper into the achilles; it loads with the
-     knee, so the knee angle drives it */
-  {k:"shin",  a:"knR", b:"anR", side:1,  rings:8, seg:12, flat:0.88,
-   flex:["hipR","knR","anR"], amp:0.08,
-   r:prof([[0,8.9],[.14,9.9],[.30,10.1],[.52,8.4],[.78,6.0],[1,4.6]])},
-  {k:"shin",  a:"knL", b:"anL", side:-1, rings:8, seg:12, flat:0.88,
-   flex:["hipL","knL","anL"], amp:0.08,
-   r:prof([[0,8.9],[.14,9.9],[.30,10.1],[.52,8.4],[.78,6.0],[1,4.6]])},
-
-  {k:"foot",  a:"anR", b:"toR", side:1,  rings:3, seg:9, flat:0.72,
-   r:prof([[0,5.0],[.45,5.4],[1,3.4]])},
-  {k:"foot",  a:"anL", b:"toL", side:-1, rings:3, seg:9, flat:0.72,
-   r:prof([[0,5.0],[.45,5.4],[1,3.4]])},
-  {k:"hand",  a:"wrR", b:"handR", side:1,  rings:3, seg:9, flat:0.62,
-   r:prof([[0,4.4],[.4,5.2],[.75,4.8],[1,2.8]])},
-  {k:"hand",  a:"wrL", b:"handL", side:-1, rings:3, seg:9, flat:0.62,
-   r:prof([[0,4.4],[.4,5.2],[.75,4.8],[1,2.8]])}
-];
-
-const v3 = {
-  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
-  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
-  mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],
-  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
-  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
-  norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l];}
-};
-
-/* derived joints the pose doesn't carry */
-function fleshJoints(J){
-  const P = Object.assign({}, J);
-  const up = v3.norm(v3.sub(J.head, J.neck));
-  P.headBase = v3.add(J.neck, v3.mul(up, 8));
-  P.nose = v3.add(J.head, [9.5, 0, 0]);
-  const armR = v3.norm(v3.sub(J.wrR, J.elR)), armL = v3.norm(v3.sub(J.wrL, J.elL));
-  P.handR = v3.add(J.wrR, v3.mul(armR, 9));
-  P.handL = v3.add(J.wrL, v3.mul(armL, 9));
-  return P;
-}
-
-/* one limb -> quads in world space, each tagged with its muscle */
-function limbQuads(L, P, out){
-  const A = P[L.a], B = P[L.b];
-  if(!A || !B) return;
-  const axis = v3.norm(v3.sub(B, A));
-  const len = Math.hypot(B[0]-A[0], B[1]-A[1], B[2]-A[2]);
-  let ref = FWD;
-  if(Math.abs(v3.dot(axis, ref)) > 0.85) ref = [0,0,1];
-  const f = v3.norm(v3.sub(ref, v3.mul(axis, v3.dot(axis, ref))));
-  const s = v3.cross(axis, f);
-  const flat = L.flat || 1;
-  const at = MUSCLE_AT[L.k] || (() => null);
-
-  const ring = (t) => {
-    const c = v3.add(A, v3.mul(axis, t*len));
-    const r = L.r(t);
-    const pts = [];
-    for(let i=0;i<L.seg;i++){
-      const ang = (i/L.seg)*Math.PI*2 - Math.PI;          /* -PI..PI, 0 = front */
-      const rr = r * (1 - (1-flat)*Math.abs(Math.sin(ang)) * 0);
-      const x = Math.cos(ang)*rr*flat, y = Math.sin(ang)*rr;
-      pts.push(v3.add(c, v3.add(v3.mul(f, x), v3.mul(s, y))));
-    }
-    return pts;
-  };
-  let prev = ring(0);
-  for(let ri=1; ri<=L.rings; ri++){
-    const t = ri/L.rings, cur = ring(t), tm = (ri-0.5)/L.rings;
-    for(let i=0;i<L.seg;i++){
-      const j = (i+1)%L.seg;
-      const ang = ((i+0.5)/L.seg)*Math.PI*2 - Math.PI;
-      out.push({q:[prev[i], prev[j], cur[j], cur[i]], m:at(tm, ang, L.side || 1)});
-    }
-    prev = cur;
-  }
-}
-
-/* Topology is identical for every rig, so it is built once and shared. Per
-   frame we only skin vertices and project each one ONCE — faces index into
-   that buffer instead of re-projecting their four corners. */
-const BALLS = [
-  /* These fill the gap where two limbs meet. Sized just under the limb radius
-     that meets them — oversized balls are exactly what makes a figure look
-     like an action figure with visible sockets. */
-  {j:"head", r:11.0, m:null,      seg:16, rings:11, sy:1.20},
-  {j:"nose", r:3.0,  m:null,      seg:7,  rings:5},
-  {j:"shR",  r:9.4,  m:"delt_s",  seg:12, rings:8},
-  {j:"shL",  r:9.4,  m:"delt_s",  seg:12, rings:8},
-  {j:"elR",  r:6.4,  m:"triceps", seg:9,  rings:6},
-  {j:"elL",  r:6.4,  m:"triceps", seg:9,  rings:6},
-  {j:"knR",  r:8.8,  m:"quads",   seg:10, rings:7},
-  {j:"knL",  r:8.8,  m:"quads",   seg:10, rings:7},
-  {j:"hipR", r:11.6, m:"glutes",  seg:11, rings:7},
-  {j:"hipL", r:11.6, m:"glutes",  seg:11, rings:7},
-  {j:"anR",  r:4.4,  m:"calves",  seg:7,  rings:5},
-  {j:"anL",  r:4.4,  m:"calves",  seg:7,  rings:5}
-];
-
-let MESH = null;
-function buildMesh(){
-  if(MESH) return MESH;
-  const V = [], F = [];
-  LIMBS.forEach((L, li) => {
-    const base = V.length, flat = L.flat || 1;
-    /* A limb may cover only a slice of a larger shape. The torso is three
-       segments so the spine can bend, but its silhouette and its muscle map
-       are still authored once across a continuous 0..1 — gt maps a segment's
-       local position back onto that. Without it, splitting a limb would give
-       each piece the full profile and stack three sets of abs up the trunk. */
-    const g0 = L.t0 || 0, g1 = (L.t1 === undefined ? 1 : L.t1);
-    const gt = u => g0 + (g1 - g0) * u;
-    for(let ri=0; ri<=L.rings; ri++){
-      const t = ri/L.rings, r = L.r(gt(t));
-      for(let i=0;i<L.seg;i++){
-        const ang = (i/L.seg)*Math.PI*2 - Math.PI;
-        V.push({li, t, ox:Math.cos(ang)*r*flat, oy:Math.sin(ang)*r});
-      }
-    }
-    const at = MUSCLE_AT[L.k] || (() => null);
-    const fb = F.length;
-    for(let ri=0; ri<L.rings; ri++){
-      for(let i=0;i<L.seg;i++){
-        const j = (i+1)%L.seg;
-        const ang = ((i+0.5)/L.seg)*Math.PI*2 - Math.PI;
-        F.push({a:base+ri*L.seg+i, b:base+ri*L.seg+j,
-                c:base+(ri+1)*L.seg+j, d:base+(ri+1)*L.seg+i,
-                m:at(gt((ri+0.5)/L.rings), ang, L.side || 1)});
-      }
-    }
-    /* Definition: a face whose muscle differs from a neighbour sits on the
-       line where two groups meet — the pec edge, the quad/ham split, the
-       biceps/triceps seam. Flagged once here (topology never changes) and
-       drawn a few shade steps darker, which is what reads as the cut
-       between muscles rather than a painted-on stripe. */
-    for(let ri=0; ri<L.rings; ri++){
-      for(let i=0;i<L.seg;i++){
-        const f = F[fb + ri*L.seg + i];
-        const nR = F[fb + ri*L.seg + (i+1)%L.seg];
-        const nU = ri+1 < L.rings ? F[fb + (ri+1)*L.seg + i] : null;
-        if((nR && nR.m !== f.m) || (nU && nU.m !== f.m)) f.cr = 1;
-      }
-    }
-  });
-  BALLS.forEach((B, bi) => {
-    const base = V.length, sy = B.sy || 1;
-    for(let ri=0; ri<=B.rings; ri++){
-      const ph = (ri/B.rings)*Math.PI;
-      for(let i=0;i<B.seg;i++){
-        const th = (i/B.seg)*Math.PI*2;
-        V.push({bi, ox:B.r*Math.sin(ph)*Math.cos(th), oy:-B.r*sy*Math.cos(ph),
-                oz:B.r*Math.sin(ph)*Math.sin(th)});
-      }
-    }
-    for(let ri=0; ri<B.rings; ri++){
-      for(let i=0;i<B.seg;i++){
-        const j = (i+1)%B.seg;
-        F.push({a:base+ri*B.seg+i, b:base+ri*B.seg+j,
-                c:base+(ri+1)*B.seg+j, d:base+(ri+1)*B.seg+i, m:B.m});
-      }
-    }
-  });
-  MESH = {V, F, pos:new Float32Array(V.length*3), scr:new Float32Array(V.length*4),
-          order:F.map((_,i)=>i)};
-  return MESH;
-}
-
-/* limb frames + vertex skinning straight into the shared buffer */
-function skinMesh(J3){
-  const M = buildMesh(), P = fleshJoints(J3), pos = M.pos;
-  const A=[], AX=[], FV=[], SV=[], LEN=[], FLX=[];
-  LIMBS.forEach((L, li) => {
-    const a = P[L.a], b = P[L.b];
-    if(!a || !b){ A[li]=[0,0,0]; AX[li]=[0,1,0]; FV[li]=[1,0,0]; SV[li]=[0,0,1]; LEN[li]=0; FLX[li]=0; return; }
-    const ax = v3.norm(v3.sub(b, a));
-    let ref = FWD;
-    if(Math.abs(v3.dot(ax, ref)) > 0.85) ref = [0,0,1];
-    const f = v3.norm(v3.sub(ref, v3.mul(ax, v3.dot(ax, ref))));
-    A[li]=a; AX[li]=ax; FV[li]=f; SV[li]=v3.cross(ax, f);
-    LEN[li]=Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]);
-    /* how folded is this limb's joint? pi = straight, 0 = fully closed */
-    FLX[li] = 0;
-    if(L.flex && L.amp){
-      const p = P[L.flex[0]], q = P[L.flex[1]], r = P[L.flex[2]];
-      if(p && q && r){
-        const u = v3.norm(v3.sub(p, q)), w = v3.norm(v3.sub(r, q));
-        const ang = Math.acos(Math.max(-1, Math.min(1, v3.dot(u, w))));
-        FLX[li] = L.amp * Math.max(0, (Math.PI - ang) / Math.PI);
-      }
-    }
-  });
-  const BC = BALLS.map(B => P[B.j] || [0,0,0]);
-  const V = M.V;
-  for(let vi=0; vi<V.length; vi++){
-    const v = V[vi], o = vi*3;
-    if(v.li !== undefined){
-      const a=A[v.li], ax=AX[v.li], f=FV[v.li], s=SV[v.li], d=v.t*LEN[v.li];
-      /* the belly swells with flexion; the ends stay pinned to their joints */
-      let ox=v.ox, oy=v.oy;
-      const g = FLX[v.li];
-      if(g){
-        const w = Math.sin(Math.PI * v.t), k = 1 + g*w*w;
-        ox *= k; oy *= k;
-      }
-      pos[o]   = a[0] + ax[0]*d + f[0]*ox + s[0]*oy;
-      pos[o+1] = a[1] + ax[1]*d + f[1]*ox + s[1]*oy;
-      pos[o+2] = a[2] + ax[2]*d + f[2]*ox + s[2]*oy;
-    }else{
-      const c = BC[v.bi];
-      pos[o] = c[0]+v.ox; pos[o+1] = c[1]+v.oy; pos[o+2] = c[2]+v.oz;
-    }
-  }
-  return M;
-}
-
-const BONES = [
-  /* the trunk trail follows the articulated spine — one straight bone here
-     would cut the corner the flesh now takes */
-  ["neck","chs",27],["chs","lum",27],["lum","pelvis",27],["head","neck",13],["shL","shR",14],["hipL","hipR",16],
-  ["shR","elR",10.5],["elR","wrR",8.5],["shL","elL",10.5],["elL","wrL",8.5],
-  ["hipR","knR",15],["knR","anR",12.5],["anR","toR",7],
-  ["hipL","knL",15],["knL","anL",12.5],["anL","toL",7]
-];
-
-function makeCam(view){
-  return {yaw: view === "front" ? 0.24 : 0.52, pitch: 0.10, d: 620};
-}
-function project(p, cam, fit){
-  const x = p[0]-100, y = p[1]-BODY_CY, z = p[2];
-  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-  const X  =  x*cy + z*sy;
-  const Zr = -x*sy + z*cy;
-  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  const Y  = y*cp - Zr*sp;
-  const Z  = y*sp + Zr*cp;
-  const k  = cam.d/(cam.d + Z);
-  return [fit.ox + X*k*fit.s, fit.oy + Y*k*fit.s, Z, k];
-}
-
-/* colour helpers — read the live theme so both light and dark shade correctly */
-function rgbOf(str){
-  const m = str.match(/-?\d+(\.\d+)?/g);
-  return m ? [+m[0], +m[1], +m[2]] : [128,128,128];
-}
-/* the resolved palette only changes when the theme does */
-let PAL = null, palKey = "";
-function palette(){
-  const k = (document.documentElement.getAttribute("data-theme")||"auto")+"|"+
-            matchMedia("(prefers-color-scheme: dark)").matches;
-  if(PAL && palKey === k) return PAL;
-  const cs = getComputedStyle(document.documentElement);
-  palKey = k;
-  return (PAL = {
-    ink:  rgbOf(cs.getPropertyValue("--rig-lit") || "rgb(240,237,230)"),
-    dim:  rgbOf(cs.getPropertyValue("--rig-dim") || "rgb(60,58,66)"),
-    line: cs.getPropertyValue("--line").trim() || "#333",
-    acc:  cs.getPropertyValue("--accent").trim() || "#e8503f",
-    sunk: cs.getPropertyValue("--bg-sunk").trim() || "#111",
-    tissue: cs.getPropertyValue("--tissue").trim() || "rgb(196,188,178)",
-    hot: cs.getPropertyValue("--tissue-hot").trim() || "rgb(226,74,58)"
-  });
-}
-const mixArr = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
-function mix(a,b,t){ return "rgb("+Math.round(a[0]+(b[0]-a[0])*t)+","+Math.round(a[1]+(b[1]-a[1])*t)+","+Math.round(a[2]+(b[2]-a[2])*t)+")"; }
-
-/* Blending two keyposes moves every joint on a straight line, which is why
-   the lifts read robotic: a real bar path curves, and hips and knees do not
-   travel in lockstep. An archetype's motion is therefore its KEY SEQUENCE:
-
-     a / b            — the classic pair (straight blend, exactly as ever)
-     a / m / b        — plus a half-rep keypose, hit exactly at t=.5
-     k: [POSE, ...]   — an explicit sequence, start to turnaround, for
-                        movements that pass through genuinely different
-                        shapes (a burpee is a squat, a plank and a jump)
-
-   Sequences run through a Catmull-Rom spline, so the path curves smoothly
-   THROUGH every authored moment; keys are spaced evenly in rep time. A
-   channel (l2/a2/sp) present on only some keys falls back to the straight
-   first-to-last blend, and one missing from either end stays off — the
-   pre-sequence behaviour, not a degraded one. Segment lengths drift a touch
-   on any blend; solve() renormalises regardless. */
-function splineChan(keys, ch, t, wrap){
-  const K = keys.length, first = keys[0][ch], last = keys[K-1][ch];
-  if(!first || !last) return null;
-  for(let i=0;i<K;i++) if(!keys[i][ch]) return lerpArr(first, last, t);
-  if(K === 2) return lerpArr(first, last, t);
-  /* wrap: the sequence is a LOOP (a gait, a pedal stroke) — the spline closes
-     back on key 0 and t=1 lands where t=0 started, so the cycle never has to
-     play backwards. Otherwise it clamps at the ends (a rep turns around). */
-  let seg, u, P;
-  if(wrap){
-    const s = (t - Math.floor(t)) * K;
-    seg = Math.min(K-1, Math.floor(s)); u = s - seg;
-    P = i => keys[((i % K) + K) % K][ch];
-  }else{
-    const s = t*(K-1);
-    seg = Math.min(K-2, Math.max(0, Math.floor(s))); u = s - seg;
-    P = i => keys[Math.min(K-1, Math.max(0, i))][ch];
-  }
-  const A = P(seg-1), B = P(seg), C = P(seg+1), D = P(seg+2);
-  const n = first.length, o = new Array(n), u2 = u*u, u3 = u2*u;
-  for(let x=0;x<n;x++){
-    o[x] = 0.5*(2*B[x] + (C[x]-A[x])*u +
-                (2*A[x]-5*B[x]+4*C[x]-D[x])*u2 + (3*B[x]-A[x]-3*C[x]+D[x])*u3);
-  }
-  return o;
-}
-function blendPose(arch, t){
-  const k = arch._k ||
-    (arch._k = arch.k || (arch.m ? [arch.a, arch.m, arch.b] : [arch.a, arch.b]));
-  const w = arch.cyc;
-  return solve(splineChan(k, "j", t, w), arch.root || "ankle",
-    splineChan(k, "l2", t, w), splineChan(k, "a2", t, w), splineChan(k, "sp", t, w));
-}
-
-/* world-space bounds across the whole rep, so the figure fills the frame */
-function boundsFor(arch){
-  if(arch._b3) return arch._b3;
-  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-  for(let i=0;i<=6;i++){
-    const t = i/6;
-    const sol = blendPose(arch, t);
-    const J3 = pose3(sol, arch.v);
-    for(const k in J3){
-      const p = J3[k];
-      x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]);
-      y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]);
-    }
-  }
-  return (arch._b3 = {x0:x0-26, x1:x1+26, y0:y0-26, y1:y1+22});
-}
-
-/* Every face used to build its own "rgb(...)" string every frame — about 950
-   allocations per rig per frame, 57k a second at 60fps. That churn, not the
-   geometry, is what the movement demos were spending their time on. Shade and
-   heat are quantised into a fixed grid and the strings built once, so a face
-   only stores a small integer per frame and run detection compares numbers.
-
-   Paying this back is what makes a denser, more human mesh affordable. */
-const SHADE_STEPS = 26, HEAT_STEPS = 9;
-let _lutKey = "", _lut = null;
-function shadeLUT(tissue, hot){
-  const key = tissue.join() + "|" + hot.join();
-  if(key === _lutKey && _lut) return _lut;
-  const t = new Array(SHADE_STEPS * HEAT_STEPS);
-  for(let h=0; h<HEAT_STEPS; h++){
-    const heat = h/(HEAT_STEPS-1);
-    const base = h === 0 ? tissue : mixArr(tissue, hot, 0.25 + 0.75*heat);
-    for(let si=0; si<SHADE_STEPS; si++){
-      const sh = 0.52 + 0.48*(si/(SHADE_STEPS-1));
-      t[h*SHADE_STEPS + si] =
-        "rgb(" + ((base[0]*sh)|0) + "," + ((base[1]*sh)|0) + "," + ((base[2]*sh)|0) + ")";
-    }
-  }
-  _lutKey = key; _lut = t;
-  return t;
-}
-
-/* ------------------------------------------------- activation through a rep
-   Muscles do not work evenly from one end of a rep to the other. A squat is
-   quads and adductors out of the hole and comparatively idle at the top; a
-   deadlift is hamstrings off the floor and glutes at lockout; a bench press
-   is chest at the bottom and triceps at the lockout. Until now the heat map
-   read one fixed number per muscle for the whole movement, so all of that was
-   invisible.
-
-   Written against the two authored poses rather than labelled eccentric and
-   concentric, because which end of the rep is the hard end depends on the
-   movement: a squat's `b` is the bottom, a bench press's `a` is the chest.
-   Phase labels would invert on half the library; pose labels cannot.
-
-   Multipliers scale whatever the exercise already trains. A muscle absent from
-   its pri/sec lists is ignored, so bias can shift emphasis but never invent
-   work the movement does not do. */
-const PHASE_BIAS = {
-  /* ---- knee dominant: loaded at the bottom ---- */
-  squat:      {a:{quads:.70, glutes:.62, adductors:.70}, b:{quads:1.32, glutes:1.20, adductors:1.20, abs:1.12}},
-  frontsquat: {a:{quads:.72, abs:.85},                   b:{quads:1.34, abs:1.28, upperback:1.20}},
-  lunge:      {a:{quads:.70, glutes:.65},                b:{quads:1.28, glutes:1.26, adductors:1.15}},
-  stepup:     {a:{quads:.75, glutes:.70},                b:{quads:1.25, glutes:1.28}},
-  pistol:     {a:{quads:.72, glutes:.68},                b:{quads:1.34, glutes:1.24, abs:1.18}},
-  legext:     {a:{quads:.62},                            b:{quads:1.38}},
-
-  /* ---- hip dominant: stretched at the floor, squeezed at lockout ---- */
-  hinge:      {a:{glutes:1.24, traps:1.20, forearms:1.15}, b:{hams:1.32, lowerback:1.26, glutes:.85}},
-  rdl:        {a:{glutes:1.22, traps:1.12},                b:{hams:1.38, lowerback:1.20, glutes:.88}},
-  swing:      {a:{hams:1.25, lowerback:1.15},              b:{glutes:1.35, abs:1.15}},
-  hipthrust:  {a:{hams:1.10, glutes:.70},                  b:{glutes:1.40, hams:.90}},
-  hyperext:   {a:{hams:1.20, lowerback:1.15},              b:{glutes:1.30, lowerback:1.10}},
-  ghdraise:   {a:{hams:1.22, lowerback:1.18},              b:{glutes:1.32, hams:1.05}},
-  legcurl:    {a:{hams:.65},                               b:{hams:1.40, calves:1.15}},
-  sbcurl:     {a:{hams:.68, glutes:.90},                   b:{hams:1.38, glutes:1.12}},
-
-  /* ---- horizontal press: chest at the bottom, triceps at the lockout ---- */
-  bench:        {a:{chest:1.28, delt_f:1.18, triceps:.78}, b:{triceps:1.34, chest:.90}},
-  inclinebench: {a:{chest_up:1.30, delt_f:1.20, triceps:.80}, b:{triceps:1.30, chest_up:.92}},
-  fly:          {a:{chest:1.34, delt_f:1.10},              b:{chest:1.05}},
-  pushup:       {a:{chest:1.24, delt_f:1.12, triceps:.82}, b:{triceps:1.28, chest:.92, serratus:1.20}},
-  trxpush:      {a:{chest:1.22, abs:1.15},                 b:{triceps:1.26, chest:.94, abs:1.25}},
-  dip:          {a:{triceps:1.30, chest:.90},              b:{chest:1.30, delt_f:1.22, triceps:.84}},
-
-  /* ---- vertical press ---- */
-  ohp:        {a:{delt_f:1.26, triceps:.80},               b:{triceps:1.32, traps:1.24, delt_f:.95}},
-  pushpress:  {a:{quads:1.28, delt_f:1.05},                b:{delt_f:1.20, triceps:1.30, traps:1.20}},
-  landminepress:{a:{delt_f:1.24, triceps:.82},             b:{triceps:1.28, serratus:1.22}},
-
-  /* ---- pulls: stretched at the far end, squeezed at the body ---- */
-  pullup:     {a:{lats:1.32, forearms:1.15, biceps:.82},   b:{biceps:1.26, upperback:1.30, lats:1.05}},
-  pulldown:   {a:{lats:1.30, forearms:1.10},               b:{upperback:1.26, biceps:1.20, lats:1.08}},
-  row:        {a:{lats:1.26, forearms:1.12},               b:{upperback:1.32, delt_r:1.24, biceps:1.18}},
-  dbrow:      {a:{lats:1.28, forearms:1.12},               b:{upperback:1.30, delt_r:1.20, biceps:1.16}},
-  trxrow:     {a:{lats:1.24, abs:1.18},                    b:{upperback:1.30, biceps:1.20, delt_r:1.18}},
-  ringrow:    {a:{lats:1.24, abs:1.20},                    b:{upperback:1.30, biceps:1.22, forearms:1.18}},
-  facepull:   {a:{delt_r:.85, traps:.90},                  b:{delt_r:1.34, traps:1.20, upperback:1.18}},
-  rearfly:    {a:{delt_r:.80},                             b:{delt_r:1.36, upperback:1.15}},
-
-  /* ---- arms and delts: peak at the contracted end ---- */
-  curl:       {a:{biceps:.72, forearms:1.15},              b:{biceps:1.36, forearms:1.05}},
-  pushdown:   {a:{triceps:.74},                            b:{triceps:1.36}},
-  lyingext:   {a:{triceps:.78},                            b:{triceps:1.34}},
-  ohext:      {a:{triceps:1.26},                           b:{triceps:1.28}},
-  lateral:    {a:{delt_s:.66},                             b:{delt_s:1.38, traps:1.14}},
-  frontraise: {a:{delt_f:.68},                             b:{delt_f:1.34, chest_up:1.10}},
-  shrug:      {a:{traps:.70},                              b:{traps:1.40}},
-  calf:       {a:{calves:.66},                             b:{calves:1.40}},
-
-  /* ---- braced holds: tension is highest where the lever is longest ---- */
-  plank:      {a:{abs:1.20},                               b:{abs:1.30, obliques:1.15}},
-  abwheel:    {a:{abs:.90},                                b:{abs:1.40, lats:1.20, lowerback:1.10}},
-  legraise:   {a:{hipflex:.85, abs:.90},                   b:{abs:1.34, hipflex:1.26}},
-  hanglegraise:{a:{forearms:1.20, abs:.90},                b:{abs:1.36, hipflex:1.24}},
-  crunch:     {a:{abs:.80},                                b:{abs:1.38}},
-  lsit:       {a:{abs:1.25, hipflex:1.20},                 b:{abs:1.32, hipflex:1.26, triceps:1.15}}
-};
-/* NASM render check (2026-11-29): the variant archetypes load like their parents */
-PHASE_BIAS.kneepush = PHASE_BIAS.boxpike = PHASE_BIAS.inclinepush = PHASE_BIAS.declinepush = PHASE_BIAS.pushup;
-PHASE_BIAS.seatedcurl = PHASE_BIAS.legcurl;
-
-/* Rebuilt in place, never reallocated: this runs once per frame at 60fps and
-   the face loop it feeds is deliberately allocation-free. */
-function actAt(x, archKey, t, out){
-  for(const m of x.pri) out[m] = 1;
-  for(const m of x.sec) out[m] = 0.55;
-  const bias = PHASE_BIAS[archKey];
-  if(!bias) return out;
-  for(const m in out){
-    const wa = (bias.a && bias.a[m] != null) ? bias.a[m] : 1;
-    const wb = (bias.b && bias.b[m] != null) ? bias.b[m] : 1;
-    out[m] = Math.min(1.4, out[m] * (wa + (wb - wa) * t));
-  }
-  return out;
-}
-
-function makeRig(host, archKey, opts){
-  opts = opts || {};
-  const arch = ARCH[archKey] || ARCH.stretch;
-  const props = propsFor(arch, opts.x);
-  if(!opts.act && opts.x){ opts.act = {};
-    for(const k of opts.x.pri) opts.act[k] = 1;
-    for(const k of opts.x.sec) opts.act[k] = 0.55; }
-  const cam = makeCam(arch.v);
-  const bb = boundsFor(arch);
-
-  const wrap = document.createElement("div");
-  wrap.className = "rig3d";
-  const cv = document.createElement("canvas");
-  cv.setAttribute("role","img");
-  cv.setAttribute("aria-label","Rotatable 3D demonstration of the movement");
-  cv.tabIndex = 0;
-  wrap.appendChild(cv);
-  host.innerHTML = ""; host.appendChild(wrap);
-
-  const ctx = cv.getContext("2d");
-  let W = 0, H = 0, fit = {s:1, ox:0, oy:0};
-  function resize(){
-    const r = wrap.getBoundingClientRect();
-    W = Math.max(60, r.width);
-    /* the wrapper is sized BY the canvas, so ask the host, which has the CSS height */
-    const hr = host.getBoundingClientRect();
-    const hostH = Math.round(hr.height);
-    H = hostH > 40 ? Math.min(opts.h || 260, hostH) : (opts.h || 260);
-    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-    /* a canvas with a zero/NaN/huge backing store renders as a broken image */
-    if(!isFinite(W) || !isFinite(H)) return;
-    W = Math.max(40, Math.min(2000, Math.round(W)));
-    H = Math.max(40, Math.min(2000, Math.round(H)));
-    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
-    cv.style.width = W+"px"; cv.style.height = H+"px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const s = Math.min(W/(bb.x1-bb.x0), H/(bb.y1-bb.y0)) * 0.94;
-    fit = {s, ox: W/2 - ((bb.x0+bb.x1)/2 - 100)*s, oy: H/2 - ((bb.y0+bb.y1)/2 - BODY_CY)*s};
-  }
-  resize();
-  /* Repaint on resize, not just re-measure. These canvases are mounted while
-     their panel is still collapsed, so the first resize() ran against a
-     zero-height host and drew nothing; the figure only appeared once a tap
-     happened to force a redraw. Anything that changes the size must redraw. */
-  const ro = window.ResizeObserver ? new ResizeObserver(() => { resize(); draw(); }) : null;
-  if(ro) ro.observe(wrap);
-
-  let curT = 0;
-  const fx = {failure:false, pulse:0};
-  /* The heat map is re-read inside draw(), so shifting activation here is all
-     it takes for the muscles to move with the rep. Guarded on opts.x: the
-     standing anatomy figure is handed a fixed act map and must keep it. */
-  function set(t){
-    curT = t;
-    if(opts.x && opts.act) actAt(opts.x, archKey, t, opts.act);
-    draw();
-  }
-
-  function poseAt(t){
-    const sol = blendPose(arch, t);
-    const J3 = pose3(sol, arch.v);
-    const S = {};
-    for(const k in J3) S[k] = project(J3[k], cam, fit);
-    return {J3, S};
-  }
-
-  function draw(){
-    if(!W) return;
-    const {ink, dim, line, acc, sunk} = palette();
-    ctx.clearRect(0,0,W,H);
-
-    /* failure mode: a hot pulse behind the figure and motion trails off the rep */
-    if(fx.failure){
-      fx.pulse += 0.06;
-      const g = ctx.createRadialGradient(W/2, H*0.52, 4, W/2, H*0.52, Math.max(W,H)*0.55);
-      const a0 = 0.20 + 0.09*Math.sin(fx.pulse);
-      g.addColorStop(0, "rgba(232,80,63,"+a0.toFixed(3)+")");
-      g.addColorStop(1, "rgba(232,80,63,0)");
-      ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-    }
-
-    const {J3, S} = poseAt(curT);
-
-    /* floor grid, drawn first — it is what makes the rotation legible */
-    ctx.save();
-    ctx.strokeStyle = line; ctx.globalAlpha = .5; ctx.lineWidth = 1;
-    const GY = 226, G = 78, STEP = 26;
-    for(let g=-G; g<=G; g+=STEP){
-      let p = project([100+g, GY, -G], cam, fit), q2 = project([100+g, GY, G], cam, fit);
-      ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q2[0],q2[1]); ctx.stroke();
-      p = project([100-G, GY, g], cam, fit); q2 = project([100+G, GY, g], cam, fit);
-      ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q2[0],q2[1]); ctx.stroke();
-    }
-    ctx.restore();
-
-    /* everything else sorts back-to-front together */
-    const items = [];
-    const act = opts.act || {};
-    const LIGHT = v3.norm([-0.45, -0.75, 0.5]);
-    const TISSUE = rgbOf(palette().tissue);
-    const HOT = rgbOf(palette().hot);
-
-    const M = skinMesh(J3), pos = M.pos, scr = M.scr;
-    for(let vi=0; vi<M.V.length; vi++){
-      const o = vi*3, q = project([pos[o],pos[o+1],pos[o+2]], cam, fit), k = vi*4;
-      scr[k]=q[0]; scr[k+1]=q[1]; scr[k+2]=q[2]; scr[k+3]=q[3];
-    }
-    /* faces carry their own depth + colour, then paint back-to-front in one pass */
-    const FA = M.F, order = M.order, depth = new Float32Array(FA.length),
-          cols = new Int16Array(FA.length);
-    const LUT = shadeLUT(TISSUE, HOT);
-    for(let fi=0; fi<FA.length; fi++){
-      const f2 = FA[fi], a4=f2.a*4, b4=f2.b*4, c4=f2.c*4, d4=f2.d*4;
-      depth[fi] = (scr[a4+2]+scr[b4+2]+scr[c4+2]+scr[d4+2])*0.25;
-      const a3=f2.a*3, b3=f2.b*3, d3=f2.d*3;
-      const e1x=pos[b3]-pos[a3], e1y=pos[b3+1]-pos[a3+1], e1z=pos[b3+2]-pos[a3+2];
-      const e2x=pos[d3]-pos[a3], e2y=pos[d3+1]-pos[a3+1], e2z=pos[d3+2]-pos[a3+2];
-      let nx=e1y*e2z-e1z*e2y, ny=e1z*e2x-e1x*e2z, nz=e1x*e2y-e1y*e2x;
-      const nl = Math.hypot(nx,ny,nz) || 1; nx/=nl; ny/=nl; nz/=nl;
-      const lam = Math.abs(nx*LIGHT[0] + ny*LIGHT[1] + nz*LIGHT[2]);
-      const heat = Math.min(1, act[f2.m] || 0);
-      /* index into the prebuilt table; no allocation in this loop at all.
-         Boundary faces drop a few shade steps — muscle definition. */
-      let si = (lam*(SHADE_STEPS-1) + 0.5)|0;
-      if(f2.cr && si > 3) si -= 3;
-      cols[fi] = ((heat*(HEAT_STEPS-1) + 0.5)|0)*SHADE_STEPS + si;
-    }
-    order.sort((p1,p2) => depth[p2] - depth[p1]);
-    items.push({z:1e6, f:()=>{
-      let run = -1;
-      for(let oi=0; oi<order.length; oi++){
-        const fi = order[oi], col = cols[fi];
-        if(col !== run){
-          if(run !== -1){ ctx.fillStyle = LUT[run]; ctx.fill(); }
-          ctx.beginPath(); run = col;
-        }
-        const f2 = FA[fi];
-        const a4=f2.a*4, b4=f2.b*4, c4=f2.c*4, d4=f2.d*4;
-        ctx.moveTo(scr[a4], scr[a4+1]);
-        ctx.lineTo(scr[b4], scr[b4+1]);
-        ctx.lineTo(scr[c4], scr[c4+1]);
-        ctx.lineTo(scr[d4], scr[d4+1]);
-        ctx.closePath();
-      }
-      if(run !== -1){ ctx.fillStyle = LUT[run]; ctx.fill(); }
-    }});
-    drawProps3(items, props, J3, S, cam, fit, ctx, acc, line, curT);
-
-    items.sort((a,b)=> b.z - a.z);
-
-    /* trails go down first so the live figure reads on top of them */
-    if(fx.failure){
-      for(const [d,al] of [[0.16,0.10],[0.08,0.19]]){
-        const gt = Math.max(0, Math.min(1, curT - d));
-        const gp = poseAt(gt);
-        ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = acc; ctx.lineCap = "round";
-        for(const [A,B,w] of BONES){
-          const p = gp.S[A], q2 = gp.S[B];
-          if(!p || !q2) continue;
-          ctx.lineWidth = w * fit.s * ((p[3]+q2[3])/2) * 0.9;
-          ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q2[0],q2[1]); ctx.stroke();
-        }
-        ctx.fillStyle = acc;
-        ctx.beginPath(); ctx.arc(gp.S.head[0], gp.S.head[1], 12*fit.s*gp.S.head[3], 0, 7); ctx.fill();
-        ctx.restore();
-      }
-    }
-    for(const it of items) it.f();
-  }
-
-  /* orbit by drag, on mouse or finger */
-  let drag = null;
-  const down = e => { drag = {x:(e.touches?e.touches[0]:e).clientX, y:(e.touches?e.touches[0]:e).clientY,
-                             yaw:cam.yaw, pitch:cam.pitch}; wrap.classList.add("grabbing"); };
-  const move = e => {
-    if(!drag) return;
-    const t = e.touches ? e.touches[0] : e;
-    cam.yaw   = drag.yaw + (t.clientX - drag.x) * 0.011;
-    cam.pitch = Math.max(-0.5, Math.min(0.7, drag.pitch + (t.clientY - drag.y) * 0.006));
-    if(e.cancelable) e.preventDefault();
-    draw();
-  };
-  const up = () => { drag = null; wrap.classList.remove("grabbing"); };
-  wrap.addEventListener("mousedown", down);
-  window.addEventListener("mousemove", move);
-  window.addEventListener("mouseup", up);
-  wrap.addEventListener("touchstart", down, {passive:true});
-  wrap.addEventListener("touchmove", move, {passive:false});
-  wrap.addEventListener("touchend", up);
-  cv.addEventListener("keydown", e => {
-    if(e.key === "ArrowLeft"){ cam.yaw -= .18; draw(); e.preventDefault(); }
-    if(e.key === "ArrowRight"){ cam.yaw += .18; draw(); e.preventDefault(); }
-    if(e.key === "ArrowUp"){ cam.pitch = Math.max(-.5, cam.pitch-.09); draw(); e.preventDefault(); }
-    if(e.key === "ArrowDown"){ cam.pitch = Math.min(.7, cam.pitch+.09); draw(); e.preventDefault(); }
-  });
-
-  return {set, cam, draw, fx, view:arch.v, dn:arch.dn, cyc:arch.cyc,
-          setView(v){ cam.yaw = v; cam.pitch = .10; draw(); },
-          destroy(){ if(ro) ro.disconnect(); window.removeEventListener("mousemove",move); window.removeEventListener("mouseup",up); }};
-}
-
-/* ---- equipment, as 3D primitives that sort with the body ---- */
-function drawProps3(items, list, J3, S, cam, fit, ctx, acc, line, t){
-  /* Iron reads as iron. The accent is reserved for the muscles under load,
-     and plates painted in it fought with the highlight for attention. */
-  const steel = "#9aa2ad";
-  const P = p => project(p, cam, fit);
-  const seg = (a,b,w,col,cap) => items.push({z:(a[2]+b[2])/2, f:()=>{
-    ctx.strokeStyle = col; ctx.lineWidth = w*fit.s*((a[3]+b[3])/2); ctx.lineCap = cap||"round";
-    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }});
-  /* a plate is a disc in the sagittal plane: yaw squashes its width */
-  const disc = (c, r, col, w) => items.push({z:c[2], f:()=>{
-    ctx.strokeStyle = col; ctx.lineWidth = (w||5)*fit.s*c[3];
-    ctx.beginPath();
-    ctx.ellipse(c[0], c[1], Math.max(.6, r*fit.s*c[3]*Math.abs(Math.cos(cam.yaw))),
-                r*fit.s*c[3], 0, 0, 7);
-    ctx.stroke(); }});
-  const solidDisc = (c, r, col) => items.push({z:c[2], f:()=>{
-    ctx.fillStyle = col; ctx.beginPath();
-    ctx.ellipse(c[0], c[1], Math.max(.6, r*fit.s*c[3]*Math.abs(Math.cos(cam.yaw))), r*fit.s*c[3], 0, 0, 7);
-    ctx.fill(); }});
-  /* A ball is the one round prop that must not squash as the camera orbits —
-     a plate is a disc seen edge-on, a slam ball is a sphere and reads the same
-     from every angle. Using disc() for one leaves it looking like a dropped plate. */
-  const ball = (c, r, col) => items.push({z:c[2], f:()=>{
-    ctx.fillStyle = col; ctx.beginPath();
-    ctx.arc(c[0], c[1], Math.max(.8, r*fit.s*c[3]), 0, 7); ctx.fill(); }});
-  const ballLine = (c, r, col) => items.push({z:c[2], f:()=>{
-    ctx.strokeStyle = col; ctx.lineWidth = 3*fit.s*c[3]; ctx.beginPath();
-    ctx.arc(c[0], c[1], Math.max(.8, r*fit.s*c[3]), 0, 7); ctx.stroke(); }});
-  /* A filled 3D quad, painter-sorted with everything else. `lift` shades it:
-     positive lightens, negative darkens, so a box reads as a solid with a lit
-     top rather than an outline. Works with any colour string. */
-  const face = (a,b,c,d, col, lift) => {
-    const A=P(a),B=P(b),C=P(c),D=P(d);
-    items.push({z:(A[2]+B[2]+C[2]+D[2])/4, f:()=>{
-      ctx.beginPath();
-      ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.lineTo(C[0],C[1]); ctx.lineTo(D[0],D[1]);
-      ctx.closePath();
-      ctx.fillStyle = col; ctx.fill();
-      if(lift){
-        ctx.fillStyle = lift > 0 ? "rgba(255,255,255,"+lift+")" : "rgba(0,0,0,"+(-lift)+")";
-        ctx.fill();
-      }
-    }});
-  };
-  /* six faces around a centre — benches, boxes, machine housings, plates */
-  const box3 = (cx,cy,cz, hw,hh,hd, col) => {
-    const x0=cx-hw,x1=cx+hw,y0=cy-hh,y1=cy+hh,z0=cz-hd,z1=cz+hd;
-    face([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1], col,  .17);   /* top   */
-    face([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1], col, -.24);   /* under */
-    face([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1], col,  .04);   /* front */
-    face([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0], col, -.14);   /* back  */
-    face([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0], col, -.06);   /* right */
-    face([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0], col, -.06);   /* left  */
-  };
-  /* a round bar between two points, four quads around the axis */
-  const tube3 = (a, b, r, col) => {
-    const dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2];
-    const L=Math.hypot(dx,dy,dz)||1;
-    let ux=-dy/L, uy=dx/L, uz=0;
-    if(Math.hypot(ux,uy) < .001){ ux=1; uy=0; }
-    const vx=(uy*dz-uz*dy)/L, vy=(uz*dx-ux*dz)/L, vz=(ux*dy-uy*dx)/L;
-    const N=4;
-    for(let i=0;i<N;i++){
-      const t0=i/N*Math.PI*2, t1=(i+1)/N*Math.PI*2;
-      const o=(t)=>[Math.cos(t)*ux*r+Math.sin(t)*vx*r,
-                    Math.cos(t)*uy*r+Math.sin(t)*vy*r,
-                    Math.cos(t)*uz*r+Math.sin(t)*vz*r];
-      const p0=o(t0), p1=o(t1);
-      const lift = .16*Math.cos((t0+t1)/2) - .06;
-      face([a[0]+p0[0],a[1]+p0[1],a[2]+p0[2]], [b[0]+p0[0],b[1]+p0[1],b[2]+p0[2]],
-           [b[0]+p1[0],b[1]+p1[1],b[2]+p1[2]], [a[0]+p1[0],a[1]+p1[1],a[2]+p1[2]], col, lift);
-    }
-  };
-  /* a weight plate: a short thick cylinder with a lit face */
-  const plate3 = (c, r, halfW, col) => {
-    tube3([c[0]-halfW,c[1],c[2]], [c[0]+halfW,c[1],c[2]], r, col);
-    solidDisc(P([c[0]+halfW,c[1],c[2]]), r, col);
-    solidDisc(P([c[0]-halfW,c[1],c[2]]), r, col);
-  };
-  const slab = (x0,x1,y,z0,z1,col) => {
-    const c = [P([x0,y,z0]),P([x1,y,z0]),P([x1,y,z1]),P([x0,y,z1])];
-    items.push({z:(c[0][2]+c[2][2])/2, f:()=>{
-      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(c[0][0],c[0][1]);
-      for(let i=1;i<4;i++) ctx.lineTo(c[i][0],c[i][1]);
-      ctx.closePath(); ctx.fill(); }});
-  };
-
-  for(const pr of list){
-    if(pr.indexOf("@") > 0){
-      const [impl,pos] = pr.split("@");
-      let cx, cy, cz0, cz1;
-      if(pos === "back"){ const s = J3.shR, l = J3.shL; cx = s[0]-2; cy = s[1]-7; cz0 = l[2]; cz1 = s[2]; }
-      else if(pos === "lap"){ const p = J3.pelvis; cx = p[0]+4; cy = p[1]-13; cz0 = -14; cz1 = 14; }
-      else { cx = J3.wrR[0]; cy = J3.wrR[1]; cz0 = J3.wrL[2]; cz1 = J3.wrR[2]; }
-      const useTwoHands = (pos !== "hands") || Math.abs(J3.wrR[0]-J3.wrL[0]) < 26;
-
-      if(impl === "bar" || impl === "barOnly"){
-        const half = 62;
-        /* knurled shaft, then a fatter sleeve, then the plates stacked inboard */
-        tube3([cx,cy,-half], [cx,cy,half], 2.4, line);
-        if(impl === "bar"){
-          for(const sgn of [-1, 1]){
-            tube3([cx,cy,sgn*(half-20)], [cx,cy,sgn*half], 3.4, steel);
-            plate3([cx,cy,sgn*(half-6)],  11.5, 2.0, steel);
-            plate3([cx,cy,sgn*(half-11)],  9.5, 1.7, steel);
-          }
-        }
-      } else if(impl === "db"){
-        const put = (jx,jy,jz) => {
-          tube3([jx,jy,jz-7], [jx,jy,jz+7], 2.2, line);          /* handle */
-          plate3([jx,jy,jz-10], 7.5, 3.4, steel);               /* bells   */
-          plate3([jx,jy,jz+10], 7.5, 3.4, steel);
-        };
-        if(useTwoHands){ put(J3.wrR[0],J3.wrR[1],J3.wrR[2]); put(J3.wrL[0],J3.wrL[1],J3.wrL[2]); }
-        else put(J3.wrR[0],J3.wrR[1],J3.wrR[2]);
-      } else if(impl === "kb"){
-        const w = J3.wrR;
-        /* bell below the hand, squared handle above it */
-        box3(w[0], w[1]+11, w[2], 8.5, 8, 8.5, steel);
-        solidDisc(P([w[0], w[1]+13, w[2]]), 9.5, steel);
-        tube3([w[0]-6,w[1]-1,w[2]], [w[0]+6,w[1]-1,w[2]], 2.1, line);
-        tube3([w[0]-6,w[1]-1,w[2]], [w[0]-6,w[1]+4,w[2]], 2.1, line);
-        tube3([w[0]+6,w[1]-1,w[2]], [w[0]+6,w[1]+4,w[2]], 2.1, line);
-      } else if(impl === "med"){
-        const w = J3.wrR;
-        box3(w[0], w[1], w[2], 9, 9, 9, acc);
-        solidDisc(P([w[0],w[1],w[2]]), 11, acc);
-      } else if(impl === "cable"){
-        const w = J3.wrR, ay = Math.max(30, w[1]-26);
-        /* an actual stack: column, weight plates, pulley head */
-        box3(190, 120, 0, 11, 92, 15, line);
-        for(let i=0;i<7;i++) box3(190, 60+i*14, 0, 9, 5.4, 12, steel);
-        box3(190, ay-18, 0, 9, 8, 10, steel);
-        tube3([w[0],w[1],w[2]], [190, ay-18, 0], 1.3, line);
-        tube3([w[0]-5,w[1],w[2]], [w[0]+5,w[1],w[2]], 2.4, acc);
-      } else if(impl === "band"){
-        const w = J3.wrR;
-        seg(P([w[0],w[1],w[2]]), P([w[0]-4,214,w[2]]), 2.4, acc, "round");
-        if(useTwoHands){ const l = J3.wrL; seg(P([l[0],l[1],l[2]]), P([l[0]-4,214,l[2]]), 2.4, acc, "round"); }
-      }
-      continue;
-    }
-    switch(pr){
-      case "bench": {
-        const y = Math.max(J3.neck[1], J3.pelvis[1]) + 14;
-        const x0 = Math.min(J3.neck[0], J3.pelvis[0]) - 26, x1 = Math.max(J3.neck[0], J3.pelvis[0]) + 20;
-        box3((x0+x1)/2, y+7, 0, (x1-x0)/2, 7, 20, line);          /* the pad */
-        tube3([x0+14,y+14,0], [x0+14,214,0], 4, line);
-        tube3([x1-14,y+14,0], [x1-14,214,0], 4, line);
-        tube3([x0+14,212,-16], [x0+14,212,16], 3, line);          /* feet */
-        tube3([x1-14,212,-16], [x1-14,212,16], 3, line);
-        tube3([x0+14,210,0], [x1-14,210,0], 3, line);             /* rail */
-        break; }
-      case "bench_low": {
-        const y = J3.shR[1] + 14, x0 = J3.shR[0] - 32;
-        box3(x0+42, y+7, 0, 42, 7, 20, line);                 /* back pad  */
-        box3(x0+96, y+34, 0, 22, 6, 18, line);                /* seat pad  */
-        tube3([x0+14,y+14,0], [x0+30,216,0], 4, line);        /* rear post */
-        tube3([x0+96,y+40,0], [x0+96,216,0], 4, line);        /* front post*/
-        tube3([x0+30,216,-17], [x0+30,216,17], 3.2, line);    /* feet      */
-        tube3([x0+96,216,-17], [x0+96,216,17], 3.2, line);
-        tube3([x0+30,214,0], [x0+96,214,0], 3, line);         /* rail      */
-        break; }
-      case "bench_incl": {
-        const n = J3.neck, p = J3.pelvis;
-        const dx = p[0]-n[0], dy = p[1]-n[1], L = Math.hypot(dx,dy)||1;
-        const nx = -dy/L*16, ny = dx/L*16;
-        const a = P([n[0]+nx, n[1]+ny, -18]), b = P([p[0]+nx, p[1]+ny, -18]);
-        const c = P([p[0]+nx, p[1]+ny, 18]), d = P([n[0]+nx, n[1]+ny, 18]);
-        items.push({z:(a[2]+c[2])/2, f:()=>{ ctx.fillStyle = line; ctx.beginPath();
-          ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.lineTo(d[0],d[1]);
-          ctx.closePath(); ctx.fill(); }});
-        seg(P([(n[0]+p[0])/2+nx,(n[1]+p[1])/2+ny,0]), P([(n[0]+p[0])/2+nx,214,0]), 6, line, "butt");
-        break; }
-      case "seat": {
-        const p = J3.pelvis;
-        box3(p[0]+1, p[1]+19, 0, 31, 6, 18, line);
-        tube3([p[0]+4,p[1]+25,0], [p[0]+4,212,0], 4.5, line);
-        tube3([p[0]+4,210,-15], [p[0]+4,210,15], 3, line);
-        break; }
-      case "pullup_bar": {
-        const w = J3.wrR;
-        tube3([w[0],w[1],-58], [w[0],w[1],58], 3.2, line);
-        tube3([w[0],w[1],-52], [w[0],2,-52], 2.6, line);
-        tube3([w[0],w[1], 52], [w[0],2, 52], 2.6, line);
-        break; }
-      case "dip_bars": {
-        const w = J3.wrR;
-        tube3([w[0]-42,w[1],-24], [w[0]+42,w[1],-24], 3, line);
-        tube3([w[0]-42,w[1], 24], [w[0]+42,w[1], 24], 3, line);
-        tube3([w[0]-30,w[1],-24], [w[0]-30,216,-24], 2.8, line);
-        tube3([w[0]-30,w[1], 24], [w[0]-30,216, 24], 2.8, line);
-        break; }
-      case "cable_high": {
-        const w = J3.wrR;
-        slab(178,196, 20, -10, 10, line);
-        seg(P([w[0],w[1],w[2]]), P([187,26,0]), 1.6, line, "butt");
-        solidDisc(P([w[0],w[1],w[2]]), 5, acc);
-        break; }
-      case "machine_pad": case "machine_pad2": {
-        const a = J3.anR;
-        seg(P([a[0],a[1],-11]), P([a[0],a[1],11]), 11, acc, "round");
-        break; }
-      case "box": {
-        const a = J3.anR;
-        /* a real box, not a lid on two posts */
-        box3(a[0]+11, (a[1]+6+218)/2, 0, 35, (218-(a[1]+6))/2, 26, line);
-        break; }
-      case "wheel": {
-        const w = J3.wrR;
-        disc(P([w[0],w[1]+7,0]), 10, acc, 4);
-        seg(P([w[0],w[1]+7,-13]), P([w[0],w[1]+7,13]), 3, line, "round");
-        break; }
-      case "rope": {
-        const w = J3.wrR, sag = 170 + Math.sin(t*Math.PI)*58;
-        const a = P([w[0],w[1],w[2]]), m = P([100,sag,0]), b = P([J3.wrL[0],J3.wrL[1],J3.wrL[2]]);
-        items.push({z:m[2], f:()=>{ ctx.strokeStyle = acc; ctx.lineWidth = 2*fit.s; ctx.globalAlpha=.85;
-          ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.quadraticCurveTo(m[0],m[1],b[0],b[1]); ctx.stroke();
-          ctx.globalAlpha=1; }});
-        break; }
-      case "bike": {
-        disc(P([62,188,0]), 30, line, 3); disc(P([152,196,0]), 22, line, 3);
-        seg(P([62,188,0]), P([104,150,0]), 3, line, "round");
-        seg(P([104,150,0]), P([128,196,0]), 3, line, "round");
-        seg(P([104,150,0]), P([120,132,0]), 3, line, "round");
-        break; }
-      case "erg": {
-        const w = J3.wrR;
-        seg(P([26,198,0]), P([190,198,0]), 4, line, "butt");
-        disc(P([34,168,0]), 20, line, 3);
-        seg(P([34,168,0]), P([w[0],w[1],0]), 1.6, line, "butt");
-        seg(P([w[0],w[1],-12]), P([w[0],w[1],12]), 4, acc, "round");
-        break; }
-      case "sled": {
-        const w = J3.wrR;
-        seg(P([180,214,0]), P([180,150,0]), 4, line, "round");
-        seg(P([180,214,-14]), P([180,214,14]), 4, line, "round");
-        seg(P([w[0],w[1],w[2]]), P([178,158,0]), 2.5, line, "butt");
-        break; }
-      /* ---- suspension, ropes and the rest of the kit that isn't iron ---- */
-      /* Straps hang from a fixed anchor overhead, so they run near-vertical
-         from the ceiling down to wherever the hands currently are — that
-         changing angle is what makes a suspension row read as suspended
-         rather than as a cable pull. */
-      case "trx_straps": {
-        const wr = J3.wrR, wl = J3.wrL || J3.wrR;
-        tube3([84,8,0], [116,8,0], 2.6, line);
-        seg(P([wr[0],10,wr[2]]), P([wr[0],wr[1]-7,wr[2]]), 1.5, line, "butt");
-        seg(P([wl[0],10,wl[2]]), P([wl[0],wl[1]-7,wl[2]]), 1.5, line, "butt");
-        seg(P([wr[0],wr[1],wr[2]-5]), P([wr[0],wr[1],wr[2]+5]), 4.5, acc, "round");
-        seg(P([wl[0],wl[1],wl[2]-5]), P([wl[0],wl[1],wl[2]+5]), 4.5, acc, "round");
-        break; }
-      case "rings_straps": {
-        const wr = J3.wrR, wl = J3.wrL || J3.wrR;
-        tube3([80,8,0], [120,8,0], 2.6, line);
-        seg(P([wr[0],10,wr[2]]), P([wr[0],wr[1]-10,wr[2]]), 1.4, line, "butt");
-        seg(P([wl[0],10,wl[2]]), P([wl[0],wl[1]-10,wl[2]]), 1.4, line, "butt");
-        ballLine(P([wr[0],wr[1]-3,wr[2]]), 7, acc);
-        ballLine(P([wl[0],wl[1]-3,wl[2]]), 7, acc);
-        break; }
-      /* Two ropes, driven a half cycle apart so they alternate the way they
-         actually do in the hands — in phase they read as one thick cable. */
-      case "battle_ropes": {
-        const wr = J3.wrR, wl = J3.wrL || J3.wrR;
-        const anx = 192, any = 216;
-        const strand = (hand, z, phase) => {
-          const a = P([hand[0], hand[1], z]);
-          const m = P([(hand[0]+anx)/2, hand[1] + 46 + Math.sin(t*Math.PI*2 + phase)*34, z]);
-          const b = P([anx, any, z]);
-          items.push({z:m[2], f:()=>{
-            ctx.strokeStyle = acc; ctx.lineWidth = 3.4*fit.s; ctx.lineCap = "round";
-            ctx.beginPath(); ctx.moveTo(a[0],a[1]);
-            ctx.quadraticCurveTo(m[0],m[1],b[0],b[1]); ctx.stroke(); }});
-        };
-        strand(wr, -13, 0); strand(wl, 13, Math.PI);
-        tube3([anx-7,any-5,-22], [anx-7,any-5,22], 4.5, line);
-        break; }
-      /* One end pinned to the floor, so the bar swings on an arc instead of
-         travelling straight — the pivot is the whole point of a landmine. */
-      case "landmine_bar": {
-        const w = J3.wrR;
-        tube3([182,215,0], [w[0],w[1],w[2]], 2.6, line);
-        solidDisc(P([w[0],w[1],w[2]]), 6, acc);
-        tube3([176,215,-9], [176,215,9], 3.4, line);
-        break; }
-      case "slam_ball": {
-        const wr = J3.wrR, wl = J3.wrL || J3.wrR;
-        ball(P([(wr[0]+wl[0])/2, (wr[1]+wl[1])/2 + 7, (wr[2]+wl[2])/2]), 13, acc);
-        break; }
-      case "sandbag_hold": {
-        const wr = J3.wrR, wl = J3.wrL || J3.wrR;
-        box3((wr[0]+wl[0])/2, (wr[1]+wl[1])/2 + 2, (wr[2]+wl[2])/2, 17, 11, 14, acc);
-        break; }
-      case "swiss_ball": {
-        /* Tracks the feet across the floor but never leaves it — anchoring the
-           centre to the ankle instead lifts the ball into the air as the knees
-           bend, which is the one thing a ball on the ground cannot do. Drawn in
-           steel rather than the line colour: at this size a near-black outline
-           reads as a hole in the picture instead of a ball behind the heels. */
-        const a = J3.anR;
-        ballLine(P([a[0], 194, 0]), 21, steel);
-        break; }
-      case "parallettes": {
-        const w = J3.wrR;
-        for(const z of [-23, 23]){
-          tube3([w[0]-15,w[1],z], [w[0]+15,w[1],z], 2.6, line);
-          tube3([w[0]-11,w[1],z], [w[0]-11,218,z], 2.2, line);
-          tube3([w[0]+11,w[1],z], [w[0]+11,218,z], 2.2, line);
-        }
-        break; }
-      case "skierg_frame": {
-        const w = J3.wrR;
-        tube3([178,34,0], [178,214,0], 3.2, line);
-        disc(P([178,50,0]), 15, line, 3);
-        seg(P([174,58,-9]), P([w[0],w[1],-9]), 1.4, line, "butt");
-        seg(P([174,58, 9]), P([w[0],w[1], 9]), 1.4, line, "butt");
-        seg(P([w[0],w[1],-13]), P([w[0],w[1],-6]), 4.5, acc, "round");
-        seg(P([w[0],w[1],  6]), P([w[0],w[1], 13]), 4.5, acc, "round");
-        break; }
-      case "ghd_pad": {
-        /* Thin, steel, and low. A thick pad in the line colour swallows the
-           hips — which are the joint the whole movement is about. */
-        const p = J3.pelvis, a = J3.anR;
-        seg(P([p[0],p[1]+10,-12]), P([p[0],p[1]+10,12]), 7, steel, "round");
-        seg(P([a[0],a[1],-13]), P([a[0],a[1],13]), 6, acc, "round");
-        tube3([p[0],p[1]+15,0], [p[0],216,0], 2, steel);
-        tube3([p[0]-6,216,0], [a[0],216,0], 2, steel);
-        break; }
-      /* ---- from the NASM library (2026-11-29) ---- */
-      /* A ball under the shoulder blades: rides with the chest, sits on the floor. */
-      case "ball_back": {
-        const c = J3.chs;
-        ballLine(P([c[0], 198, 0]), 21, steel);
-        break; }
-      /* Foam rollers stay put on the floor while the body rolls over them, so
-         each is pinned at a fixed spot under the part being rolled rather than
-         riding a joint — a roller that travels with the calf isn't rolling. */
-      case "roller_calf": tube3([158,218,-24], [158,218,24], 8, steel); break;
-      case "roller_lat":  tube3([97,219,-22],  [97,219,22],  7, steel); break;
-      case "roller_add":  tube3([116,220,-30], [116,220,6],  7, steel); break;
-      /* NASM render check: a box under the hands (incline push-up) and a ball
-         under them (lat stretch) — both sit on the floor, not on a joint */
-      case "box_hands": {
-        const w = J3.wrR;
-        box3(w[0]-2, (w[1]+6+218)/2, 0, 16, (218-(w[1]+6))/2, 26, line);
-        break; }
-      case "ball_hands": {
-        const w = J3.wrR;
-        ballLine(P([w[0], 197, 0]), 21, steel);
-        break; }
-      /* a strap from the hands to the ball of the foot */
-      case "strap_foot": {
-        const t = J3.toR, wr = J3.wrR, wl = J3.wrL || J3.wrR;
-        seg(P([wr[0],wr[1],wr[2]]), P([t[0],t[1],t[2]]), 1.6, acc, "butt");
-        seg(P([wl[0],wl[1],wl[2]]), P([t[0],t[1],t[2]]), 1.6, acc, "butt");
-        break; }
-    }
-  }
-}
-
-/* The heat map is the same body, standing still. One mesh, two jobs: the rig
-   shows how the movement goes, this shows exactly what it lands on. */
-const ANATOMY_POSE = J(100,26, 100,48, 100,58, 100,92, 100,124, 100,110, 100,116, 100,166, 99,212, 113,218);
-function mountAnatomy(host, act, opts){
-  opts = opts || {};
-  ARCH._anat = ARCH._anat || {v:"side", root:"ankle", pr:[],
-    a:POSE(ANATOMY_POSE.slice()), b:POSE(ANATOMY_POSE.slice())};
-  const rig = makeRig(host, "_anat", {h:opts.h || 260, act});
-  rig.cam.yaw = opts.yaw !== undefined ? opts.yaw : Math.PI/2;   /* face-on */
-  rig.cam.pitch = 0.06;
-  rig.set(0);
-  const inst = {rig, phase:0, speed:0, playing:false, orbit:false};
-  RIGS.add(inst);
-  if(!rafId) rafId = requestAnimationFrame(tick);
-  return inst;
-}
-
-/* one animation loop drives every mounted rig */
-const RIGS = new Set();
-let rafId = null, lastTs = 0;
-const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FRAME_MS = 16.7;                    /* 60fps — the mesh is cached, so it fits */
-function tick(ts){
-  const dt = Math.min(64, ts - (lastTs||ts)); lastTs = ts;
-  for(const r of RIGS){
-    r.acc = (r.acc || 0) + dt;
-    if(r.acc < FRAME_MS && !r.orbit){ continue; }
-    r.acc = 0;
-    if(r.orbit){ r.rig.cam.yaw += dt/1000 * 0.42; if(!r.playing) r.rig.draw(); }
-    if(!r.playing){ continue; }
-    r.phase += FRAME_MS/1000 * r.speed * (r.rig.fx && r.rig.fx.failure ? 1.9 : 1);
-    /* Down under control, up with intent: the eccentric takes 56% of the
-       cycle and the concentric 44%, which is how every coach cues a rep.
-       A symmetric sinusoid reads like a machine; this reads like effort.
-       Ballistic archetypes override with dn — a kettlebell swing snaps UP
-       (dn<1), a slam throws DOWN. */
-    const cyc = r.phase % 2;
-    if(r.rig.cyc){
-      /* cyclic motion (gait, pedal stroke): constant rate, never reverses —
-         easing belongs to reps, not to strides */
-      const t = (r.phase * 0.5) % 1;
-      r.rig.set(t);
-      if(r.onPhase) r.onPhase(cyc < 1, t);
-    }else{
-      const DOWN = r.rig.dn || 1.12;
-      const raw = cyc < DOWN ? cyc/DOWN : (2-cyc)/(2-DOWN);
-      const t = 0.5 - 0.5*Math.cos(raw*Math.PI);
-      r.rig.set(t);
-      if(r.onPhase) r.onPhase(cyc < DOWN, t);
-    }
-  }
-  rafId = requestAnimationFrame(tick);
-}
-function mountRig(host, archKey, opts){
-  const rig = makeRig(host, archKey, opts);
-  /* Reduced motion runs the movement at a third speed rather than freezing it.
-     iOS reports that media query in Low Power Mode, and a still figure teaches
-     nobody how to do the lift. */
-  const inst = {rig, phase:0, speed:((opts&&opts.speed)||0.62) * (reduced ? 0.34 : 1),
-                playing:true, orbit:false, onPhase:opts&&opts.onPhase};
-  RIGS.add(inst);
-  if(!rafId) rafId = requestAnimationFrame(tick);
-  /* paint once up front: rAF is throttled in background tabs and low-power
-     mode, and a blank figure is worse than a still one */
-  rig.set(0);
-  return inst;
-}
-/* A movement that came off a video has no rig: its "3D" is the clip cut from
-   the video where it is performed, or a reference image when it never shows.
-   Same box, same handle shape as mountRig, so the drawer code drives either. */
+/* A movement that came off a video has no replay: it plays the clip cut from
+   the video where it is performed, or a reference image when it never shows. */
 /* Clips are saved under the app's Documents folder, whose absolute path can
    change when iOS updates or restores the app. The link is rebuilt from this
    launch's folder (VideoRead.base) using only the clip's file name. */
@@ -4315,7 +2389,7 @@ try{
 function mountMedia(host, x, opts){
   opts = opts || {};
   const wrap = document.createElement("div");
-  wrap.className = "rig3d media";
+  wrap.className = "movemedia";
   wrap.style.height = (opts.h || 250) + "px";
   let v = null;
   if(x.clip){
@@ -4335,20 +2409,22 @@ function mountMedia(host, x, opts){
   if(v){ try{ const pr = v.play(); if(pr && pr.catch) pr.catch(() => {}); }catch(e){} }
   let playing = true, speed = (opts.speed || 0.62);
   return {
-    media: true, phase: 0, orbit: false,
-    rig: {set(){}, setView(){}, draw(){}, destroy(){}, fx: null},
+    media: true, phase: 0,
     get playing(){ return playing; },
     set playing(on){ playing = !!on; if(v){ try{ on ? v.play().catch(() => {}) : v.pause(); }catch(e){} } },
     get speed(){ return speed; },
     set speed(n){ speed = n; if(v) v.playbackRate = Math.max(.25, Math.min(3, n / 0.62)); }
   };
 }
-/* the one entry point a movement view uses: library rig, else video clip, else image */
+/* the one entry point a movement view uses: video clip or image for a movement
+   read off an upload, otherwise the catalogue replay (or its placeholder) */
 function mountMove(host, x, opts){
   if(x && x.custom && (x.clip || x.img)) return mountMedia(host, x, opts);
-  return mountRig(host, x ? x.arch : null, opts);
+  return mountGif(host, x);
 }
-function unmountAll(){ for(const r of RIGS){ if(r.rig.destroy) r.rig.destroy(); } RIGS.clear(); }
+/* nothing animates on its own any more; kept so the many re-render paths that
+   tear the session down have one place to stop playback */
+function unmountAll(){ $$("#sessionPanel video").forEach(v => { try{ v.pause(); }catch(e){} }); }
 /* @forge:begin — copied to supabase/functions/forge/gen.js by scripts/build-forge.mjs */
 /* --------------------------------------------------------------- equipment */
 const EQUIP = {
@@ -6220,7 +4296,7 @@ function focusOfMoves(xs){
 }
 /* The video agent's workout, turned into a session in exactly the shape
    generate() returns — so the sheet, scoring, the watch and the log need no
-   special case. Library matches keep their rig; everything else becomes a
+   special case. Library matches keep their replay; everything else becomes a
    custom movement whose figure is the clip cut from the video (or an image). */
 async function videoSession(w, vid, VR){
   const rounds = Math.max(1, Math.min(20, parseInt(w.rounds) || 1));
@@ -7177,8 +5253,6 @@ $("#themeBtn").addEventListener("click", () => {
              : matchMedia("(prefers-color-scheme: dark)").matches;
   vault.theme = dark ? "light" : "dark";
   applyTheme(); save();
-  PAL = null;
-  for(const r of RIGS) r.rig.draw();
 });
 
 /* ------------------------------------------------------------------- HUD */
@@ -8878,18 +6952,12 @@ function renderSession(animate){
           </div>
         </div>
         <div class="covermap">
-          <p class="eyebrow">Working muscles</p>
-          <select class="mappick" id="mapPick" aria-label="Show working muscles for">
+          <p class="eyebrow">Movement replay</p>
+          <select class="mappick" id="mapPick" aria-label="Show the replay for">
             ${s.moves.map((mv, i) => `<option value="${i}"${i === 0 ? " selected" : ""}>${i+1} · ${esc(mv.x.n)}</option>`).join("")}
           </select>
-          <div class="mapbox"><div id="sessMap3d"></div>
-            <span class="drag-hint">Drag to rotate</span></div>
-          <span class="viewbtns mapviews" role="group" aria-label="Body angle">
-            <button type="button" data-map="front" aria-pressed="true">Front</button>
-            <button type="button" data-map="side">Side</button>
-            <button type="button" data-map="back">Back</button>
-            <button type="button" data-map="spin">Spin</button>
-          </span>
+          <div id="sessReplay">${s.moves[0] ? replayHTML(s.moves[0].x) : ""}</div>
+          <div class="legendrow mapmus" id="sessMus">${s.moves[0] ? musPills(s.moves[0].x) : ""}</div>
         </div>
       </div>
     </div>
@@ -8915,32 +6983,21 @@ function renderSession(animate){
       </button>
     </div>`;
 
-  /* One figure, one movement at a time — the dropdown is the only way in, and
-     its options are exactly the generated movements. draw() reads the act
-     object live, so switching movements rewrites the same object's keys and
-     redraws — no second mount, no leak, and the camera you chose stays put. */
-  const sessActView = {};
-  const heatFor = i => {
-    const x2 = s.moves[i].x;
-    for(const k in sessActView) delete sessActView[k];
-    for(const k of x2.pri) sessActView[k] = 1;
-    for(const k of x2.sec) sessActView[k] = 0.55;
-  };
-  heatFor(0);
-  const sessRig = mountAnatomy($("#sessMap3d"), sessActView, {h:270, yaw:0});
+  /* One replay, one movement at a time — the dropdown is the only way in, and
+     its options are exactly the generated movements. */
   const mapPick = $("#mapPick");
   if(mapPick) mapPick.addEventListener("change", () => {
-    heatFor(+mapPick.value);
-    sessRig.rig.draw();
+    const mv = s.moves[+mapPick.value];
+    if(!mv) return;
+    const rp = $("#sessReplay"), mu = $("#sessMus");
+    if(rp) rp.innerHTML = replayHTML(mv.x);
+    if(mu) mu.innerHTML = musPills(mv.x);
   });
-  $$("#sessionPanel [data-map]").forEach(b2 => b2.addEventListener("click", () => {
-    $$("#sessionPanel [data-map]").forEach(o => o.setAttribute("aria-pressed", String(o === b2)));
-    const v = b2.dataset.map;
-    if(v === "spin"){ sessRig.orbit = true; return; }
-    sessRig.orbit = false;
-    sessRig.rig.setView(v === "front" ? Math.PI/2 : v === "side" ? 0 : -Math.PI/2);
-  }));
   wireSession();
+}
+function musPills(x){
+  return x.pri.map(k => `<span class="mus-pill hit">${M[k].n}</span>`).join("") +
+         x.sec.map(k => `<span class="mus-pill sec">${M[k].n}</span>`).join("");
 }
 function coverageLine(s, ranked){
   const keys = s.cfg.focus.length ? s.cfg.focus : ["full"];
@@ -9003,7 +7060,7 @@ function cardioBlock(c, animate){
           <div class="cuebox"><p>${esc(c.x.cue)}</p></div>
         </div>
         <div>
-          <div class="rigbox"><div id="cardioRig"></div></div>
+          <div class="rigbox">${replayHTML(c.x)}</div>
           <div class="anatomybox" style="margin-top:10px">${anatomySVG("cardioMap", {h:170})}</div>
         </div>
       </div>
@@ -9201,9 +7258,7 @@ function wireSession(){
   });
 
   if(s.cardio){
-    const host = $("#cardioRig");
-    if(host){
-      mountRig(host, s.cardio.x.arch, {h:230, speed:1.15, x:s.cardio.x});
+    if($("#cardioMap")){
       const a = {}; MUSCLE_IDS.forEach(m => a[m] = 0);
       for(const m of s.cardio.x.pri) a[m] = 1;
       for(const m of s.cardio.x.sec) a[m] = .5;
@@ -9221,7 +7276,7 @@ function toggleDrawer(row){
     return;
   }
   row.dataset.open = "1";
-  if(row._rig){ row._rig.playing = !reduced; return; }
+  if(row._rig){ row._rig.playing = true; return; }
   buildDrawer(row, m);
 }
 function buildDrawer(row, m){
@@ -9232,22 +7287,16 @@ function buildDrawer(row, m){
     <div class="dgrid">
       <div>
         <div class="rigbox">
-          <span class="phase" data-phase>Loading</span>
+          ${x.custom && (x.clip || x.img) ? `<span class="phase">${x.clip ? "From your video" : "Reference"}</span>` : ""}
           <span class="tempo">Tempo ${esc(m.tempo || "controlled")}</span>
           <div class="rig-host"></div>
-          <div class="rigctl">
-            <button class="iconbtn" data-play aria-label="Pause the demonstration">
+          ${x.custom && x.clip ? `<div class="rigctl">
+            <button class="iconbtn" data-play aria-label="Pause the clip">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
             </button>
-            <input type="range" min="20" max="180" value="62" data-speed aria-label="Demonstration speed">
+            <input type="range" min="20" max="180" value="62" data-speed aria-label="Clip speed">
             <span class="sp" data-sp>1.0×</span>
-            <span class="viewbtns" role="group" aria-label="Camera angle">
-              <button type="button" data-view="side">Side</button>
-              <button type="button" data-view="three" aria-pressed="true">3⁄4</button>
-              <button type="button" data-view="front">Front</button>
-              <button type="button" data-view="orbit">Orbit</button>
-            </span>
-          </div>
+          </div>` : ""}
         </div>
         <div class="cuebox">
           <p>${esc(x.cue)}</p>
@@ -9256,10 +7305,7 @@ function buildDrawer(row, m){
       </div>
       <div>
         <div class="anatomybox">
-          <div class="legendrow">
-            ${x.pri.map(k => `<span class="mus-pill hit">${M[k].n}</span>`).join("")}
-            ${x.sec.map(k => `<span class="mus-pill sec">${M[k].n}</span>`).join("")}
-          </div>
+          <div class="legendrow">${musPills(x)}</div>
         </div>
         <div class="setgrid">
           ${Array.from({length:m.sets}, (_,i) =>
@@ -9306,46 +7352,19 @@ function buildDrawer(row, m){
     </div>`;
 
   const host = d.querySelector(".rig-host");
-  const phaseEl = d.querySelector("[data-phase]");
   if(m.failure) d.querySelector(".rigbox").classList.add("tofail");
-  const inst = mountMove(host, x, {h:250, speed:.62, x:x, onPhase:(down) => {
-    const t = down ? phaseWord(x, 0) : phaseWord(x, 1);
-    if(phaseEl.textContent !== t) phaseEl.textContent = t;
-  }});
-  if(inst.media){
-    phaseEl.textContent = x.clip ? "From your video" : "Reference";
-    /* a clip has one camera — no angles to pick; an image has nothing to play */
-    const vbx = d.querySelector(".rigctl .viewbtns"); if(vbx) vbx.style.display = "none";
-    if(!x.clip){ const rc = d.querySelector(".rigctl"); if(rc) rc.style.display = "none"; }
-  }
+  const inst = mountMove(host, x, {h:250, speed:.62});
   row._rig = inst;
-  if(inst.rig.fx) inst.rig.fx.failure = !!m.failure;
 
-  d.querySelector("[data-play]").addEventListener("click", ev => {
+  const playBtn = d.querySelector("[data-play]");
+  if(playBtn) playBtn.addEventListener("click", ev => {
     inst.playing = !inst.playing;
     ev.currentTarget.innerHTML = inst.playing
       ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
       : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
   });
   const sp = d.querySelector("[data-speed]"), spL = d.querySelector("[data-sp]");
-  sp.addEventListener("input", () => { inst.speed = +sp.value/100; spL.textContent = (inst.speed/0.62).toFixed(1)+"×"; });
-
-  /* camera presets — "side" and "front" mean the plane the lift happens in */
-  const YAW = {side:0, three:(x.arch && ARCH[x.arch] && ARCH[x.arch].v === "front") ? 0.24 : 0.52, front:Math.PI/2};
-  const vb = d.querySelectorAll("[data-view]");
-  vb.forEach(b => b.addEventListener("click", () => {
-    const v = b.dataset.view;
-    vb.forEach(o => o.setAttribute("aria-pressed", String(o === b)));
-    if(v === "orbit"){ inst.orbit = true; return; }
-    inst.orbit = false;
-    /* a front-plane movement is authored face-on, so its "front" is yaw 0 */
-    const faceOn = ARCH[x.arch] && ARCH[x.arch].v === "front";
-    inst.rig.setView(v === "three" ? YAW.three : v === "side" ? (faceOn ? Math.PI/2 : 0) : (faceOn ? 0 : Math.PI/2));
-  }));
-  const hint = document.createElement("span");
-  hint.className = "drag-hint"; hint.textContent = "Drag to rotate";
-  d.querySelector(".rig3d").appendChild(hint);
-  d.querySelector(".rig3d").addEventListener("pointerdown", function(){ this.classList.add("touched"); }, {once:true});
+  if(sp) sp.addEventListener("input", () => { inst.speed = +sp.value/100; spL.textContent = (inst.speed/0.62).toFixed(1)+"×"; });
 
   d.querySelectorAll(".setbtn").forEach(b => b.addEventListener("click", () => {
     const i = +b.dataset.set;
@@ -9420,7 +7439,6 @@ function buildDrawer(row, m){
       return;
     }
     m.failure = ev.target.checked;
-    if(inst && inst.rig.fx) inst.rig.fx.failure = m.failure;
     d.querySelector(".rigbox").classList.toggle("tofail", m.failure);
     row.classList.toggle("tofail", m.failure);
     const sch = row.querySelector(".mscheme");
@@ -9472,26 +7490,6 @@ function buildDrawer(row, m){
   paintClaim();
   row._paintClaim = paintClaim;
   row._autoClaim = doClaim;
-}
-function phaseWord(x, i){
-  const p = {pronecobra:["Down","Lift"],plankwalkup:["Forearms","Hands"],highplank:["Hold","Hold"],sbtwist:["Up","Turn"],
-             ironcross:["Flat","Cross"],crushcurlsquat:["Squat","Curl"],childspose:["All fours","Sit back"],tuckjump:["Dip","Tuck"],
-             jacks:["In","Out"],sltouchdown:["Stand","Reach"],slsquatrow:["Squat","Row"],foamrollcalf:["Roll","Roll"],
-             foamrolllat:["Roll","Roll"],foamrolladd:["Roll","Roll"],butterfly:["Open","Press"],calfstretch:["Ease","Pull"],
-             adductorstretch:["Stand","Sink"],balancereach:["Balance","Reach"],
-             kneepush:["Top","Lower"],boxpike:["Top","Lower"],inclinepush:["Top","Lower"],declinepush:["Top","Lower"],
-             ballstretch:["Kneel","Sink"],seatedcurl:["Extend","Curl"],
-             squat:["Descend","Drive"],hinge:["Set & pull","Lock out"],rdl:["Lower","Stand"],
-             bench:["Lower","Press"],inclinebench:["Lower","Press"],fly:["Open","Squeeze"],
-             ohp:["Rack","Press"],pushpress:["Dip","Drive"],row:["Extend","Row"],dbrow:["Extend","Row"],
-             pullup:["Hang","Pull"],pulldown:["Reach","Pull"],pushup:["Top","Lower"],dip:["Top","Lower"],
-             lunge:["Stand","Sink"],stepup:["Down","Step up"],hipthrust:["Lower","Squeeze"],
-             calf:["Stretch","Raise"],curl:["Extend","Curl"],pushdown:["Load","Extend"],ohext:["Stretch","Extend"],lyingext:["Lower","Extend"],
-             lateral:["Down","Raise"],rearfly:["Together","Open"],facepull:["Reach","Pull"],
-             plank:["Hold","Hold"],crunch:["Flat","Crunch"],legraise:["Down","Raise"],hanglegraise:["Hang","Raise"],abwheel:["Kneel","Roll out"],
-             swing:["Hike","Snap"],run:["Left","Right"],bike:["Push","Push"],erg:["Catch","Finish"],
-             jumprope:["Land","Jump"],burpee:["Stand","Down"],carry:["Step","Step"]}[x.arch] || ["Eccentric","Concentric"];
-  return p[i];
 }
 function swapMove(m){
   const s = state.session;
@@ -11727,7 +9725,7 @@ function renderPlans(){
           <li>Up to 10 movements a session</li>
           <li>Build the week — up to 4 training days</li>
           <li>One saved split</li>
-          <li>3D rig, heat map, PRs, streaks</li>
+          <li>Movement replays, heat map, PRs, streaks</li>
           <li>Beta features, as they open to Pro</li>
           <li>One profile</li>
         </ul></details>

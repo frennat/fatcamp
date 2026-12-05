@@ -1,0 +1,110 @@
+{
+ "name": "Incline Barbell Bench Press",
+ "arch": "bench",
+ "ids": [
+  "inclinebb"
+ ],
+ "view": {
+  "yaw": -50,
+  "pitch": 22
+ },
+ "crop": "upper",
+ "accent": [
+  "chest"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "incline",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "angle": 35,
+   "back_len": 0.86
+  },
+  {
+   "id": "bar",
+   "type": "barbell",
+   "plates": 2
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0.0,
+     -0.14,
+     0.561
+    ],
+    "rot": [
+     -55,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -2,
+    -2,
+    0
+   ],
+   "neck": 8,
+   "head": 4,
+   "foot": [
+    0.26,
+    -0.8,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    12
+   ],
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      0.248,
+      1.407
+     ]
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.36
+   },
+   "poles": {
+    "elbow": [
+     1,
+     0.8,
+     -0.6
+    ],
+    "knee": [
+     0.2,
+     -1,
+     0.3
+    ]
+   }
+  },
+  "end": {
+   "props": {
+    "bar": {
+     "pos": [
+      0.0,
+      0.093,
+      0.926
+     ]
+    }
+   }
+  }
+ },
+ "arrow": {
+  "follow": "prop:bar",
+  "offset": [
+   0,
+   0.15,
+   0.06
+  ]
+ }
+}

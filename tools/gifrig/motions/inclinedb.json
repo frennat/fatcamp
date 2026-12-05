@@ -1,0 +1,104 @@
+{
+ "name": "Incline Dumbbell Press",
+ "arch": "bench",
+ "ids": [
+  "inclinedb",
+  "inclinedb1"
+ ],
+ "view": {
+  "yaw": -50,
+  "pitch": 22
+ },
+ "crop": "upper",
+ "accent": [
+  "chest"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "incline",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "angle": 35,
+   "back_len": 0.86
+  },
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0.0,
+     -0.14,
+     0.561
+    ],
+    "rot": [
+     -55,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -2,
+    -2,
+    0
+   ],
+   "neck": 8,
+   "head": 4,
+   "foot": [
+    0.26,
+    -0.8,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    12
+   ],
+   "hand": [
+    0.165,
+    0.248,
+    1.407
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.8,
+     -0.6
+    ],
+    "knee": [
+     0.2,
+     -1,
+     0.3
+    ]
+   }
+  },
+  "end": {
+   "hand": [
+    0.3,
+    0.11,
+    0.901
+   ]
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "offset": [
+   0.17,
+   0.05,
+   0.03
+  ]
+ }
+}

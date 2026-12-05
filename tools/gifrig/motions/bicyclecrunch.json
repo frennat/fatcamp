@@ -1,0 +1,61 @@
+{
+ "name": "Bicycle Crunch",
+ "arch": "bicycle",
+ "ids": ["bicyclecrunch"],
+ "view": {
+  "yaw": -30,
+  "pitch": 16
+ },
+ "crop": "full",
+ "accent": ["abs"],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [0, 0.1, 0],
+   "size": [0.62, 1.9, 0.012]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [0, 0, 0.128],
+    "rot": [-90, 0, 0]
+   },
+   "spine": [8, 10, 8],
+   "neck": 10,
+   "head": 0,
+   "twist": 36,
+   "foot": [0.095, -0.29, 0.559],
+   "foot_rot": [-65.0, -0.0, 0.0],
+   "foot_r": [-0.095, -0.743, 0.545],
+   "foot_rot_r": [-88.0, -0.0, 0.0],
+   "hand": {
+    "bone": "head",
+    "offset": [0.05, 0.095, 0.07]
+   },
+   "poles": {
+    "elbow": [1, 0.3, 0.1],
+    "knee": [0.1, -1, 0]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [0, 0, 0.128],
+    "rot": [-90, 0, 0]
+   },
+   "spine": [8, 10, 8],
+   "neck": 10,
+   "head": 0,
+   "twist": -36,
+   "foot": [0.095, -0.743, 0.545],
+   "foot_rot": [-88.0, -0.0, 0.0],
+   "foot_r": [-0.095, -0.29, 0.559],
+   "foot_rot_r": [-65.0, -0.0, 0.0]
+  }
+ },
+ "arrow": {
+  "follow": "tail:thigh.L",
+  "offset": [0.14, 0, 0.1]
+ }
+}

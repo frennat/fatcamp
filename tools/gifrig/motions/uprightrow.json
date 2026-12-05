@@ -1,0 +1,108 @@
+{
+ "name": "Upright Row",
+ "arch": "uprightrow",
+ "ids": [
+  "uprightrow",
+  "barbellhighpull"
+ ],
+ "view": {
+  "yaw": -62,
+  "pitch": 6
+ },
+ "crop": "upper",
+ "accent": [
+  "shoulder",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "bar",
+   "type": "barbell",
+   "length": 1.9,
+   "plates": 1,
+   "plate_r": 0.16
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "clav": [
+    0,
+    0
+   ],
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.075,
+      0.84
+     ]
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.14
+   },
+   "poles": {
+    "elbow": [
+     1,
+     0.6,
+     0.2
+    ]
+   }
+  },
+  "end": {
+   "clav": [
+    0,
+    10
+   ],
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.135,
+      1.36
+     ]
+    }
+   },
+   "poles": {
+    "elbow": [
+     1,
+     0.15,
+     1
+    ]
+   }
+  }
+ },
+ "frame_extra": [
+  [
+   0.72,
+   -0.135,
+   1.52
+  ],
+  [
+   -0.72,
+   -0.135,
+   1.52
+  ]
+ ],
+ "arrow": {
+  "follow": "prop:bar",
+  "offset": [
+   0.43,
+   -0.09,
+   0
+  ]
+ }
+}

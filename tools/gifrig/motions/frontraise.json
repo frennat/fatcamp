@@ -1,0 +1,99 @@
+{
+ "name": "Front Raise",
+ "arch": "frontraise",
+ "ids": [
+  "frontraise",
+  "supfrontraise",
+  "platefront",
+  "bbfrontraise"
+ ],
+ "view": {
+  "yaw": -12,
+  "pitch": 8
+ },
+ "crop": "upper",
+ "accent": [
+  "shoulder"
+ ],
+ "props": [
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.185,
+   0.012,
+   1.425
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "hand": [
+    0.17,
+    -0.09,
+    0.84
+   ],
+   "poles": {
+    "elbow": [
+     0.2,
+     1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "hand": [
+    0.17,
+    -0.58,
+    1.4
+   ],
+   "poles": {
+    "elbow": [
+     0.3,
+     0.2,
+     -1
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.185,
+    0.012,
+    1.425
+   ],
+   "d": 0.11
+  },
+  "offset": [
+   0.06,
+   0,
+   0
+  ],
+  "range": [
+   0.08,
+   1
+  ]
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "name": "Dumbbell Bench Press",
+ "arch": "bench",
+ "ids": [
+  "dbbench",
+  "banddbpress",
+  "cgdbpress",
+  "dbpress1",
+  "declinedb"
+ ],
+ "view": {
+  "yaw": -38,
+  "pitch": 38
+ },
+ "crop": "upper",
+ "accent": [
+  "chest"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "bench",
+   "pos": [
+    0,
+    0.02,
+    0
+   ]
+  },
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     -0.3,
+     0.555
+    ],
+    "rot": [
+     -90,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -2,
+    -2,
+    2
+   ],
+   "neck": 0,
+   "head": 0,
+   "foot": [
+    0.3,
+    -0.84,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    15
+   ],
+   "hand": [
+    0.165,
+    0.17,
+    1.09
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.8,
+     -0.6
+    ],
+    "knee": [
+     0.3,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "hand": [
+    0.3,
+    0.12,
+    0.7
+   ]
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "offset": [
+   0.17,
+   0.06,
+   0
+  ]
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "name": "Gorilla Row",
+ "arch": "row",
+ "ids": [
+  "gorillarow"
+ ],
+ "cycle": true,
+ "frames": 20,
+ "delay": 0.07,
+ "hold": [
+  0.07,
+  0.07
+ ],
+ "view": {
+  "yaw": -52,
+  "pitch": 14
+ },
+ "crop": "full",
+ "accent": [
+  "chest",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "kb_l",
+   "type": "kettlebell",
+   "attach": "hand"
+  },
+  {
+   "id": "kb_r",
+   "type": "kettlebell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "seq_ease": "smooth",
+  "seq": [
+   {
+    "pelvis": {
+     "pos": [
+      0,
+      0.16,
+      0.66
+     ],
+     "rot": [
+      72,
+      0,
+      0
+     ]
+    },
+    "spine": [
+     0,
+     0,
+     0
+    ],
+    "neck": -26,
+    "head": -6,
+    "clav": [
+     6,
+     0
+    ],
+    "clav_r": [
+     6,
+     0
+    ],
+    "hand": [
+     0.19,
+     -0.3,
+     0.225
+    ],
+    "hand_r": [
+     -0.19,
+     -0.3,
+     0.225
+    ],
+    "foot": [
+     0.36,
+     0.0,
+     0.085
+    ],
+    "foot_rot": [
+     0,
+     0,
+     22
+    ],
+    "poles": {
+     "elbow": [
+      0.4,
+      1,
+      0
+     ],
+     "knee": [
+      0.5,
+      -1,
+      0
+     ]
+    },
+    "props": {}
+   },
+   {
+    "u": 0.25,
+    "hand": [
+     0.22,
+     0.0,
+     0.6
+    ],
+    "clav": [
+     -10,
+     0
+    ],
+    "twist": -8
+   },
+   {
+    "u": 0.5,
+    "hand": [
+     0.19,
+     -0.3,
+     0.225
+    ],
+    "clav": [
+     6,
+     0
+    ],
+    "twist": 0
+   },
+   {
+    "u": 0.75,
+    "hand_r": [
+     -0.22,
+     0.0,
+     0.6
+    ],
+    "clav_r": [
+     -10,
+     0
+    ],
+    "twist": 8
+   },
+   {
+    "u": 1.0,
+    "hand_r": [
+     -0.19,
+     -0.3,
+     0.225
+    ],
+    "clav_r": [
+     6,
+     0
+    ],
+    "twist": 0
+   }
+  ]
+ },
+ "arrow": {
+  "type": "none"
+ },
+ "extra_arrows": [
+  {
+   "follow": "hand",
+   "range": [
+    0,
+    0.25
+   ],
+   "oneway": true,
+   "offset": [
+    0.02,
+    -0.2,
+    0
+   ],
+   "show": [
+    0,
+    0.5
+   ]
+  },
+  {
+   "follow": "hand_r",
+   "range": [
+    0.5,
+    0.75
+   ],
+   "oneway": true,
+   "offset": [
+    -0.02,
+    -0.2,
+    0
+   ],
+   "show": [
+    0.5,
+    1.0
+   ]
+  }
+ ]
+}

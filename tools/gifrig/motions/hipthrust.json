@@ -1,0 +1,138 @@
+{
+ "name": "Barbell Hip Thrust",
+ "arch": "bridge",
+ "ids": [
+  "hipthrust"
+ ],
+ "view": {
+  "yaw": -12,
+  "pitch": 30
+ },
+ "crop": "full",
+ "accent": [
+  "pelvis"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "bench",
+   "pos": [
+    0,
+    0.445,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "height": 0.4
+  },
+  {
+   "id": "bar",
+   "type": "barbell",
+   "plates": 1,
+   "plate_r": 0.225
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     -0.096,
+     0.287
+    ],
+    "rot": [
+     -60,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": 10,
+   "head": 0,
+   "props": {
+    "bar": {
+     "attach": {
+      "bone": "pelvis",
+      "offset": [
+       0,
+       -0.135,
+       -0.05
+      ]
+     }
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.3
+   },
+   "foot": [
+    0.13,
+    -0.56,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    8
+   ],
+   "poles": {
+    "knee": {
+     "at": [
+      0.25,
+      -0.5,
+      1.2
+     ]
+    },
+    "elbow": {
+     "at": [
+      0.7,
+      0.3,
+      0.2
+     ]
+    }
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     -0.1,
+     0.5
+    ],
+    "rot": [
+     -90,
+     0,
+     0
+    ]
+   },
+   "neck": 22
+  }
+ },
+ "frame_extra": [
+  [
+   0,
+   0.62,
+   0.42
+  ],
+  [
+   0,
+   0.3,
+   0.0
+  ]
+ ],
+ "arrow": {
+  "follow": "bone:pelvis",
+  "offset": [
+   0,
+   0.02,
+   0.42
+  ]
+ }
+}

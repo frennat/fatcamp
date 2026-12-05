@@ -4,7 +4,7 @@
    the point, because the gym is in a basement.
 
    Bump CACHE when you change index.html, or installed copies keep the old one. */
-const CACHE = "fatcamp-a6f62b8d51";
+const CACHE = "fatcamp-4a10f7a701";
 const SHELL = [
   "./",
   "./index.html",

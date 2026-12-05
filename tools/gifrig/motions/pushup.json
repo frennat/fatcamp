@@ -1,0 +1,113 @@
+{
+ "name": "Push-Up",
+ "arch": "pushup",
+ "ids": [
+  "pushup",
+  "diamondpush",
+  "plyopush",
+  "parallettepush",
+  "kneepush"
+ ],
+ "view": {
+  "yaw": -32,
+  "pitch": 16
+ },
+ "crop": "full",
+ "accent": [
+  "chest",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [
+    0,
+    0.2,
+    0
+   ],
+   "size": [
+    0.7,
+    1.9,
+    0.012
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0.0,
+     -0.007,
+     0.403
+    ],
+    "rot": [
+     70.68,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": -8,
+   "head": 0,
+   "hand": [
+    0.24,
+    -0.54,
+    0.04
+   ],
+   "hand_dir": [
+    0,
+    -1,
+    0
+   ],
+   "foot": [
+    0.1,
+    0.8,
+    0.12
+   ],
+   "foot_rot": [
+    125,
+    0,
+    0
+   ],
+   "poles": {
+    "elbow": [
+     0.7,
+     0.3,
+     -1
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0.0,
+     -0.051,
+     0.203
+    ],
+    "rot": [
+     84.45,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "bone:chest",
+  "offset": [
+   0.34,
+   0,
+   0.05
+  ]
+ }
+}

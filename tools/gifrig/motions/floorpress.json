@@ -1,0 +1,116 @@
+{
+ "name": "Barbell Floor Press",
+ "arch": "bench",
+ "ids": [
+  "floorpress"
+ ],
+ "view": {
+  "yaw": -38,
+  "pitch": 34
+ },
+ "crop": "upper",
+ "accent": [
+  "chest"
+ ],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [
+    0,
+    -0.25,
+    0
+   ],
+   "size": [
+    0.7,
+    1.9,
+    0.012
+   ]
+  },
+  {
+   "id": "bar",
+   "type": "barbell",
+   "plates": 2
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     -0.3,
+     0.127
+    ],
+    "rot": [
+     -90,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": 0,
+   "head": 0,
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      0.17,
+      0.655
+     ]
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.36
+   },
+   "foot": [
+    0.17,
+    -0.93,
+    0.097
+   ],
+   "foot_rot": [
+    0,
+    0,
+    8
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.8,
+     -0.6
+    ],
+    "knee": [
+     0.15,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      0.1,
+      0.36
+     ]
+    }
+   }
+  }
+ },
+ "frame_points": [
+  "bone:shin.L"
+ ],
+ "arrow": {
+  "follow": "prop:bar",
+  "offset": [
+   0,
+   0.17,
+   0
+  ]
+ }
+}

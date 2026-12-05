@@ -1,0 +1,162 @@
+{
+ "name": "Dumbbell Thruster",
+ "arch": "thruster",
+ "ids": [
+  "thruster"
+ ],
+ "view": {
+  "yaw": -55,
+  "pitch": 8
+ },
+ "crop": "full",
+ "accent": [
+  "thigh",
+  "shoulder"
+ ],
+ "frames": 18,
+ "props": [
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "seq": [
+   {
+    "u": 0,
+    "pelvis": {
+     "pos": [
+      0,
+      0.1,
+      0.52
+     ],
+     "rot": [
+      14,
+      0,
+      0
+     ]
+    },
+    "spine": [
+     1,
+     1,
+     1
+    ],
+    "neck": -8,
+    "head": -4,
+    "clav": [
+     0,
+     2
+    ],
+    "foot": [
+     0.17,
+     0,
+     0.085
+    ],
+    "foot_rot": [
+     0,
+     0,
+     22
+    ],
+    "hand": {
+     "bone": "chest",
+     "offset": [
+      0.2,
+      -0.13,
+      0.18
+     ]
+    },
+    "props": {
+     "db_l": {
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     },
+     "db_r": {
+      "rot": [
+       0,
+       0,
+       90
+      ]
+     }
+    },
+    "poles": {
+     "elbow": [
+      0.3,
+      -1,
+      -0.7
+     ],
+     "knee": [
+      0.45,
+      -1,
+      0
+     ]
+    }
+   },
+   {
+    "u": 0.5,
+    "pelvis": {
+     "pos": [
+      0,
+      0,
+      0.935
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "spine": [
+     0,
+     0,
+     0
+    ],
+    "neck": 0,
+    "head": 0
+   },
+   {
+    "u": 1,
+    "clav": [
+     0,
+     14
+    ],
+    "hand": {
+     "bone": "chest",
+     "offset": [
+      0.23,
+      -0.01,
+      0.77
+     ]
+    },
+    "poles": {
+     "elbow": [
+      1,
+      0.2,
+      -0.2
+     ],
+     "knee": [
+      0.45,
+      -1,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ "arrow": {
+  "follow": "hand",
+  "offset": [
+   0.17,
+   0,
+   0
+  ]
+ }
+}

@@ -1,0 +1,131 @@
+{
+  "name": "Lying Leg Curl",
+  "arch": "legcurl",
+  "ids": [
+    "hamcurl",
+    "hamcurl1",
+    "hamcurl2up1"
+  ],
+  "view": {
+    "yaw": 15,
+    "pitch": 14
+  },
+  "crop": "lower",
+  "accent": [
+    "thigh"
+  ],
+  "props": [
+    {
+      "id": "m",
+      "type": "legcurl",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "height": 0.7,
+      "length": 1.2,
+      "pad_end": 0.36,
+      "pivot": [
+        0,
+        0.44,
+        0.77
+      ],
+      "roller_at": [
+        0,
+        0.385,
+        0.088
+      ]
+    }
+  ],
+  "arcs": {
+    "foot": [
+      0.1,
+      0.44,
+      0.77
+    ]
+  },
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.0,
+          0.815
+        ],
+        "rot": [
+          90,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        0,
+        0,
+        0
+      ],
+      "neck": -25,
+      "head": -12,
+      "hand": [
+        0.21,
+        -0.79,
+        0.61
+      ],
+      "foot": [
+        0.1,
+        0.854,
+        0.741
+      ],
+      "foot_rot": [
+        90,
+        0,
+        0
+      ],
+      "props": {
+        "m": {
+          "angle": -4
+        }
+      },
+      "poles": {
+        "elbow": [
+          0.5,
+          -0.8,
+          -0.4
+        ]
+      }
+    },
+    "end": {
+      "foot": [
+        0.1,
+        0.265,
+        1.146
+      ],
+      "foot_rot": [
+        205,
+        0,
+        0
+      ],
+      "props": {
+        "m": {
+          "angle": 115
+        }
+      }
+    }
+  },
+  "arrow": {
+    "follow": "foot",
+    "radial": {
+      "pivot": [
+        0.1,
+        0.44,
+        0.77
+      ],
+      "d": 0.2
+    },
+    "offset": [
+      0.12,
+      0,
+      0
+    ]
+  }
+}

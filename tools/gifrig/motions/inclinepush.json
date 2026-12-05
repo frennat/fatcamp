@@ -1,0 +1,109 @@
+{
+ "name": "Incline Push-Up",
+ "arch": "pushup",
+ "ids": [
+  "inclinepush"
+ ],
+ "view": {
+  "yaw": -20,
+  "pitch": 12
+ },
+ "crop": "full",
+ "accent": [
+  "chest",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "bench",
+   "pos": [
+    0,
+    -0.58,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0.0,
+     -0.027,
+     0.679
+    ],
+    "rot": [
+     49.14,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": -8,
+   "head": 0,
+   "hand": [
+    0.24,
+    -0.56,
+    0.475
+   ],
+   "hand_dir": [
+    0,
+    -1,
+    0
+   ],
+   "foot": [
+    0.1,
+    0.62,
+    0.12
+   ],
+   "foot_rot": [
+    70,
+    0,
+    0
+   ],
+   "poles": {
+    "elbow": [
+     0.7,
+     0.3,
+     -1
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0.0,
+     -0.145,
+     0.501
+    ],
+    "rot": [
+     63.51,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "bone:chest",
+  "offset": [
+   0.32,
+   0,
+   0.05
+  ]
+ }
+}

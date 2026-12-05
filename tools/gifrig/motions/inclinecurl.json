@@ -1,0 +1,114 @@
+{
+ "name": "Incline Dumbbell Curl",
+ "arch": "curl",
+ "ids": [
+  "inclinecurl"
+ ],
+ "view": {
+  "yaw": -22,
+  "pitch": 8
+ },
+ "crop": "full",
+ "accent": [
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "incline",
+   "angle": 55,
+   "pos": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.2048,
+   0.151,
+   0.6717
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     -0.14,
+     0.56
+    ],
+    "rot": [
+     -35,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": 14,
+   "head": 6,
+   "foot": [
+    0.17,
+    -0.62,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    8
+   ],
+   "hand": [
+    0.2144,
+    0.151,
+    0.3518
+   ],
+   "poles": {
+    "elbow": {
+     "at": [
+      0.2548,
+      0.751,
+      0.6717
+     ]
+    },
+    "knee": [
+     0.2,
+     -1,
+     0.3
+    ]
+   }
+  },
+  "end": {
+   "hand": [
+    0.2048,
+    -0.009,
+    0.9488
+   ]
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.2048,
+    0.151,
+    0.6717
+   ],
+   "d": 0.1
+  }
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "name": "Good Morning",
+ "arch": "deadlift",
+ "ids": [
+  "goodmorning",
+  "bwgm"
+ ],
+ "view": {
+  "yaw": 30,
+  "pitch": 14
+ },
+ "crop": "full",
+ "accent": [
+  "pelvis",
+  "thigh"
+ ],
+ "props": [
+  {
+   "id": "bar",
+   "type": "barbell",
+   "plates": 1
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ],
+    "rot": [
+     2,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": -2,
+   "head": 0,
+   "props": {
+    "bar": {
+     "attach": {
+      "bone": "chest",
+      "offset": [
+       0,
+       0.075,
+       0.18
+      ]
+     }
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.42
+   },
+   "foot": [
+    0.14,
+    0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    10
+   ],
+   "poles": {
+    "elbow": [
+     0.3,
+     1,
+     -1
+    ],
+    "knee": {
+     "at": [
+      0.2,
+      -0.9,
+      0.5
+     ]
+    }
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.25,
+     0.88
+    ],
+    "rot": [
+     76,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -1,
+    -1,
+    0
+   ],
+   "neck": -12,
+   "head": -4
+  }
+ },
+ "arrow": {
+  "follow": "bone:head",
+  "radial": {
+   "pivot": [
+    0,
+    0.12,
+    0.9
+   ],
+   "d": 0.22
+  }
+ }
+}

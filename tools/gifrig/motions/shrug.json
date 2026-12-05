@@ -1,0 +1,106 @@
+{
+ "name": "Shrug",
+ "arch": "shrug",
+ "ids": [
+  "bbshrug",
+  "dbshrug",
+  "shrug"
+ ],
+ "view": {
+  "yaw": -80,
+  "pitch": 5
+ },
+ "crop": "arms",
+ "accent": [
+  "shoulder",
+  "neck"
+ ],
+ "arrow_r": 0.009,
+ "props": [
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "clav": [
+    0,
+    0
+   ],
+   "neck": 0,
+   "head": 0,
+   "hand": [
+    0.225,
+    -0.02,
+    0.83
+   ],
+   "poles": {
+    "elbow": [
+     0.3,
+     1,
+     0
+    ]
+   },
+   "props": {
+    "db_l": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    "db_r": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   }
+  },
+  "end": {
+   "clav": [
+    0,
+    27
+   ],
+   "hand": [
+    0.215,
+    -0.02,
+    0.905
+   ]
+  }
+ },
+ "arrow": {
+  "points": [
+   [
+    0.36,
+    -0.03,
+    1.4
+   ],
+   [
+    0.36,
+    -0.03,
+    1.58
+   ]
+  ]
+ }
+}

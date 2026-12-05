@@ -1,0 +1,120 @@
+{
+ "name": "Kettlebell Deadlift",
+ "arch": "deadlift",
+ "ids": [
+  "kbdeadlift"
+ ],
+ "view": {
+  "yaw": -35,
+  "pitch": 10
+ },
+ "crop": "full",
+ "accent": [
+  "pelvis",
+  "thigh"
+ ],
+ "props": [
+  {
+   "id": "kb",
+   "type": "kettlebell"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.3,
+     0.56
+    ],
+    "rot": [
+     55,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -2,
+    -1,
+    0
+   ],
+   "neck": -14,
+   "head": -4,
+   "props": {
+    "kb": {
+     "pos": [
+      0,
+      -0.04,
+      0.215
+     ]
+    }
+   },
+   "grip": {
+    "prop": "kb",
+    "half": 0.035
+   },
+   "foot": [
+    0.17,
+    0.0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    15
+   ],
+   "poles": {
+    "knee": {
+     "at": [
+      0.45,
+      -0.9,
+      0.5
+     ]
+    },
+    "elbow": [
+     0.8,
+     1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.94
+    ],
+    "rot": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    -1
+   ],
+   "neck": 0,
+   "head": 0,
+   "props": {
+    "kb": {
+     "pos": [
+      0,
+      -0.09,
+      0.86
+     ]
+    }
+   }
+  }
+ },
+ "arrow": {
+  "follow": "prop:kb",
+  "offset": [
+   0.0,
+   -0.25,
+   0.0
+  ]
+ }
+}

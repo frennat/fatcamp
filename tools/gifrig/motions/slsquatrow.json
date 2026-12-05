@@ -1,0 +1,192 @@
+{
+  "name": "Single-Leg Squat to Row",
+  "arch": "row",
+  "ids": [
+    "slsquatrow"
+  ],
+  "view": {
+    "yaw": -14,
+    "pitch": 8
+  },
+  "crop": "full",
+  "accent": [
+    "chest",
+    "thigh"
+  ],
+  "props": [
+    {
+      "id": "pulley",
+      "type": "pulley",
+      "pos": [
+        0.2,
+        -1.0,
+        0
+      ],
+      "column": 1.9,
+      "wheel": 1.0
+    },
+    {
+      "id": "handle",
+      "type": "cable_handle",
+      "length": 0.11,
+      "attach": "hand"
+    },
+    {
+      "id": "cable",
+      "type": "cable",
+      "from": "pulley",
+      "to": "handle"
+    }
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.04,
+          0.8
+        ],
+        "rot": [
+          22,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        3,
+        3,
+        3
+      ],
+      "neck": -12,
+      "head": -6,
+      "hand": [
+        0.195,
+        -0.741,
+        1.073
+      ],
+      "hand_r": [
+        -0.21,
+        0.03,
+        0.8700000000000001
+      ],
+      "props": {
+        "handle": {
+          "rot": [
+            0,
+            90,
+            0
+          ]
+        }
+      },
+      "foot_r": [
+        -0.11,
+        0.0,
+        0.085
+      ],
+      "foot_rot_r": [
+        0,
+        0,
+        -6
+      ],
+      "foot": [
+        0.11,
+        0.36,
+        0.26
+      ],
+      "foot_rot": [
+        45,
+        0,
+        0
+      ],
+      "poles": {
+        "elbow": [
+          0.3,
+          1,
+          -0.3
+        ],
+        "elbow_r": [
+          -1,
+          0.2,
+          0.1
+        ],
+        "knee": [
+          0,
+          -1,
+          -0.4
+        ],
+        "knee_r": [
+          -0.1,
+          -1,
+          0
+        ]
+      }
+    },
+    "end": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.0,
+          0.925
+        ],
+        "rot": [
+          3,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        0,
+        0,
+        0
+      ],
+      "neck": 0,
+      "head": 0,
+      "hand": [
+        0.21,
+        0.05,
+        1.15
+      ],
+      "hand_r": [
+        -0.21,
+        0.0,
+        0.9950000000000001
+      ],
+      "foot": [
+        0.11,
+        0.25,
+        0.33
+      ],
+      "poles": {
+        "elbow": [
+          0.25,
+          1,
+          -0.2
+        ]
+      }
+    }
+  },
+  "arrow": {
+    "follow": "prop:handle",
+    "offset": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "range": [
+      0,
+      0.62
+    ]
+  },
+  "frame_extra": [
+    [
+      0.2,
+      -1.1,
+      0.0
+    ],
+    [
+      0.2,
+      -1.05,
+      1.15
+    ]
+  ]
+}

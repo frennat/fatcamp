@@ -1,0 +1,158 @@
+{
+ "name": "Cable Lateral Raise",
+ "arch": "lateral",
+ "ids": [
+  "cablelateral",
+  "bandlateral",
+  "cabletrapraise"
+ ],
+ "view": {
+  "yaw": -82,
+  "pitch": 7
+ },
+ "crop": "full",
+ "accent": [
+  "shoulder"
+ ],
+ "props": [
+  {
+   "id": "pulley",
+   "type": "pulley",
+   "pos": [
+    -0.5,
+    -0.06,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -90
+   ],
+   "wheel": 0.14,
+   "column": 0.32
+  },
+  {
+   "id": "handle",
+   "type": "cable_handle",
+   "length": 0.12,
+   "attach": "hand"
+  },
+  {
+   "id": "cable",
+   "type": "cable",
+   "from": "pulley",
+   "to": "handle"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.185,
+   0.012,
+   1.425
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   "side": 0,
+   "foot": [
+    0.13,
+    0,
+    0.085
+   ],
+   "clav": [
+    0,
+    0
+   ],
+   "hand": [
+    -0.06,
+    -0.17,
+    0.92
+   ],
+   "hand_r": [
+    -0.26,
+    -0.03,
+    0.86
+   ],
+   "props": {
+    "handle": {
+     "rot": [
+      90,
+      24,
+      0
+     ]
+    }
+   },
+   "poles": {
+    "elbow": [
+     0.6,
+     0.6,
+     0.2
+    ],
+    "elbow_r": [
+     -0.4,
+     1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "hand": [
+    0.76,
+    -0.09,
+    1.38
+   ],
+   "clav": [
+    0,
+    5
+   ],
+   "props": {
+    "handle": {
+     "rot": [
+      90,
+      44,
+      0
+     ]
+    }
+   },
+   "poles": {
+    "elbow": [
+     0,
+     0.5,
+     1
+    ],
+    "elbow_r": [
+     -0.4,
+     1,
+     0
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.185,
+    0.012,
+    1.425
+   ],
+   "d": 0.12
+  },
+  "range": [
+   0.2,
+   1
+  ]
+ }
+}

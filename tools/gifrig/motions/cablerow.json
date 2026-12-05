@@ -1,0 +1,189 @@
+{
+  "name": "Seated Cable Row",
+  "arch": "erg",
+  "ids": [
+    "cablerow",
+    "bandrow"
+  ],
+  "view": {
+    "yaw": 0,
+    "pitch": 8
+  },
+  "crop": "full",
+  "accent": [
+    "chest",
+    "upper_arm"
+  ],
+  "props": [
+    {
+      "id": "seat",
+      "type": "seat",
+      "pos": [
+        0,
+        0.06,
+        0
+      ],
+      "height": 0.42,
+      "length": 0.4,
+      "rail": 1.25,
+      "rail_off": -0.55
+    },
+    {
+      "id": "plate",
+      "type": "footplate",
+      "pos": [
+        0,
+        -0.81,
+        0.28
+      ],
+      "rot": [
+        30,
+        0,
+        0
+      ],
+      "spread": 0.13
+    },
+    {
+      "id": "pulley",
+      "type": "pulley",
+      "pos": [
+        0,
+        -0.98,
+        0
+      ],
+      "wheel": 0.3,
+      "column": 0.5
+    },
+    {
+      "id": "handle",
+      "type": "cable_handle",
+      "length": 0.3
+    },
+    {
+      "id": "cable",
+      "type": "cable",
+      "from": "pulley",
+      "to": "handle"
+    }
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.06,
+          0.52
+        ],
+        "rot": [
+          14,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        3,
+        3,
+        2
+      ],
+      "neck": -6,
+      "head": 0,
+      "clav": [
+        8,
+        0
+      ],
+      "props": {
+        "handle": {
+          "pos": [
+            0,
+            -0.56,
+            0.74
+          ]
+        }
+      },
+      "grip": {
+        "prop": "handle",
+        "half": 0.11
+      },
+      "foot": [
+        0.13,
+        -0.73,
+        0.28
+      ],
+      "foot_rot": [
+        -55,
+        0,
+        8
+      ],
+      "poles": {
+        "elbow": [
+          0.25,
+          1,
+          -0.4
+        ],
+        "knee": [
+          0.15,
+          -0.4,
+          1
+        ]
+      }
+    },
+    "end": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.06,
+          0.52
+        ],
+        "rot": [
+          -4,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        -1,
+        -1,
+        -2
+      ],
+      "neck": 0,
+      "clav": [
+        -10,
+        0
+      ],
+      "props": {
+        "handle": {
+          "pos": [
+            0,
+            -0.16,
+            0.86
+          ]
+        }
+      }
+    }
+  },
+  "arrow": {
+    "follow": "prop:handle",
+    "offset": [
+      0,
+      0,
+      -0.11
+    ]
+  },
+  "frame_extra": [
+    [
+      0,
+      -1.06,
+      0.02
+    ],
+    [
+      0,
+      -1.0,
+      0.5
+    ],
+    [
+      0,
+      -0.8,
+      0.45
+    ]
+  ]
+}

@@ -205,13 +205,8 @@ only to make it installable.
 | Part | What it does |
 | --- | --- |
 | `M` | 23 muscle regions |
-| `LIMBS` / `MUSCLE_AT` | The body mesh: lofted tubes with radius profiles, and the rule that decides which muscle owns a surface point from its position along the bone and angle around it |
-| `buildMesh()` / `skinMesh()` | Mesh topology is built once and shared by every rig; each frame only skins vertices and projects each one once, then paints faces back-to-front batching runs of like colour. ~6ms a frame, so it holds 60fps |
 | `muscleDebt()` | Rolling read of what recent sessions neglected, fed back into generation |
-| `ARCH` | 49 movement archetypes — two authored poses each, plus the equipment to draw |
-| `solve()` | Re-solves every frame against one canonical skeleton, so joint *angles* come from the pose and limb *lengths* never do |
-| `pose3()` | Extrudes a solved 2D pose into 3D — sagittal archetypes gain left/right depth, frontal ones mirror in place |
-| `makeRig()` | Canvas renderer: orbit camera, perspective projection, painter's-algorithm depth sort, depth-shaded capsule bones |
+| `MOVE_GIF` | Catalogue id → `media/moves/<key>.gif`, the looping replay shown for each movement. Rendered offline in Blender by `tools/gifrig` (one spec per GIF in `tools/gifrig/motions/`); an id with no GIF shows a placeholder |
 | `X` | The exercise library — muscles worked, equipment needed, movement pattern, coaching cue |
 | `generate()` | The session builder: seeded compounds, greedy coverage fill, pattern balance, prescription. On a focused day only movements that mostly train the focus are eligible, so a chest day stays a chest day |
 | `parseEquipment()` | Free-text and pasted-list equipment matching |
@@ -220,10 +215,13 @@ only to make it installable.
 | `bumpStreak()` / `trainingDays()` | Streak rules, rest-day passes, and the calendar behind them |
 | profile vault | Multiple profiles, v1→v2 migration, transfer codes, backup files |
 
-Exercises reference archetypes rather than owning poses, so adding a lift is a
-few lines in `X` — and the implement drawn in the figure's hands comes from the
-*exercise's* equipment, not the archetype, which is why a bodyweight calf raise
-holds nothing and a loaded one holds dumbbells.
+Exercises don't own their pictures: a replay is a GIF in `media/moves/`, and
+several ids can share one (a band bench and a chain bench are the same
+picture). Adding a lift is a few lines in `X`; give it a replay by adding its id
+to a motion spec's `ids` in `tools/gifrig/motions/` (or rendering a new spec),
+then copying the GIF into `media/moves/` and adding it to `MOVE_GIF`. The
+`arch` field stays on each entry: the generator uses it to keep a session from
+repeating the same motion family.
 
 ### Adding an exercise
 

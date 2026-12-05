@@ -1,0 +1,160 @@
+{
+ "name": "Dumbbell Fly",
+ "arch": "fly",
+ "ids": [
+  "fly",
+  "inclinefly"
+ ],
+ "view": {
+  "yaw": -62,
+  "pitch": 48
+ },
+ "crop": "upper",
+ "accent": [
+  "chest"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "bench",
+   "pos": [
+    0,
+    0.02,
+    0
+   ]
+  },
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.185,
+   0.19,
+   0.543
+  ],
+  "hand_r": [
+   -0.185,
+   0.19,
+   0.543
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     -0.3,
+     0.555
+    ],
+    "rot": [
+     -90,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -2,
+    -2,
+    2
+   ],
+   "neck": 0,
+   "head": 0,
+   "foot": [
+    0.3,
+    -0.84,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    15
+   ],
+   "hand": [
+    0.1,
+    0.19,
+    1.08
+   ],
+   "hand_r": [
+    -0.1,
+    0.19,
+    1.08
+   ],
+   "props": {
+    "db_l": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    },
+    "db_r": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   },
+   "poles": {
+    "elbow": [
+     1,
+     0.2,
+     -0.3
+    ],
+    "knee": [
+     0.3,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "hand": [
+    0.7,
+    0.17,
+    0.6
+   ],
+   "hand_r": [
+    -0.7,
+    0.17,
+    0.6
+   ],
+   "poles": {
+    "elbow": [
+     0.3,
+     1,
+     -0.4
+    ],
+    "knee": [
+     0.3,
+     -1,
+     0
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.185,
+    0.19,
+    0.543
+   ],
+   "d": 0.08
+  },
+  "offset": [
+   0,
+   0.0,
+   0
+  ]
+ }
+}

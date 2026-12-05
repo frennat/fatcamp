@@ -1,0 +1,105 @@
+{
+ "name": "Band Pull-Apart",
+ "arch": "rearfly",
+ "ids": [
+  "cablerearfly",
+  "bandpullapart"
+ ],
+ "view": {
+  "yaw": 90,
+  "pitch": 58
+ },
+ "crop": "arms",
+ "accent": [
+  "shoulder",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "band",
+   "type": "rope",
+   "pts": [
+    "hand",
+    "hand_r"
+   ],
+   "r": 0.011,
+   "mat": "rubber",
+   "n": 12
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.185,
+   0.012,
+   1.43
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "clav": [
+    8,
+    0
+   ],
+   "hand": [
+    0.12,
+    -0.565,
+    1.4
+   ],
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "poles": {
+    "elbow": [
+     0.3,
+     0.3,
+     -1
+    ]
+   }
+  },
+  "end": {
+   "clav": [
+    -10,
+    0
+   ],
+   "hand": [
+    0.73,
+    -0.12,
+    1.41
+   ],
+   "poles": {
+    "elbow": [
+     0,
+     1,
+     -0.6
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.185,
+    0.012,
+    1.43
+   ],
+   "d": 0.13
+  }
+ },
+ "frame_extra": [
+  [
+   -0.75,
+   -0.12,
+   1.41
+  ]
+ ]
+}

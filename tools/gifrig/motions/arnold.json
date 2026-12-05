@@ -1,0 +1,154 @@
+{
+ "name": "Arnold Press",
+ "arch": "ohp",
+ "ids": [
+  "arnold"
+ ],
+ "view": {
+  "yaw": -62,
+  "pitch": 6
+ },
+ "crop": "upper",
+ "accent": [
+  "shoulder",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "clav": [
+    0,
+    0
+   ],
+   "hand": [
+    0.17,
+    -0.17,
+    1.46
+   ],
+   "poles": {
+    "elbow": {
+     "at": [
+      0.25,
+      -0.5,
+      0.9
+     ]
+    }
+   },
+   "props": {
+    "db_l": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "db_r": {
+     "rot": [
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "mid": {
+   "clav": [
+    0,
+    5
+   ],
+   "hand": [
+    0.36,
+    -0.1,
+    1.66
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     -0.5,
+     -0.8
+    ]
+   },
+   "props": {
+    "db_l": {
+     "rot": [
+      0,
+      0,
+      -90
+     ]
+    },
+    "db_r": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   }
+  },
+  "end": {
+   "clav": [
+    0,
+    14
+   ],
+   "hand": [
+    0.24,
+    -0.01,
+    2.04
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.2,
+     -0.2
+    ]
+   },
+   "props": {
+    "db_l": {
+     "rot": [
+      0,
+      0,
+      -180
+     ]
+    },
+    "db_r": {
+     "rot": [
+      0,
+      0,
+      180
+     ]
+    }
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "offset": [
+   0.2,
+   0,
+   0
+  ]
+ }
+}

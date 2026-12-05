@@ -1,0 +1,146 @@
+{
+ "name": "Romanian Deadlift",
+ "arch": "deadlift",
+ "ids": [
+  "rdl",
+  "snatchrdl"
+ ],
+ "view": {
+  "yaw": -30,
+  "pitch": 8
+ },
+ "crop": "full",
+ "accent": [
+  "pelvis",
+  "thigh"
+ ],
+ "props": [
+  {
+   "id": "bar",
+   "type": "barbell",
+   "plates": 2,
+   "plate_r": 0.2
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.94
+    ],
+    "rot": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    -1
+   ],
+   "neck": 0,
+   "head": 0,
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.1,
+      0.85
+     ]
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.235
+   },
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    6
+   ],
+   "poles": {
+    "knee": {
+     "at": [
+      0.2,
+      -0.9,
+      0.5
+     ]
+    },
+    "elbow": [
+     0.5,
+     1,
+     0
+    ]
+   }
+  },
+  "mid": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.16,
+     0.9
+    ],
+    "rot": [
+     42,
+     0,
+     0
+    ]
+   },
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.1,
+      0.62
+     ]
+    }
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.3,
+     0.86
+    ],
+    "rot": [
+     84,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -1,
+    -1,
+    0
+   ],
+   "neck": -10,
+   "head": -4,
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.085,
+      0.33
+     ]
+    }
+   }
+  }
+ },
+ "arrow": {
+  "follow": "bone:pelvis",
+  "offset": [
+   0.3,
+   0.2,
+   0.05
+  ]
+ }
+}

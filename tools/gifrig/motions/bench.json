@@ -1,0 +1,112 @@
+{
+  "name": "Barbell Bench Press",
+  "arch": "bench",
+  "ids": [
+    "bench",
+    "spotopress",
+    "bandbench",
+    "chainbench",
+    "closegrip"
+  ],
+  "view": {
+    "yaw": -38,
+    "pitch": 38
+  },
+  "crop": "upper",
+  "accent": [
+    "chest"
+  ],
+  "props": [
+    {
+      "id": "bench",
+      "type": "bench",
+      "pos": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    {
+      "id": "bar",
+      "type": "barbell",
+      "plates": 2
+    }
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          -0.3,
+          0.555
+        ],
+        "rot": [
+          -90,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        -2,
+        -2,
+        2
+      ],
+      "neck": 0,
+      "head": 0,
+      "props": {
+        "bar": {
+          "pos": [
+            0,
+            0.17,
+            1.1
+          ]
+        }
+      },
+      "grip": {
+        "prop": "bar",
+        "half": 0.36
+      },
+      "foot": [
+        0.3,
+        -0.84,
+        0.085
+      ],
+      "foot_rot": [
+        0,
+        0,
+        15
+      ],
+      "poles": {
+        "elbow": [
+          1,
+          0.8,
+          -0.6
+        ],
+        "knee": [
+          0.3,
+          -1,
+          0
+        ]
+      }
+    },
+    "end": {
+      "props": {
+        "bar": {
+          "pos": [
+            0,
+            0.08,
+            0.69
+          ]
+        }
+      }
+    }
+  },
+  "arrow": {
+    "follow": "prop:bar",
+    "offset": [
+      0,
+      0.17,
+      0
+    ]
+  }
+}

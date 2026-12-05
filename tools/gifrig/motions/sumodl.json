@@ -1,0 +1,145 @@
+{
+ "name": "Sumo Deadlift",
+ "arch": "deadlift",
+ "ids": [
+  "sumodl"
+ ],
+ "view": {
+  "yaw": -55,
+  "pitch": 10
+ },
+ "crop": "full",
+ "accent": [
+  "pelvis",
+  "thigh"
+ ],
+ "props": [
+  {
+   "id": "bar",
+   "type": "barbell",
+   "plates": 2,
+   "plate_r": 0.225
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.22,
+     0.5
+    ],
+    "rot": [
+     42,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -2,
+    -1,
+    0
+   ],
+   "neck": -14,
+   "head": -4,
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.07,
+      0.225
+     ]
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.15
+   },
+   "foot": [
+    0.33,
+    0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    35
+   ],
+   "poles": {
+    "knee": {
+     "at": [
+      0.8,
+      -0.7,
+      0.5
+     ]
+    },
+    "elbow": [
+     0.2,
+     1,
+     0
+    ]
+   }
+  },
+  "mid": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.14,
+     0.68
+    ],
+    "rot": [
+     30,
+     0,
+     0
+    ]
+   },
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.08,
+      0.5
+     ]
+    }
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.89
+    ],
+    "rot": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    -1
+   ],
+   "neck": 0,
+   "head": 0,
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.1,
+      0.8
+     ]
+    }
+   }
+  }
+ },
+ "arrow": {
+  "follow": "prop:bar",
+  "offset": [
+   -0.55,
+   -0.12,
+   0
+  ]
+ }
+}

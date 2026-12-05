@@ -1,0 +1,105 @@
+{
+  "name": "Bodyweight Squat",
+  "arch": "squat",
+  "ids": [
+    "airsquat"
+  ],
+  "view": {
+    "yaw": -45,
+    "pitch": 10
+  },
+  "crop": "full",
+  "accent": [
+    "thigh",
+    "pelvis"
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          0,
+          0.93
+        ],
+        "rot": [
+          2,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        0,
+        0,
+        0
+      ],
+      "hand": [
+        0.215,
+        -0.03,
+        0.835
+      ],
+      "foot": [
+        0.16,
+        0,
+        0.085
+      ],
+      "foot_rot": [
+        0,
+        0,
+        18
+      ],
+      "poles": {
+        "elbow": [
+          0.3,
+          1,
+          -0.2
+        ],
+        "knee": [
+          0.35,
+          -1,
+          0
+        ]
+      }
+    },
+    "end": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.16,
+          0.53
+        ],
+        "rot": [
+          20,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        3,
+        3,
+        3
+      ],
+      "neck": -14,
+      "head": -6,
+      "hand": [
+        0.17,
+        -0.66,
+        0.99
+      ]
+    },
+    "mid": {
+      "hand": [
+        0.19,
+        -0.46,
+        0.8
+      ]
+    }
+  },
+  "arrow": {
+    "follow": "bone:pelvis",
+    "offset": [
+      0.36,
+      0.24,
+      -0.2
+    ]
+  }
+}

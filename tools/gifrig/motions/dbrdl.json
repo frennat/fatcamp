@@ -1,0 +1,133 @@
+{
+ "name": "Dumbbell RDL",
+ "arch": "deadlift",
+ "ids": [
+  "dbrdl"
+ ],
+ "view": {
+  "yaw": -20,
+  "pitch": 6
+ },
+ "crop": "full",
+ "accent": [
+  "pelvis",
+  "thigh"
+ ],
+ "props": [
+  {
+   "id": "db_l",
+   "type": "dumbbell",
+   "attach": "hand"
+  },
+  {
+   "id": "db_r",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.94
+    ],
+    "rot": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    -1
+   ],
+   "neck": 0,
+   "head": 0,
+   "hand": [
+    0.19,
+    -0.13,
+    0.85
+   ],
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    6
+   ],
+   "poles": {
+    "knee": {
+     "at": [
+      0.2,
+      -0.9,
+      0.5
+     ]
+    },
+    "elbow": [
+     0.5,
+     1,
+     0
+    ]
+   }
+  },
+  "mid": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.16,
+     0.9
+    ],
+    "rot": [
+     42,
+     0,
+     0
+    ]
+   },
+   "hand": [
+    0.19,
+    -0.13,
+    0.62
+   ]
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.3,
+     0.86
+    ],
+    "rot": [
+     84,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -1,
+    -1,
+    0
+   ],
+   "neck": -10,
+   "head": -4,
+   "hand": [
+    0.19,
+    -0.13,
+    0.33
+   ]
+  }
+ },
+ "arrow": {
+  "follow": "bone:pelvis",
+  "offset": [
+   0.3,
+   0.2,
+   0.05
+  ]
+ }
+}

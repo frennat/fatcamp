@@ -1,0 +1,118 @@
+{
+  "name": "Standing Adductor Stretch",
+  "arch": "lateral",
+  "ids": [
+    "adductorstretch"
+  ],
+  "view": {
+    "yaw": -90,
+    "pitch": 10
+  },
+  "crop": "full",
+  "accent": [
+    "thigh"
+  ],
+  "hold": [
+    0.35,
+    1.1
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0.0,
+          0.03,
+          0.8
+        ],
+        "rot": [
+          6,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        1,
+        1,
+        1
+      ],
+      "neck": -4,
+      "hand": {
+        "bone": "thigh.L",
+        "offset": [
+          0.03,
+          -0.1,
+          -0.2
+        ]
+      },
+      "foot": [
+        0.53,
+        0,
+        0.085
+      ],
+      "foot_rot": [
+        0,
+        0,
+        28
+      ],
+      "foot_r": [
+        -0.53,
+        0,
+        0.085
+      ],
+      "foot_rot_r": [
+        0,
+        0,
+        -15
+      ],
+      "poles": {
+        "elbow": [
+          0.9,
+          0.5,
+          0
+        ],
+        "elbow_r": [
+          -0.9,
+          0.5,
+          0
+        ],
+        "knee": [
+          0.8,
+          -1,
+          0
+        ],
+        "knee_r": [
+          -0.2,
+          -1,
+          0
+        ]
+      }
+    },
+    "end": {
+      "pelvis": {
+        "pos": [
+          0.21,
+          0.06,
+          0.61
+        ],
+        "rot": [
+          12,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "arrow": {
+    "follow": "bone:pelvis",
+    "offset": [
+      0.0,
+      0.0,
+      -0.36
+    ]
+  }
+}

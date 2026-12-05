@@ -1,0 +1,124 @@
+{
+ "name": "Prone Cobra",
+ "arch": "prone",
+ "ids": [
+  "pronecobra",
+  "superman"
+ ],
+ "view": {
+  "yaw": -30,
+  "pitch": 18
+ },
+ "crop": "core",
+ "accent": [
+  "chest",
+  "abs"
+ ],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [
+    0,
+    -0.1,
+    0
+   ],
+   "size": [
+    0.62,
+    1.9,
+    0.012
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.135
+    ],
+    "rot": [
+     90,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": 6,
+   "head": 0,
+   "hand": {
+    "bone": "chest",
+    "offset": [
+     0.25,
+     -0.07,
+     -0.42
+    ]
+   },
+   "foot": [
+    0.1,
+    0.82,
+    0.09
+   ],
+   "foot_rot": [
+    165,
+    0,
+    6
+   ],
+   "poles": {
+    "elbow": [
+     0.3,
+     1,
+     0
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "spine": [
+    -11,
+    -14,
+    -14
+   ],
+   "neck": 0,
+   "clav": [
+    -6,
+    0
+   ],
+   "hand": {
+    "bone": "chest",
+    "offset": [
+     0.26,
+     0.16,
+     -0.4
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "bone:neck",
+  "radial": {
+   "pivot": [
+    0,
+    0.15,
+    0.13
+   ],
+   "d": 0.16
+  }
+ },
+ "frame_extra": [
+  [
+   0,
+   0.45,
+   0.1
+  ]
+ ]
+}

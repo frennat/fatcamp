@@ -1,0 +1,104 @@
+{
+ "name": "Barbell / EZ-Bar Curl",
+ "arch": "curl",
+ "ids": [
+  "bbcurl",
+  "ezcurl",
+  "reversecurl"
+ ],
+ "view": {
+  "yaw": -42,
+  "pitch": 6
+ },
+ "crop": "upper",
+ "accent": [
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "bar",
+   "type": "barbell",
+   "length": 1.25,
+   "plates": 1,
+   "plate_r": 0.11,
+   "attach": "hands"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.2,
+   0.04,
+   1.143
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "foot": [
+    0.11,
+    0,
+    0.085
+   ],
+   "hand": [
+    0.2,
+    -0.1,
+    0.84
+   ],
+   "poles": {
+    "elbow": {
+     "at": [
+      0.23,
+      0.55,
+      0.95
+     ]
+    }
+   }
+  },
+  "end": {
+   "hand": [
+    0.2,
+    -0.16,
+    1.4
+   ]
+  }
+ },
+ "frame_extra": [
+  [
+   0.4,
+   -0.16,
+   1.51
+  ],
+  [
+   -0.4,
+   -0.16,
+   1.51
+  ],
+  [
+   0.4,
+   -0.03,
+   0.72
+  ]
+ ],
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.2,
+    0.04,
+    1.143
+   ],
+   "d": 0.03
+  },
+  "offset": [
+   0.42,
+   0,
+   0
+  ]
+ }
+}

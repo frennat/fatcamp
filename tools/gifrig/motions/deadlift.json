@@ -1,0 +1,147 @@
+{
+ "name": "Barbell Deadlift",
+ "arch": "deadlift",
+ "ids": [
+  "deadlift",
+  "deficitdl",
+  "rackpull"
+ ],
+ "view": {
+  "yaw": -28,
+  "pitch": 8
+ },
+ "crop": "full",
+ "accent": [
+  "pelvis",
+  "thigh"
+ ],
+ "props": [
+  {
+   "id": "bar",
+   "type": "barbell",
+   "plates": 2,
+   "plate_r": 0.225
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.31,
+     0.57
+    ],
+    "rot": [
+     60,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    -2,
+    -1,
+    0
+   ],
+   "neck": -12,
+   "head": -4,
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.085,
+      0.225
+     ]
+    }
+   },
+   "grip": {
+    "prop": "bar",
+    "half": 0.235
+   },
+   "foot": [
+    0.12,
+    0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    8
+   ],
+   "poles": {
+    "knee": {
+     "at": [
+      0.25,
+      -0.9,
+      0.5
+     ]
+    },
+    "elbow": [
+     0.5,
+     1,
+     0
+    ]
+   }
+  },
+  "mid": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.3,
+     0.79
+    ],
+    "rot": [
+     55,
+     0,
+     0
+    ]
+   },
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.09,
+      0.47
+     ]
+    }
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.94
+    ],
+    "rot": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    -1
+   ],
+   "neck": 0,
+   "head": 0,
+   "props": {
+    "bar": {
+     "pos": [
+      0,
+      -0.1,
+      0.85
+     ]
+    }
+   }
+  }
+ },
+ "arrow": {
+  "follow": "prop:bar",
+  "offset": [
+   0,
+   -0.33,
+   0
+  ]
+ }
+}

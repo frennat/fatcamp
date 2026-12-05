@@ -1,0 +1,119 @@
+{
+ "name": "Cable Curl",
+ "arch": "curl",
+ "ids": [
+  "cablecurl",
+  "bandcurl"
+ ],
+ "view": {
+  "yaw": -50,
+  "pitch": 7
+ },
+ "crop": "full",
+ "accent": [
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "pulley",
+   "type": "pulley",
+   "pos": [
+    0,
+    -0.48,
+    0
+   ],
+   "wheel": 0.12,
+   "column": 0.3
+  },
+  {
+   "id": "handle",
+   "type": "cable_handle",
+   "length": 0.5,
+   "attach": "hands"
+  },
+  {
+   "id": "cable",
+   "type": "cable",
+   "from": "pulley",
+   "to": "handle"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.205,
+   0.04,
+   1.143
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ]
+   },
+   "foot": [
+    0.13,
+    0.02,
+    0.085
+   ],
+   "hand": [
+    0.205,
+    -0.09,
+    0.835
+   ],
+   "poles": {
+    "elbow": {
+     "at": [
+      0.23,
+      0.55,
+      0.95
+     ]
+    }
+   },
+   "props": {
+    "handle": {
+     "rot": [
+      58,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "end": {
+   "hand": [
+    0.205,
+    -0.144,
+    1.406
+   ],
+   "props": {
+    "handle": {
+     "rot": [
+      76,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.205,
+    0.04,
+    1.143
+   ],
+   "d": 0.03
+  },
+  "offset": [
+   0.32,
+   0,
+   0
+  ]
+ }
+}

@@ -1,0 +1,154 @@
+{
+  "name": "Bulgarian Split Squat",
+  "arch": "lunge",
+  "ids": [
+    "bulgarian"
+  ],
+  "view": {
+    "yaw": -24,
+    "pitch": 10
+  },
+  "crop": "full",
+  "accent": [
+    "thigh",
+    "pelvis"
+  ],
+  "props": [
+    {
+      "id": "bench",
+      "type": "bench",
+      "pos": [
+        -0.25,
+        0.42,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        90
+      ],
+      "length": 1.0
+    },
+    {
+      "id": "db_l",
+      "type": "dumbbell",
+      "attach": "hand"
+    },
+    {
+      "id": "db_r",
+      "type": "dumbbell",
+      "attach": "hand_r"
+    }
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          -0.07,
+          0.78
+        ],
+        "rot": [
+          8,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        1,
+        1,
+        1
+      ],
+      "hand": [
+        0.26,
+        -0.152,
+        0.678
+      ],
+      "props": {
+        "db_l": {
+          "rot": [
+            0,
+            0,
+            90
+          ]
+        },
+        "db_r": {
+          "rot": [
+            0,
+            0,
+            90
+          ]
+        }
+      },
+      "foot": [
+        0.11,
+        -0.5,
+        0.085
+      ],
+      "foot_rot": [
+        0,
+        0,
+        4
+      ],
+      "foot_r": [
+        -0.1,
+        0.27,
+        0.5
+      ],
+      "foot_rot_r": [
+        160,
+        0,
+        0
+      ],
+      "poles": {
+        "elbow": [
+          0.3,
+          1,
+          0
+        ],
+        "knee": [
+          0.05,
+          -1,
+          0
+        ],
+        "knee_r": [
+          0,
+          -0.4,
+          -1
+        ]
+      }
+    },
+    "end": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.0,
+          0.55
+        ],
+        "rot": [
+          14,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        1,
+        1,
+        1
+      ],
+      "hand": [
+        0.26,
+        -0.132,
+        0.437
+      ]
+    }
+  },
+  "arrow": {
+    "follow": "bone:pelvis",
+    "offset": [
+      0.0,
+      0.5,
+      0.3
+    ]
+  }
+}

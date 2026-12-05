@@ -1,0 +1,101 @@
+{
+ "name": "Dumbbell Side Bend",
+ "arch": "sidebend",
+ "ids": [
+  "sidebend"
+ ],
+ "view": "front",
+ "crop": "full",
+ "accent": [
+  "abs"
+ ],
+ "props": [
+  {
+   "id": "db",
+   "type": "dumbbell",
+   "attach": "hand_r"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.935
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "side": -8,
+   "hand": {
+    "bone": "pelvis",
+    "offset": [
+     0.175,
+     -0.01,
+     0.06
+    ]
+   },
+   "hand_r": [
+    -0.235,
+    0.0,
+    0.83
+   ],
+   "props": {
+    "db": {
+     "rot": [
+      0,
+      0,
+      90
+     ]
+    }
+   },
+   "foot": [
+    0.15,
+    0,
+    0.085
+   ],
+   "foot_rot": [
+    0,
+    0,
+    8
+   ],
+   "poles": {
+    "elbow": [
+     1,
+     0.4,
+     0
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "side": 30,
+   "hand_r": [
+    -0.35,
+    0.0,
+    0.64
+   ]
+  }
+ },
+ "arrow": {
+  "follow": "tail:head",
+  "offset": [
+   0,
+   0,
+   0.12
+  ]
+ }
+}

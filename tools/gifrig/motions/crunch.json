@@ -1,0 +1,53 @@
+{
+ "name": "Crunch",
+ "arch": "crunch",
+ "ids": ["bwcrunch", "crunch", "heeltouch"],
+ "view": {
+  "yaw": -28,
+  "pitch": 14
+ },
+ "crop": ["pelvis", "spine1", "spine2", "chest", "neck", "head", "upper_arm", "forearm", "hand", "thigh", "shin"],
+ "accent": ["abs"],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [0, 0.1, 0],
+   "size": [0.62, 1.9, 0.012]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [0, 0, 0.128],
+    "rot": [-90, 0, 0]
+   },
+   "spine": [0, 0, 0],
+   "neck": 6,
+   "head": 0,
+   "hand": {
+    "bone": "head",
+    "offset": [0.05, 0.095, 0.07]
+   },
+   "foot": [0.11, -0.6, 0.097],
+   "foot_rot": [0, 0, 6],
+   "poles": {
+    "elbow": [1, 0.2, 0.2],
+    "knee": [0.15, -1, 0]
+   }
+  },
+  "end": {
+   "spine": [12, 14, 10],
+   "neck": 10,
+   "head": 4
+  }
+ },
+ "arrow": {
+  "follow": "tail:head",
+  "radial": {
+   "pivot": [0, 0.1, 0.13],
+   "d": 0.1
+  },
+  "offset": [0, 0, 0]
+ }
+}

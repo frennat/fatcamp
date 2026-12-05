@@ -1,0 +1,238 @@
+{
+ "name": "Cable Crunch",
+ "arch": "cablecrunch",
+ "ids": [
+  "cablecrunch"
+ ],
+ "view": {
+  "yaw": -18,
+  "pitch": 8
+ },
+ "crop": "full",
+ "accent": [
+  "abs"
+ ],
+ "props": [
+  {
+   "id": "stack",
+   "type": "assembly",
+   "pos": [
+    0,
+    -0.78,
+    0
+   ],
+   "parts": [
+    {
+     "box": [
+      0,
+      0,
+      1.1
+     ],
+     "size": [
+      0.14,
+      0.14,
+      2.2
+     ],
+     "mat": "frame"
+    },
+    {
+     "box": [
+      0,
+      0,
+      0.02
+     ],
+     "size": [
+      0.5,
+      0.4,
+      0.04
+     ],
+     "mat": "frame"
+    },
+    {
+     "box": [
+      0,
+      0.12,
+      2.06
+     ],
+     "size": [
+      0.06,
+      0.24,
+      0.06
+     ],
+     "mat": "frame"
+    },
+    {
+     "cyl": [
+      [
+       -0.02,
+       0.2,
+       2.02
+      ],
+      [
+       0.02,
+       0.2,
+       2.02
+      ]
+     ],
+     "r": 0.05,
+     "mat": "steel"
+    }
+   ]
+  },
+  {
+   "id": "knot",
+   "type": "assembly",
+   "parts": [
+    {
+     "sphere": [
+      0,
+      0,
+      0
+     ],
+     "r": 0.022,
+     "mat": "#3a3d46"
+    }
+   ]
+  },
+  {
+   "id": "cable",
+   "type": "cable",
+   "from": [
+    0,
+    -0.58,
+    1.97
+   ],
+   "to": "knot"
+  },
+  {
+   "id": "ropeL",
+   "type": "rope",
+   "pts": [
+    "prop:knot",
+    "hand"
+   ],
+   "r": 0.012,
+   "n": 6,
+   "mat": "#3a3d46"
+  },
+  {
+   "id": "ropeR",
+   "type": "rope",
+   "pts": [
+    "prop:knot",
+    "hand_r"
+   ],
+   "r": 0.012,
+   "n": 6,
+   "mat": "#3a3d46"
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     -0.0035,
+     0.505
+    ],
+    "rot": [
+     8,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": 4,
+   "head": 0,
+   "hand": {
+    "bone": "head",
+    "offset": [
+     0.075,
+     -0.075,
+     0.0
+    ]
+   },
+   "props": {
+    "knot": {
+     "attach": {
+      "bone": "head",
+      "offset": [
+       0,
+       -0.2,
+       0.17
+      ]
+     }
+    }
+   },
+   "foot": [
+    0.1,
+    0.415,
+    0.11
+   ],
+   "foot_rot": [
+    120,
+    0,
+    0
+   ],
+   "poles": {
+    "elbow": [
+     0.4,
+     -1,
+     -0.6
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.04,
+     0.49
+    ],
+    "rot": [
+     32,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    22,
+    26,
+    22
+   ],
+   "neck": 12
+  }
+ },
+ "arrow": {
+  "follow": "tail:head",
+  "radial": {
+   "pivot": [
+    0,
+    0.05,
+    0.5
+   ],
+   "d": 0.07
+  },
+  "offset": [
+   0.2,
+   0,
+   0
+  ]
+ },
+ "frame_extra": [
+  [
+   0,
+   -0.6,
+   1.45
+  ]
+ ]
+}

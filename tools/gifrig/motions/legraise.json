@@ -1,0 +1,52 @@
+{
+ "name": "Lying Leg Raise",
+ "arch": "legraise",
+ "ids": ["legraise"],
+ "view": {
+  "yaw": -22,
+  "pitch": 12
+ },
+ "crop": "full",
+ "accent": ["abs", "thigh"],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [0, 0.1, 0],
+   "size": [0.62, 1.9, 0.012]
+  }
+ ],
+ "arcs": {
+  "foot": [0.095, -0.02, 0.128]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [0, 0, 0.128],
+    "rot": [-90, 0, 0]
+   },
+   "spine": [0, 0, 0],
+   "neck": 0,
+   "head": 0,
+   "hand": [0.24, -0.06, 0.045],
+   "foot": [0.095, -0.85, 0.215],
+   "foot_rot": [-61.0, -0.0, 0.0],
+   "poles": {
+    "elbow": [1, 0, 0],
+    "knee": [0.1, -1, 0]
+   }
+  },
+  "end": {
+   "foot": [0.095, -0.049, 0.962],
+   "foot_rot": [-143.0, -0.0, 0.0]
+  }
+ },
+ "arrow": {
+  "follow": "foot",
+  "radial": {
+   "pivot": [0.095, -0.02, 0.128],
+   "d": 0.16
+  },
+  "offset": [0.06, 0, 0]
+ }
+}

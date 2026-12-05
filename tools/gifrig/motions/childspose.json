@@ -1,0 +1,127 @@
+{
+ "name": "Child's Pose",
+ "arch": "mobility",
+ "ids": [
+  "childspose"
+ ],
+ "view": {
+  "yaw": -10,
+  "pitch": 12
+ },
+ "crop": "full",
+ "accent": [
+  "spine1",
+  "abs"
+ ],
+ "hold": [
+  0.3,
+  1.1
+ ],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [
+    0,
+    -0.1,
+    0
+   ],
+   "size": [
+    0.62,
+    1.9,
+    0.012
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.5
+    ],
+    "rot": [
+     90,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": 0,
+   "head": 0,
+   "hand": [
+    0.2,
+    -0.8,
+    0.045
+   ],
+   "hand_dir": [
+    0,
+    -1,
+    0
+   ],
+   "palm": [
+    0,
+    0,
+    -1
+   ],
+   "foot": [
+    0.1,
+    0.42,
+    0.09
+   ],
+   "foot_rot": [
+    170,
+    0,
+    4
+   ],
+   "poles": {
+    "elbow": [
+     0.3,
+     1,
+     0
+    ],
+    "knee": {
+     "at": [
+      0.15,
+      -0.6,
+      -0.4
+     ]
+    }
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.32,
+     0.3
+    ],
+    "rot": [
+     100,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    4,
+    4,
+    4
+   ],
+   "neck": 8,
+   "head": 0
+  }
+ },
+ "arrow": {
+  "follow": "bone:pelvis",
+  "offset": [
+   0,
+   0.05,
+   0.25
+  ]
+ }
+}

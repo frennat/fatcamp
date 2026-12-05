@@ -1,0 +1,108 @@
+{
+ "name": "Bench Dip",
+ "arch": "dip",
+ "ids": [
+  "benchdip"
+ ],
+ "view": {
+  "yaw": -15,
+  "pitch": 12
+ },
+ "crop": "full",
+ "accent": [
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "bench",
+   "type": "bench",
+   "pos": [
+    0,
+    0.27,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.035,
+     0.58
+    ],
+    "rot": [
+     2,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    2,
+    2,
+    2
+   ],
+   "neck": 0,
+   "head": 0,
+   "hand": [
+    0.19,
+    0.075,
+    0.475
+   ],
+   "hand_dir": [
+    0,
+    -1,
+    -0.25
+   ],
+   "foot": [
+    0.12,
+    -0.68,
+    0.085
+   ],
+   "foot_rot": [
+    -40,
+    0,
+    6
+   ],
+   "poles": {
+    "elbow": [
+     0.15,
+     1,
+     0
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0.6
+    ]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0,
+     0.0,
+     0.31
+    ],
+    "rot": [
+     8,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "arrow": {
+  "follow": "bone:pelvis",
+  "offset": [
+   0.3,
+   -0.05,
+   0
+  ]
+ }
+}

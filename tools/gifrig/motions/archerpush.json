@@ -1,0 +1,114 @@
+{
+ "name": "Archer Push-Up",
+ "arch": "pushup",
+ "ids": [
+  "archerpush"
+ ],
+ "view": {
+  "yaw": -60,
+  "pitch": 30
+ },
+ "crop": "upper",
+ "accent": [
+  "chest",
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "mat",
+   "type": "mat",
+   "pos": [
+    0,
+    0.2,
+    0
+   ],
+   "size": [
+    1.5,
+    1.9,
+    0.012
+   ]
+  }
+ ],
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0.0,
+     -0.026,
+     0.342
+    ],
+    "rot": [
+     74.92,
+     0,
+     0
+    ]
+   },
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "neck": -10,
+   "head": 0,
+   "hand": [
+    0.56,
+    -0.536,
+    0.04
+   ],
+   "hand_dir": [
+    0.45,
+    -1,
+    0
+   ],
+   "foot": [
+    0.12,
+    0.8,
+    0.12
+   ],
+   "foot_rot": [
+    125,
+    0,
+    0
+   ],
+   "poles": {
+    "elbow": [
+     0.6,
+     0.6,
+     -1
+    ],
+    "knee": [
+     0.1,
+     -1,
+     0
+    ]
+   }
+  },
+  "end": {
+   "pelvis": {
+    "pos": [
+     0.2,
+     -0.052,
+     0.196
+    ],
+    "rot": [
+     84.88,
+     0,
+     -4
+    ]
+   },
+   "twist": 0,
+   "neck": -14
+  }
+ },
+ "frame_points": [
+  "tail:shin.L"
+ ],
+ "arrow": {
+  "follow": "bone:chest",
+  "offset": [
+   0,
+   0,
+   0.3
+  ]
+ }
+}

@@ -1,0 +1,191 @@
+{
+  "name": "Seated Calf Stretch",
+  "arch": "stretch",
+  "ids": [
+    "calfstrapstretch"
+  ],
+  "view": {
+    "yaw": -14,
+    "pitch": 14
+  },
+  "crop": "full",
+  "accent": [
+    "shin"
+  ],
+  "props": [
+    {
+      "id": "mat",
+      "type": "mat",
+      "pos": [
+        0,
+        -0.35,
+        0
+      ],
+      "size": [
+        0.62,
+        1.5,
+        0.012
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "assembly",
+      "parts": [
+        {
+          "box": [
+            0.0,
+            0,
+            0
+          ],
+          "size": [
+            0.09,
+            0.012,
+            0.05
+          ],
+          "mat": "rubber",
+          "bevel": 0.004
+        }
+      ]
+    },
+    {
+      "id": "strap",
+      "type": "rope",
+      "pts": [
+        "hand",
+        "prop:loop",
+        "hand_r"
+      ],
+      "r": 0.007,
+      "mat": "rubber",
+      "n": 8
+    }
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.0,
+          0.135
+        ],
+        "rot": [
+          12,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        3,
+        3,
+        3
+      ],
+      "neck": -6,
+      "hand": [
+        0.13,
+        -0.47,
+        0.42
+      ],
+      "foot": [
+        0.1,
+        -0.82,
+        0.09
+      ],
+      "foot_rot": [
+        -72,
+        0,
+        0
+      ],
+      "foot_r": [
+        -0.12,
+        -0.8,
+        0.09
+      ],
+      "foot_rot_r": [
+        -75,
+        0,
+        0
+      ],
+      "props": {
+        "loop": {
+          "pos": [
+            0.1,
+            -0.932,
+            0.19
+          ],
+          "rot": [
+            18,
+            0,
+            0
+          ]
+        }
+      },
+      "poles": {
+        "elbow": [
+          0.5,
+          0.6,
+          -0.4
+        ],
+        "knee": [
+          0.05,
+          0,
+          1
+        ]
+      }
+    },
+    "end": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.0,
+          0.135
+        ],
+        "rot": [
+          8,
+          0,
+          0
+        ]
+      },
+      "hand": [
+        0.13,
+        -0.36,
+        0.47
+      ],
+      "foot_rot": [
+        -108,
+        0,
+        0
+      ],
+      "props": {
+        "loop": {
+          "pos": [
+            0.1,
+            -0.851,
+            0.237
+          ],
+          "rot": [
+            -18,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "arcs": {},
+  "arrow": {
+    "follow": "prop:loop",
+    "radial": {
+      "pivot": [
+        0.1,
+        -0.82,
+        0.09
+      ],
+      "d": 0.12
+    },
+    "offset": [
+      0.1,
+      0,
+      0
+    ]
+  }
+}

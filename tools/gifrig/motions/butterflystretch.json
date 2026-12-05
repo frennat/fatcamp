@@ -1,0 +1,113 @@
+{
+  "name": "Butterfly Stretch",
+  "arch": "stretch",
+  "ids": [
+    "butterflystretch"
+  ],
+  "view": {
+    "yaw": -78,
+    "pitch": 32
+  },
+  "crop": "full",
+  "accent": [
+    "thigh"
+  ],
+  "props": [
+    {
+      "id": "mat",
+      "type": "mat",
+      "pos": [
+        0,
+        -0.2,
+        0
+      ],
+      "size": [
+        0.9,
+        1.1,
+        0.012
+      ]
+    }
+  ],
+  "poses": {
+    "start": {
+      "pelvis": {
+        "pos": [
+          0,
+          0.0,
+          0.135
+        ],
+        "rot": [
+          18,
+          0,
+          0
+        ]
+      },
+      "spine": [
+        4,
+        4,
+        3
+      ],
+      "neck": -10,
+      "head": -4,
+      "hand": [
+        0.07,
+        -0.45,
+        0.13
+      ],
+      "foot": [
+        0.075,
+        -0.36,
+        0.075
+      ],
+      "foot_rot": [
+        0,
+        80,
+        0
+      ],
+      "poles": {
+        "elbow": [
+          1,
+          0.2,
+          -0.4
+        ],
+        "knee": [
+          1,
+          -0.25,
+          1.0
+        ]
+      }
+    },
+    "end": {
+      "spine": [
+        5,
+        5,
+        4
+      ],
+      "poles": {
+        "knee": [
+          1,
+          -0.25,
+          0.3
+        ]
+      }
+    }
+  },
+  "arrow": {
+    "follow": "tail:thigh.L",
+    "offset": [
+      0.06,
+      0,
+      0.13
+    ]
+  },
+  "extra_arrows": [
+    {
+      "follow": "tail:thigh.R",
+      "offset": [
+        -0.06,
+        0,
+        0.13
+      ]
+    }
+  ]
+}

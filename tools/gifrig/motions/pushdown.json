@@ -1,0 +1,205 @@
+{
+ "name": "Triceps Pushdown",
+ "arch": "pushdown",
+ "ids": [
+  "pushdown",
+  "ropepushdown",
+  "bandpushdown"
+ ],
+ "view": {
+  "yaw": -40,
+  "pitch": 6
+ },
+ "crop": "upper",
+ "accent": [
+  "upper_arm"
+ ],
+ "props": [
+  {
+   "id": "tower",
+   "type": "assembly",
+   "pos": [
+    0,
+    -0.62,
+    0
+   ],
+   "parts": [
+    {
+     "box": [
+      0,
+      -0.12,
+      1.15
+     ],
+     "size": [
+      0.12,
+      0.12,
+      2.3
+     ],
+     "bevel": 0.008,
+     "mat": "frame"
+    },
+    {
+     "box": [
+      0,
+      -0.08,
+      0.02
+     ],
+     "size": [
+      0.5,
+      0.42,
+      0.04
+     ],
+     "bevel": 0.008,
+     "mat": "frame"
+    },
+    {
+     "box": [
+      0,
+      -0.01,
+      2.22
+     ],
+     "size": [
+      0.06,
+      0.26,
+      0.05
+     ],
+     "bevel": 0.006,
+     "mat": "frame"
+    },
+    {
+     "cyl": [
+      [
+       -0.014,
+       0.1,
+       2.16
+      ],
+      [
+       0.014,
+       0.1,
+       2.16
+      ]
+     ],
+     "r": 0.05,
+     "bevel": 0.004,
+     "mat": "steel"
+    }
+   ]
+  },
+  {
+   "id": "handle",
+   "type": "cable_handle",
+   "length": 0.5,
+   "attach": "hands"
+  },
+  {
+   "id": "cable",
+   "type": "cable",
+   "from": [
+    0,
+    -0.52,
+    2.11
+   ],
+   "to": "handle"
+  }
+ ],
+ "arcs": {
+  "hand": [
+   0.2049,
+   -0.0133,
+   1.1369
+  ]
+ },
+ "poses": {
+  "start": {
+   "pelvis": {
+    "pos": [
+     0,
+     0,
+     0.93
+    ],
+    "rot": [
+     8,
+     0,
+     0
+    ]
+   },
+   "foot": [
+    0.13,
+    0,
+    0.085
+   ],
+   "spine": [
+    0,
+    0,
+    0
+   ],
+   "hand": [
+    0.1952,
+    -0.3031,
+    1.2722
+   ],
+   "poles": {
+    "elbow": {
+     "at": [
+      0.2549,
+      0.5867,
+      1.0369
+     ]
+    }
+   },
+   "props": {
+    "handle": {
+     "rot": [
+      -70,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "end": {
+   "hand": [
+    0.2049,
+    -0.1288,
+    0.8385
+   ],
+   "props": {
+    "handle": {
+     "rot": [
+      -80,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "frame_extra": [
+  [
+   0,
+   -0.66,
+   2.2
+  ],
+  [
+   0,
+   -0.3,
+   2.2
+  ]
+ ],
+ "arrow": {
+  "follow": "hand",
+  "radial": {
+   "pivot": [
+    0.2049,
+    -0.0133,
+    1.1369
+   ],
+   "d": 0.03
+  },
+  "offset": [
+   0.32,
+   0,
+   0
+  ]
+ }
+}

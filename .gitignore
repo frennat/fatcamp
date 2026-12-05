@@ -9,4 +9,8 @@ www/
 ios/App/Pods/
 ios/DerivedData/
 *.xcuserdatad
-tools/rig-harness/
+tools/gifrig/out/
+tools/gifrig/bin/
+tools/gifrig/__pycache__/
+*.blend1
+supabase/.temp/

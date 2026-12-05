@@ -8,7 +8,7 @@
  * Content-derived rather than incrementing: rebuilding without changing
  * anything leaves the stamp alone, so identical builds don't churn the cache. */
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 
 /* Everything the service worker serves has to feed the stamp, not just the
    shell. Icons were left out at first, so replacing the logo changed no hash,
@@ -17,6 +17,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 const files = ["index.html", "manifest.json",
                "icons/icon-192.png", "icons/icon-512.png",
                "icons/icon-180.png", "icons/maskable-512.png"];
+/* The movement replays are cached on first view, not precached, but a
+   re-rendered GIF keeps its name, so it has to move the stamp too or an
+   installed copy keeps showing the old picture. */
+if (existsSync("media/moves"))
+  for (const f of readdirSync("media/moves").sort()) if (f.endsWith(".gif")) files.push("media/moves/" + f);
 const h = createHash("sha256");
 for (const f of files) h.update(readFileSync(f));
 const stamp = h.digest("hex").slice(0, 10);
