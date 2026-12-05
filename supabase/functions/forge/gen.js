@@ -1758,7 +1758,8 @@ function movePoints(m, effort){
 }
 function claimedTotal(s){
   /* claimedPts is what actually landed — partial claims bank less than movePoints */
-  return s.moves.reduce((a,m) => a + (m.claimed ? (m.claimedPts != null ? m.claimedPts : movePoints(m, s.cfg.effort)) : 0), 0);
+  /* keptPts: claims on movements later removed from the session stay banked */
+  return (s.keptPts|0) + s.moves.reduce((a,m) => a + (m.claimed ? (m.claimedPts != null ? m.claimedPts : movePoints(m, s.cfg.effort)) : 0), 0);
 }
 function scoreSession(s, streak){
   const em = [0,.85,1,1.15,1.35][s.cfg.effort];
@@ -2222,9 +2223,17 @@ function watchPayload(s){
     cfg:JSON.stringify(Object.assign({}, s.cfg, {seed:undefined, fixed:Array.isArray(s.fixed) && s.fixed.length ? s.fixed : undefined})),
     warmup:s.warmup ? {mins:s.warmup.mins|0, moves:s.warmup.moves.map((w, i) =>
       ({i, n:w.n, dose:w.dose, done:!!w.done}))} : null,
+    /* k: the slot's stable key (phone-assigned uid; a session that never met
+       the phone falls back to index+id). mid: catalogue id. sl: per-set
+       {w, r} logs, null where a set has none. */
     moves:s.moves.map((m, i) => ({i, n:m.x.n, sets:m.sets, reps:String(repsLabel(m)), rest:m.rest|0,
-      done:Array.from({length:m.sets}, (_, k) => !!m.doneSets[k]), claimed:!!m.claimed,
-      failure:!!m.failure, weight:String(m.weight || ""), cls:m.x.cls, a:m.x.arch || ""})),
+      done:Array.from({length:m.sets}, (_, j) => !!m.doneSets[j]), claimed:!!m.claimed,
+      failure:!!m.failure, weight:String(m.weight || ""), cls:m.x.cls, a:m.x.arch || "",
+      k:m.uid ? String(m.uid) : "i:" + i + ":" + m.id, mid:String(m.id),
+      sl:Array.from({length:m.sets}, (_, j) => {
+        const v = Array.isArray(m.sl) ? m.sl[j] : null;
+        return v && m.doneSets[j] ? {w:String(v.w || ""), r:v.r|0} : null;
+      })})),
     cardio:s.cardio ? {n:s.cardio.x.n, style:s.cardio.style, styleName:s.cardio.styleName,
       mins:s.cardio.mins|0, target:cardioTarget(s.cardio), segs:s.cardio.segs || [],
       done:!!s.cardio.done, doneMins:s.cardio.doneMins != null ? s.cardio.doneMins : null} : null

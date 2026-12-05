@@ -8,6 +8,8 @@ struct SessionView: View {
     @EnvironmentObject var coach: Coach
     @EnvironmentObject var workout: WorkoutManager
     @State private var askReset = false
+    @State private var adding = false
+    @State private var removing: WatchSession.Move?
 
     var body: some View {
         Group {
@@ -32,7 +34,7 @@ struct SessionView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 4, trailing: 0))
 
-            if let a = coach.lastAuto, let m = s.moves.first(where: { $0.i == a.move }) {
+            if let a = coach.lastAuto, let m = s.move(a.move) {
                 UndoBanner(text: "\(m.n): set \(a.set + 1) logged (\(a.reps) reps)") { coach.undoAuto() }
             }
 
@@ -51,7 +53,22 @@ struct SessionView: View {
 
             Section {
                 ForEach(s.moves) { m in
-                    NavigationLink(value: Route.move(m.i)) { MoveRow(move: m) }
+                    NavigationLink(value: Route.move(m.key)) { MoveRow(move: m) }
+                        .swipeActions(edge: .trailing) {
+                            if s.moves.count > 1 {
+                                Button(role: .destructive) { removing = m } label: {
+                                    Label("Remove", systemImage: "trash")
+                                }
+                            }
+                        }
+                }
+                Button { adding = true } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.magnifyingglass")
+                            .font(.system(size: 13)).foregroundStyle(Color.fcAccent).frame(width: 18)
+                        Text("Add movement").fcHeading(13, lines: 1)
+                        Spacer(minLength: 0)
+                    }
                 }
                 if let c = s.cardio {
                     NavigationLink(value: Route.cardio) {
@@ -83,6 +100,15 @@ struct SessionView: View {
         } message: {
             Text(s.hasProgress ? "Logged sets on this one are thrown away." : "Same criteria, fresh movements — or none.")
         }
+        .confirmationDialog("Remove \(removing?.n ?? "movement")?",
+                            isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            titleVisibility: .visible) {
+            Button("Remove", role: .destructive) { if let m = removing { coach.remove(m) }; removing = nil }
+            Button("Cancel", role: .cancel) { removing = nil }
+        } message: {
+            Text((removing?.doneCount ?? 0) > 0 ? "Its logged sets go with it." : "It comes out of today's session.")
+        }
+        .sheet(isPresented: $adding) { AddMoveView { adding = false } }
     }
 
     /// Ring, title and one eyebrow line. While the workout runs, heart rate and
@@ -204,18 +230,88 @@ struct UndoBanner: View {
     }
 }
 
+/// The rest clock while it runs (with ±15 s, which also changes the
+/// movement's rest), then "Rest's up" counting the overtime until the next set
+/// is logged. Nothing moves on when it runs out.
 struct RestPill: View {
     @EnvironmentObject var coach: Coach
     var body: some View {
         if let end = coach.restEndsAt {
-            HStack {
-                Image(systemName: "timer").foregroundStyle(Color.fcAccent)
-                Text("Rest").fcEyebrow(9, color: .white)
-                Spacer()
-                Text(timerInterval: Date()...end, countsDown: true).font(FC.num(18))
-                Button { coach.stopRest() } label: { Image(systemName: "forward.fill") }
-                    .buttonStyle(.plain)
+            VStack(spacing: 4) {
+                HStack {
+                    Image(systemName: "timer").foregroundStyle(Color.fcAccent)
+                    Text("Rest").fcEyebrow(9, color: .white)
+                    Spacer()
+                    Text(timerInterval: Date()...end, countsDown: true).font(FC.num(18))
+                    Button { coach.stopRest() } label: { Image(systemName: "forward.fill") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Skip rest")
+                }
+                HStack(spacing: 6) {
+                    Button("−15s") { coach.adjustRest(by: -15) }
+                    Button("+15s") { coach.adjustRest(by: 15) }
+                }
+                .font(FC.mono(10, .semibold))
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
             }
+        } else if let done = coach.restDoneAt {
+            HStack {
+                Image(systemName: "bell.fill").foregroundStyle(Color.fcAccent)
+                Text("Rest's up").fcEyebrow(9, color: .fcAccent)
+                Spacer()
+                Text(timerInterval: done...Date.distantFuture, countsDown: false).font(FC.num(14))
+                    .foregroundStyle(Color.fcDim)
+                Button { coach.dismissRestDone() } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss")
+            }
+        }
+    }
+}
+
+/// Search the phone's movement catalogue and add one to today's session.
+/// Type, scribble or dictate into the field; the list narrows as you go.
+struct AddMoveView: View {
+    @EnvironmentObject var store: SessionStore
+    let done: () -> Void
+    @State private var query = ""
+
+    var body: some View {
+        let hits = CatalogItem.search(query, in: store.catalog)
+        List {
+            TextField("Search movements", text: $query)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if store.catalog.isEmpty {
+                Text("Open Fatcamp on your phone once to load the movement list.").font(.footnote)
+                    .foregroundStyle(Color.fcDim)
+            } else if hits.isEmpty {
+                Text("Nothing matches \"\(query)\".").font(.footnote).foregroundStyle(Color.fcDim)
+            }
+            ForEach(hits.prefix(80)) { item in
+                Button {
+                    store.addMove(item)
+                    Buzz.set()
+                    done()
+                } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(item.n).fcHeading(13, lines: 2)
+                        Text(Self.className(item.c)).fcEyebrow(7)
+                    }
+                }
+            }
+        }
+        .navigationTitle("Add")
+    }
+
+    static func className(_ c: String) -> String {
+        switch c {
+        case "comp": return "Compound"
+        case "acc":  return "Accessory"
+        case "iso":  return "Isolation"
+        case "core": return "Core"
+        default:     return c
         }
     }
 }

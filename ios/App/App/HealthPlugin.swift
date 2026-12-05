@@ -89,9 +89,14 @@ public class HealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 var row: [String: Any] = [
                     "day":     fmt.string(from: w.startDate),
                     "start":   ISO8601DateFormatter().string(from: w.startDate),
+                    "end":     ISO8601DateFormatter().string(from: w.endDate),
                     "minutes": Int((w.duration / 60).rounded()),
                     "type":    Self.name(for: w.workoutActivityType),
-                    "source":  w.sourceRevision.source.name
+                    "source":  w.sourceRevision.source.name,
+                    /* stable per workout, so the app can turn each one into
+                       points exactly once */
+                    "uuid":    w.uuid.uuidString,
+                    "kcal":    Int(Self.kcal(of: w).rounded())
                 ]
                 /* our own sessions come back through this query too; the app
                    filters them out by bundle id so nothing is double counted */
@@ -141,6 +146,16 @@ public class HealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 finish()
             }
         }
+    }
+
+    /// Active energy for the workout, 0 when the recording app stored none.
+    private static func kcal(of w: HKWorkout) -> Double {
+        if #available(iOS 16.0, *),
+           let type = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned),
+           let sum = w.statistics(for: type)?.sumQuantity() {
+            return sum.doubleValue(for: .kilocalorie())
+        }
+        return w.totalEnergyBurned?.doubleValue(for: .kilocalorie()) ?? 0
     }
 
     private static func name(for t: HKWorkoutActivityType) -> String {

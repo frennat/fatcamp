@@ -11,7 +11,14 @@ enum Buzz {
     static func set()   { WKInterfaceDevice.current().play(.click) }
     static func forge() { WKInterfaceDevice.current().play(.directionUp) }
     static func bank()  { WKInterfaceDevice.current().play(.success) }
-    static func restDone()    { WKInterfaceDevice.current().play(.notification) }
+    /// Rest's up: three hard taps, so it's felt mid-conversation or with the
+    /// wrist down, not mistaken for a set's click.
+    static func restDone() {
+        let d = WKInterfaceDevice.current()
+        d.play(.notification)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { d.play(.notification) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { d.play(.directionUp) }
+    }
     static func detectedSet() { WKInterfaceDevice.current().play(.notification) }
     static func start() { WKInterfaceDevice.current().play(.start) }
     static func stop()  { WKInterfaceDevice.current().play(.stop) }

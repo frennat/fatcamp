@@ -182,18 +182,34 @@ public class WatchPlugin: CAPPlugin, CAPBridgedPlugin {
         /* revive: the sid of a session Undo brought back after the watch reset it,
            so the watch lets it out of its buried list */
         let revive = call.getString("revive") ?? ""
+        /* catalog: every movement the phone can prescribe ({id, n, c}), for search
+           on the wrist. The page sends it only when it changed, but application
+           context replaces the whole dictionary on every push, so the last one is
+           kept (across launches too) and goes out with every context. */
+        let catalog = call.getString("catalog") ?? ""
+        let catalogChanged = !catalog.isEmpty && catalog != Self.lastCatalog
+        if catalogChanged { Self.lastCatalog = catalog }
         let now = Date().timeIntervalSince1970
         var ctx: [String: Any] = ["session": json, "profile": profile, "at": now]
         if !revive.isEmpty { ctx["revive"] = revive }
+        if !Self.lastCatalog.isEmpty { ctx["catalog"] = Self.lastCatalog }
         do { try s.updateApplicationContext(ctx) } catch {
             call.reject(error.localizedDescription); return
         }
         if s.isReachable {
             var msg = ctx
             msg["type"] = "session"
+            /* the live message stays small; the catalogue rides along only when new */
+            if !catalogChanged { msg.removeValue(forKey: "catalog") }
             s.sendMessage(msg, replyHandler: nil, errorHandler: nil)
         }
         call.resolve(["sent": true])
+    }
+
+    private static let catalogKey = "fatcamp.watch.catalog"
+    private static var lastCatalog: String {
+        get { UserDefaults.standard.string(forKey: catalogKey) ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: catalogKey) }
     }
 
     /// Hand every queued watch event to the page and forget them.

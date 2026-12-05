@@ -1,9 +1,11 @@
 import Foundation
 import WatchKit
+import UserNotifications
 
-/// Where the wrist can be: the warm-up, a movement (by its index) or the cardio block.
+/// Where the wrist can be: the warm-up, a movement (by its key, which outlives
+/// movements being added or removed around it) or the cardio block.
 enum Route: Hashable {
-    case warmup, move(Int), cardio
+    case warmup, move(String), cardio
 
     /* stored as text in "fc.coach" so a relaunch lands on the same screen */
     var key: String {
@@ -17,7 +19,7 @@ enum Route: Hashable {
         guard let k = key else { return nil }
         if k == "warmup" { self = .warmup }
         else if k == "cardio" { self = .cardio }
-        else if k.hasPrefix("move:"), let i = Int(k.dropFirst(5)) { self = .move(i) }
+        else if k.hasPrefix("move:"), k.count > 5 { self = .move(String(k.dropFirst(5))) }
         else { return nil }
     }
 }
@@ -44,8 +46,13 @@ final class Coach: ObservableObject {
     @Published private(set) var pausedAt: Route? { didSet { persist() } }
     @Published private(set) var restEndsAt: Date? { didSet { persist() } }
     @Published private(set) var restTotal: Int = 0
+    /// When the last rest ran out. The wrist stays put and says so until the
+    /// next set is logged: nothing moves on by itself.
+    @Published private(set) var restDoneAt: Date?
+    /// The movement the running rest belongs to, so ± on the clock also changes its rest.
+    @Published private(set) var restMove: String?
     @Published private(set) var liveReps: Int = 0
-    @Published private(set) var lastAuto: (move: Int, set: Int, reps: Int)?
+    @Published private(set) var lastAuto: (move: String, set: Int, reps: Int)?
 
     let store = SessionStore.shared
     let workout = WorkoutManager.shared
@@ -79,6 +86,9 @@ final class Coach: ObservableObject {
     /// Start the Apple workout, then tell the phone if Health is recording it.
     private func beginWorkout() async {
         await workout.start(.strength)
+        /* running now keeps the app awake with the wrist down, so restRanOut's buzz
+           lands; a notice queued before that would double it */
+        if workout.running { cancelRestNotice() }
         if workout.healthRecording { store.reportWorkoutStarted() }
     }
 
@@ -87,7 +97,7 @@ final class Coach: ObservableObject {
     var nextRoute: Route? {
         guard let s = store.session else { return nil }
         if let w = s.warmup, !w.moves.isEmpty, !w.allDone, s.doneSets == 0, warmupSkipped != s.sid { return .warmup }
-        if let m = s.moves.first(where: { !$0.complete }) { return .move(m.i) }
+        if let m = s.moves.first(where: { !$0.complete }) { return .move(m.key) }
         if let c = s.cardio, !c.done { return .cardio }
         return nil
     }
@@ -129,6 +139,7 @@ final class Coach: ObservableObject {
             restLeftWhenPaused = max(0, end.timeIntervalSinceNow)
             restTimer?.invalidate(); restTimer = nil
             restEndsAt = nil
+            cancelRestNotice()
         }
         Buzz.stop()
         path = []
@@ -140,7 +151,7 @@ final class Coach: ObservableObject {
         phase = .active
         if workout.running && workout.paused { workout.togglePause() }
         if store.autoDetect && workout.kind != .cardio { detector.start() }
-        if let left = restLeftWhenPaused, left > 0.5 { runRest(seconds: left, total: restTotal) }
+        if let left = restLeftWhenPaused, left > 0.5 { runRest(seconds: left, total: restTotal, move: restMove) }
         restLeftWhenPaused = nil
         Buzz.start()
         path = [pausedAt ?? nextRoute].compactMap { $0 }
@@ -154,40 +165,48 @@ final class Coach: ObservableObject {
 
     // MARK: sets
 
-    /// Tick the next set of a movement and start its rest clock. On the last set,
-    /// move on to whatever is next.
-    func completeNextSet(of move: WatchSession.Move) {
+    /// Tick the next set of a movement (with the load and reps entered by hand,
+    /// if any) and start its rest clock. A finished movement stays on screen with
+    /// its checkmark; the wrist never moves on by itself, "Next" does.
+    func completeNextSet(of move: WatchSession.Move, log: WatchSession.SetLog? = nil) {
         if phase == .idle { phase = .active; Task { await beginWorkout() } }
-        guard let set = store.nextSet(of: move.i) else { return }
-        let finished = store.setDone(move: move.i, set: set, true)
+        guard let set = store.nextSet(of: move.key) else { return }
+        let finished = store.setDone(move: move.key, set: set, true, log: log)
         Buzz.set()   // the phone buzzes the same light tap for every set, last one included
-        if finished { stopRest(); advance() } else { startRest(move.rest) }
+        restAfter(move, finished: finished)
     }
 
     func toggle(move: WatchSession.Move, set: Int) {
-        store.setDone(move: move.i, set: set, !move.isDone(set))
+        store.setDone(move: move.key, set: set, !move.isDone(set))
         Buzz.set()
     }
 
-    /// After a finished movement: a beat to see the checkmark, then the next one.
-    private func advance() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
-            guard let self, self.phase == .active else { return }
-            self.path = [self.nextRoute].compactMap { $0 }
-        }
+    /// Rest after a set. After the last set of a movement it's the rest before
+    /// the next one, unless nothing is left to do.
+    private func restAfter(_ move: WatchSession.Move, finished: Bool) {
+        if finished && nextRoute == nil { stopRest() } else { startRest(move.rest, move: move.key) }
+    }
+
+    /// Take a movement out of the session, and off the screen if it's showing.
+    func remove(_ move: WatchSession.Move) {
+        if restMove == move.key { stopRest() }
+        if lastAuto?.move == move.key { lastAuto = nil }
+        store.removeMove(move.key)
+        path.removeAll { $0 == .move(move.key) }
+        if pausedAt == .move(move.key) { pausedAt = nil }
     }
 
     private func autoSet(reps: Int) {
         liveReps = 0
-        guard let m = store.currentMove, let set = store.nextSet(of: m.i) else { return }
-        let finished = store.setDone(move: m.i, set: set, true, auto: true)
+        guard let m = store.currentMove, let set = store.nextSet(of: m.key) else { return }
+        let finished = store.setDone(move: m.key, set: set, true, auto: true)
         Buzz.detectedSet()
-        lastAuto = (m.i, set, reps)
+        lastAuto = (m.key, set, reps)
         undoTimer?.invalidate()
         undoTimer = Timer.scheduledTimer(withTimeInterval: 8, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.lastAuto = nil }
         }
-        if finished { advance() } else { startRest(m.rest) }
+        restAfter(m, finished: finished)
     }
 
     func undoAuto() {
@@ -199,27 +218,90 @@ final class Coach: ObservableObject {
 
     // MARK: rest clock
 
-    func startRest(_ seconds: Int) {
-        guard seconds > 0 else { return }
-        runRest(seconds: TimeInterval(seconds), total: seconds)
+    func startRest(_ seconds: Int, move: String? = nil) {
+        guard seconds > 0 else { stopRest(); return }
+        runRest(seconds: TimeInterval(seconds), total: seconds, move: move)
     }
 
-    private func runRest(seconds: TimeInterval, total: Int) {
+    private func runRest(seconds: TimeInterval, total: Int, move: String?) {
         restTotal = total
-        restEndsAt = Date().addingTimeInterval(seconds)
+        restMove = move
+        restDoneAt = nil
+        let end = Date().addingTimeInterval(seconds)
+        restEndsAt = end
         restTimer?.invalidate()
         restTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
-            Task { @MainActor in
-                Buzz.restDone()
-                self?.restEndsAt = nil
-            }
+            Task { @MainActor in self?.restRanOut(end) }
         }
+        scheduleRestNotice(at: end)
+    }
+
+    /// The rest is up: buzz hard and say so, but stay on the same screen and the
+    /// same set. During the workout the app keeps running with the wrist down,
+    /// so this buzz lands even then. A timer that only fires once the app wakes
+    /// again (no workout running) stays quiet: the notification already buzzed.
+    private func restRanOut(_ end: Date) {
+        guard restEndsAt == end else { return }
+        restEndsAt = nil
+        restTimer = nil
+        if Date().timeIntervalSince(end) < 5 { Buzz.restDone() }
+        restDoneAt = end
+        cancelRestNotice()
+    }
+
+    /// ± on the running clock: moves its end, and the movement's rest with it,
+    /// so the next set rests the same.
+    func adjustRest(by delta: Int) {
+        guard let end = restEndsAt else { return }
+        let left = end.timeIntervalSinceNow + TimeInterval(delta)
+        if let k = restMove, let m = store.session?.move(k) { store.setRest(move: k, m.rest + delta) }
+        if left <= 0.5 { stopRest(); return }
+        runRest(seconds: left, total: max(1, restTotal + delta), move: restMove)
     }
 
     func stopRest() {
         restTimer?.invalidate(); restTimer = nil
         restEndsAt = nil
         restLeftWhenPaused = nil
+        restDoneAt = nil
+        cancelRestNotice()
+    }
+
+    /// The "rest's up" banner, put away by hand.
+    func dismissRestDone() { restDoneAt = nil }
+
+    /* Without a workout running (Health declined, or it failed to start) watchOS
+       suspends the app when the wrist drops and the timer above never fires, so
+       a local notification carries the buzz instead. With a workout running the
+       app stays awake and the timer is enough. */
+    private static let restNoticeId = "fc.rest"
+
+    private func scheduleRestNotice(at end: Date) {
+        cancelRestNotice()
+        guard !workout.running else { return }
+        let center = UNUserNotificationCenter.current()
+        let secs = end.timeIntervalSinceNow
+        guard secs > 1 else { return }
+        Task {
+            guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
+            /* the rest may have been skipped, or a workout started, during the await */
+            guard self.restEndsAt == end, !self.workout.running else { return }
+            let c = UNMutableNotificationContent()
+            c.title = "Rest's up"
+            c.body = "Back under the bar."
+            c.sound = .default   // what makes the wrist tap
+            let left = end.timeIntervalSinceNow
+            guard left > 0.5 else { return }
+            let req = UNNotificationRequest(identifier: Self.restNoticeId, content: c,
+                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false))
+            try? await center.add(req)
+        }
+    }
+
+    private func cancelRestNotice() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.restNoticeId])
+        center.removeDeliveredNotifications(withIdentifiers: [Self.restNoticeId])
     }
 
     // MARK: cardio
@@ -345,6 +427,7 @@ final class Coach: ObservableObject {
         var restEndsAt: Double?
         var restTotal: Int
         var sid: String?
+        var restMove: String? = nil
     }
 
     private func persist() {
@@ -352,7 +435,7 @@ final class Coach: ObservableObject {
         /* active: when the rest ends (epoch s); paused: the seconds that were left */
         let s = Saved(phase: phase.rawValue, route: path.last?.key, pausedAt: pausedAt?.key,
                       restEndsAt: phase == .paused ? restLeftWhenPaused : restEndsAt?.timeIntervalSince1970,
-                      restTotal: restTotal, sid: store.session?.sid)
+                      restTotal: restTotal, sid: store.session?.sid, restMove: restMove)
         if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "fc.coach") }
     }
 
@@ -374,6 +457,7 @@ final class Coach: ObservableObject {
         defer { restoring = false; persist() }
         phase = p
         restTotal = saved.restTotal
+        restMove = saved.restMove
         if p == .paused {
             pausedAt = Route(key: saved.pausedAt)
             /* while paused the saved value is the seconds left, not a time of day */
@@ -381,7 +465,7 @@ final class Coach: ObservableObject {
         } else {
             if let r = Route(key: saved.route) { path = [r] }
             if let end = saved.restEndsAt.map(Date.init(timeIntervalSince1970:)), end.timeIntervalSinceNow > 0.5 {
-                runRest(seconds: end.timeIntervalSinceNow, total: saved.restTotal)
+                runRest(seconds: end.timeIntervalSinceNow, total: saved.restTotal, move: saved.restMove)
             }
             if store.autoDetect && workout.kind != .cardio && Route(key: saved.route) != .cardio { detector.start() }
         }

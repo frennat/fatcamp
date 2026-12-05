@@ -31,11 +31,40 @@ struct WatchSession: Codable, Equatable {
         var weight: String
         var a: String? = nil   // the phone's 3D motion key; the watch no longer draws it, kept so old payloads decode
         var cls: String        // comp | acc | iso | core
-        var id: Int { i }
+        /* newer phones also send these (older payloads leave them nil) */
+        var k: String? = nil   // stable per-slot key; survives adds and removes, unlike `i`
+        var mid: String? = nil // catalogue id
+        var sl: [SetLog?]? = nil   // what was actually lifted, per set (nil = not entered)
+        var id: String { key }
+
+        /// What the wrist addresses a movement by. The phone's key when it sent
+        /// one; otherwise the index, which is all an older phone knows.
+        var key: String { k ?? "#\(i)" }
+
+        func log(_ set: Int) -> SetLog? {
+            guard let sl, set < sl.count else { return nil }
+            return sl[set]
+        }
 
         var doneCount: Int { done.prefix(sets).filter { $0 }.count }
         var complete: Bool { doneCount >= sets }
         func isDone(_ set: Int) -> Bool { set < done.count && done[set] }
+    }
+
+    /// Load and reps entered by hand for one set. `w` is text, as the phone keeps
+    /// it ("60", "62.5", "" for bodyweight).
+    struct SetLog: Codable, Equatable {
+        var w: String
+        var r: Int
+    }
+
+    /// The movement a key names. A bare number (a route saved by an older build)
+    /// still finds the movement at that index. No key from this build is a bare
+    /// number ("#n", a phone uid, "i:n:id", "w:uuid"), so it can't hit the wrong one.
+    func move(_ key: String) -> Move? {
+        if let m = moves.first(where: { $0.key == key }) { return m }
+        if let i = Int(key) { return moves.first { $0.i == i } }
+        return nil
     }
 
     struct Cardio: Codable, Equatable {

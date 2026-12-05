@@ -213,6 +213,12 @@ only to make it installable.
 | `movePoints()` / `scoreSession()` | Per-movement claims and the session settlement that nets them off |
 | `epley()` / `prChart()` | Personal bests, estimated 1RM, and the per-lift chart |
 | `bumpStreak()` / `trainingDays()` | Streak rules, rest-day passes, and the calendar behind them |
+| `buildDrawer()` | One movement's card. Tap a numbered set when it's done, or type load × reps and tap **Log set** (fills the next open set, records `m.sl[i] = {w, r}`, and logs a PR if it beats your best). Rest is a −/+ 15 s stepper (0–10 min) that also drives the phone's rest clock and the watch. Swap, Surprise me and Remove sit under Claim |
+| `searchMoves()` / `quickAdd()` | The "Log any movement" box on Workload: name, nickname (rdl, ohp, db), muscle or tool, accent- and case-blind. A pick goes into today's session with its usual prescription; with no session it starts a bare "Logged workout" |
+| `addMoveToSession()` / `removeMove()` | Mid-workout edits. Coverage and numbering are recomputed the way a swap does it; a removal can be undone, and points already claimed on it stay banked (`s.keptPts`) |
+| `ensureUids()` | Gives every movement slot a stable `m.uid`. Rows, drawers and watch events address a movement by it, so two of the same lift stay separate |
+| `healthCreditWorkouts()` | A workout another app recorded (Apple's Workout app, Strava…) earns points once on the next open: about 4 a minute, scaled by type and energy, capped at 400. It's deduped by Health's workout uuid, looks back up to 7 days but never before the feature first ran, and lets the cardio block claim a matching run first. Fatcamp's own phone and watch workouts never count twice |
+| watch link | `watchPayload()` sends each movement's slot key `k`, catalogue id `mid` and set logs `sl`, plus a search catalogue (`{id, n, c}`). The watch sends `set` (with optional `w`/`r`), `rest`, `add` and `remove` back, and the phone resolves the movement by `k` first |
 | profile vault | Multiple profiles, v1→v2 migration, transfer codes, backup files |
 
 Exercises don't own their pictures: a replay is a GIF in `media/moves/`, and

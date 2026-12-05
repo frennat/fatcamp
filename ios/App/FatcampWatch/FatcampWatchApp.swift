@@ -56,7 +56,7 @@ struct FatcampWatchApp: App {
                 root.navigationDestination(for: Route.self) { r in
                     switch r {
                     case .warmup:      WarmupView()
-                    case .move(let i): MoveView(moveIndex: i)
+                    case .move(let k): MoveView(moveKey: k)
                     case .cardio:      CardioView()
                     }
                 }
@@ -105,7 +105,7 @@ struct FatcampWatchApp: App {
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-fcScreen"), i + 1 < args.count {
             switch args[i + 1] {
-            case "move":   MoveView(moveIndex: 0)
+            case "move":   MoveView(moveKey: "#0")
             case "cardio": CardioView()
             case "warmup": WarmupView()
             case "start":  StartView()

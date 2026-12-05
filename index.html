@@ -844,6 +844,48 @@ input[type=range]::-moz-range-thumb{
 .prnote{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
 .prnote.up{color:var(--p10)}
 
+/* ---------- set logging (a tester never found the numbered buttons) ----------
+   Controls never start a text selection: a long press on a set or on Claim used
+   to select the label in WKWebView and swallow the tap. Inputs stay selectable. */
+button,.btn,.setbtn,.claimbtn,.unitpick button,.move-row,.mus-pill,.badge,.qlres{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+.setlbl{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 0}
+.setgrid .setbtn{width:auto;min-width:50px;height:50px;padding:4px 6px;display:inline-flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;line-height:1}
+.setbtn b{font-size:15px;font-weight:700}
+.setbtn small{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;white-space:nowrap}
+.setbtn.next{border-color:var(--accent);color:var(--ink)}
+.setgrid.nudge .setbtn.next{animation:setnudge .5s ease 2}
+@keyframes setnudge{0%,100%{transform:none}50%{transform:scale(1.12);box-shadow:0 0 0 3px var(--accent-wash)}}
+.dtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dtools .rmbtn{margin-left:auto;color:var(--ink-3)}
+.logbtn{white-space:nowrap}
+.restrow{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.restrow .lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.restrow .rv{font-family:var(--f-mono);font-size:13px;min-width:44px;text-align:center}
+.restrow .stp{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-hard);background:var(--surface-2);
+  color:var(--ink);font-size:17px;cursor:pointer;line-height:1}
+.restrow .rclock{font-family:var(--f-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.restrow .rclock.on{color:var(--accent)}
+.restrow .rclock.over{color:var(--p10)}
+.claimbtn[aria-disabled="true"]{opacity:.42;filter:grayscale(.5)}
+.claimnote.hint{color:var(--accent)}
+/* quick log: search any movement */
+.qlbox{position:relative}
+.qlin{width:100%;font:inherit;font-size:15px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--line-hard);
+  background:var(--surface-2);color:var(--ink);outline:none}
+.qlin:focus{border-color:var(--accent)}
+.qllist{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.qlres{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border-radius:var(--r);
+  border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;font:inherit}
+.qlres:hover{border-color:var(--accent)}
+.qlres .qn{font-weight:600;font-size:14px}
+.qlres .qm{font-size:11.5px;color:var(--ink-3);margin-left:auto;text-align:right}
+.qlres .qin{font-family:var(--f-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--p10)}
+.qlempty{font-size:12.5px;color:var(--ink-3);margin:8px 0 0}
+.addmove{margin-top:10px}
+
 /* ---------- personal bests ---------- */
 .prbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
 .prtile{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);padding:11px 12px}
@@ -1930,6 +1972,17 @@ html.splash-handover #paneCreate .ask-in > *:nth-child(n+5){ animation-delay:.56
     </div>
   </section>
 
+
+  <section class="panel" id="quickLog">
+    <div class="panel-head"><h2>Log any movement</h2>
+      <div class="hint" id="qlHint">Search, tap, log your sets</div></div>
+    <div class="qlbox">
+      <input class="qlin" id="qlIn" type="search" placeholder="Search movements — bench, squat, rdl, biceps…"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+             aria-label="Search movements to log">
+      <div class="qllist" id="qlList" role="list"></div>
+    </div>
+  </section>
 
   <section class="panel" id="sessionPanel" hidden></section>
 
@@ -4054,7 +4107,8 @@ function movePoints(m, effort){
 }
 function claimedTotal(s){
   /* claimedPts is what actually landed — partial claims bank less than movePoints */
-  return s.moves.reduce((a,m) => a + (m.claimed ? (m.claimedPts != null ? m.claimedPts : movePoints(m, s.cfg.effort)) : 0), 0);
+  /* keptPts: claims on movements later removed from the session stay banked */
+  return (s.keptPts|0) + s.moves.reduce((a,m) => a + (m.claimed ? (m.claimedPts != null ? m.claimedPts : movePoints(m, s.cfg.effort)) : 0), 0);
 }
 function scoreSession(s, streak){
   const em = [0,.85,1,1.15,1.35][s.cfg.effort];
@@ -4380,8 +4434,21 @@ async function videoSession(w, vid, VR){
     notes:String(w.notes || "").trim().slice(0, 200), rounds
   };
 }
+/* A stable key per slot, never reused inside a session. The watch addresses a
+   movement by it, so removing or adding one mid-workout can't make a tap land
+   on its neighbour, and two rows of the same lift stay two rows. */
+function ensureUids(sess){
+  if(!sess || !Array.isArray(sess.moves)) return sess;
+  for(const m of sess.moves){
+    if(m.uid) continue;
+    sess.uidSeq = (sess.uidSeq|0) + 1;
+    m.uid = "u" + sess.uidSeq.toString(36);
+  }
+  return sess;
+}
 function unpackSession(sess){
   if(!sess) return null;
+  ensureUids(sess);
   if(sess.moves) sess.moves.forEach(m => {
     m.x = XMAP[m.id] || (m.xc ? customReg(m.xc) : m.x) ||
           customReg({id:m.id, n:"Movement from a video"});
@@ -4484,6 +4551,7 @@ function load(){
 }
 function save(){
   vault.profiles[vault.active] = state;
+  if(state && state.session) ensureUids(state.session);
   const packed = {v:2, active:vault.active, theme:vault.theme,
                   plan:vault.plan || null, firstUse:vault.firstUse || null,
                   auth:vault.auth || null, cloud:vault.cloud || null,
@@ -4957,8 +5025,8 @@ function settingsMarkup(){
       <div class="permrow"><b>Storage</b><small>Everything you log lives on this device.</small>
         <span class="permstate on">Granted</span></div>
       <div class="permrow"><b>Apple Health</b><small>${healthPlugin()
-        ? "Read workouts logged by other apps so they count toward your streak, and write yours back."
-        : "Read workouts logged by other apps so they count toward your streak. Available in the iOS app."}</small>
+        ? "Workouts logged by other apps, like Apple's Workout app, count toward your streak and earn points. Yours are written back."
+        : "Workouts logged by other apps count toward your streak and earn points. Available in the iOS app."}</small>
         ${healthPlugin()
           ? (healthOn()
               ? `<span class="permstate on">Connected</span>`
@@ -5091,7 +5159,8 @@ function wireSettings(){
       const ok = await healthConnect();
       renderProfileDlg(); renderLog(); renderHUD();
       toast(ok ? "Health connected" : "Health declined",
-            ok ? "Workouts from other apps now hold your streak." : "You can turn it on later in Settings.", "");
+            ok ? "Workouts from other apps now hold your streak and earn points from here on." : "You can turn it on later in Settings.", "");
+      if(ok) healthCredit();             /* starts the points watermark now */
     }catch(e){
       hg.disabled = false; hg.textContent = "Connect";
       toast("Health unavailable", e.message || "Could not connect.", "");
@@ -6904,7 +6973,14 @@ $("#forgeBtn").addEventListener("click", doForge);
 
 function renderSession(animate){
   const s = state.session, panel = $("#sessionPanel");
-  if(!s){ panel.hidden = true; return; }
+  if(typeof qlPaintHint === "function") qlPaintHint();
+  if(!s){ panel.hidden = true; panel.dataset.sid = ""; return; }
+  ensureUids(s);
+  /* a re-render (a watch event on resume, a rest change) used to fold every
+     open drawer shut mid-set — remember which were open and open them again */
+  const reopen = panel.dataset.sid === String(s.date)
+    ? $$("#sessionPanel .move[data-open='1']").map(r => r.dataset.uid) : [];
+  panel.dataset.sid = String(s.date);
   panel.hidden = false;
   const doneSets = s.moves.reduce((a,m) => a + m.doneSets.filter(Boolean).length, 0);
   const totalSets = s.moves.reduce((a,m) => a + m.sets, 0);
@@ -6918,14 +6994,14 @@ function renderSession(animate){
       <div class="top">
         <div>
           <h2>${esc(s.title)}</h2>
-          <div class="sub">${s.fromVideo ? "From your video" : EFFORT_N[s.cfg.effort] + " · " + esc(locLabel(s.cfg)) + (s.cfg.bw === false ? " · no bodyweight" : "")} · ${s.moves.length} movements${s.cardio ? " + "+esc(s.cardio.styleName.toLowerCase()) : ""}${s.fromVideo && s.rounds > 1 ? " · " + s.rounds + " rounds" : ""}</div>
+          <div class="sub">${s.adhoc ? "Logged by hand · " + s.moves.length + " movement" + (s.moves.length === 1 ? "" : "s") + " · search above to add more" : (s.fromVideo ? "From your video" : EFFORT_N[s.cfg.effort] + " · " + esc(locLabel(s.cfg)) + (s.cfg.bw === false ? " · no bodyweight" : "")) + " · " + s.moves.length + " movements" + (s.cardio ? " + " + esc(s.cardio.styleName.toLowerCase()) : "") + (s.fromVideo && s.rounds > 1 ? " · " + s.rounds + " rounds" : "")}</div>
           ${s.fromVideo && s.notes ? `<div class="sub note">${esc(s.notes)}</div>` : ""}
           ${s.dropped && s.dropped.length ? `<div class="sub note">${esc(s.dropped.join(", "))} left out — no stand-in fits ${esc(s.droppedWhere || "this gym")}.</div>` : ""}
           ${s.trimmed > 0 ? `<div class="sub note">Asked for ${s.cfg.count} — your kit and focus only support ${s.moves.length} without repeating or going off-target.</div>` : ""}
           ${(s.caughtUp||[]).length ? `<div class="sub note up">Catching up on ${esc(musList(s.caughtUp))} — the log says you've been skipping ${s.caughtUp.length>1?"them":"it"}.</div>` : ""}
         </div>
         <div class="actions">
-          ${s.fromVideo ? "" : '<button class="btn" id="rerollBtn" type="button" title="Same criteria, a fresh session">↻ Reset</button>'}
+          ${s.fromVideo || s.adhoc ? "" : '<button class="btn" id="rerollBtn" type="button" title="Same criteria, a fresh session">↻ Reset</button>'}
           <button class="btn ghost" id="clearBtn" type="button">Discard</button>
         </div>
       </div>
@@ -6967,6 +7043,7 @@ function renderSession(animate){
     <div class="sheet${animate ? " reveal" : ""}" style="animation-delay:.06s">
       <div class="sheet-hd"><span style="width:26px"></span><span class="c1">Movement</span><span>Sets × reps</span><span style="width:22px"></span></div>
       ${s.moves.map(m => moveRow(m)).join("")}
+      <button class="btn ghost sm addmove" id="addMoveBtn" type="button">+ Add a movement</button>
     </div>
 
     ${s.cardio ? cardioBlock(s.cardio, animate) : ""}
@@ -6976,7 +7053,7 @@ function renderSession(animate){
         <b><span id="doneCount">${doneSets}</span> / ${totalSets} sets logged</b>
         <div class="meter"><i id="progBar" style="width:${totalSets ? (100*doneSets/totalSets) : 0}%"></i></div>
       </div>
-      ${s.fromVideo ? "" : '<button class="btn ghost resetbar" id="resetBar" type="button" aria-label="Reset — same criteria, a fresh session">↻</button>'}
+      ${s.fromVideo || s.adhoc ? "" : '<button class="btn ghost resetbar" id="resetBar" type="button" aria-label="Reset — same criteria, a fresh session">↻</button>'}
       <button class="btn primary bankbtn" id="finishBtn" type="button">Finish &amp; bank it
         <svg class="bchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         <img class="bmark" src="icons/icon-192.png" alt="" decoding="async">
@@ -6994,6 +7071,10 @@ function renderSession(animate){
     if(mu) mu.innerHTML = musPills(mv.x);
   });
   wireSession();
+  for(const uid of reopen){
+    const row = panel.querySelector('.move[data-uid="' + uid + '"]');
+    if(row) toggleDrawer(row);
+  }
 }
 function musPills(x){
   return x.pri.map(k => `<span class="mus-pill hit">${M[k].n}</span>`).join("") +
@@ -7020,10 +7101,13 @@ function repsLabel(m){
 }
 /* @forge:end */
 function restLabel(m){ return m.rest ? m.rest + "s rest" : "no rest"; }
+function schemeHTML(m){
+  return m.sets + " × " + esc(repsLabel(m)) + "<small>" + (m.failure ? "to failure" : esc(m.rpe)) + " · " + restLabel(m) + "</small>";
+}
 function moveRow(m){
   const x = m.x;
   const reps = repsLabel(m);
-  return `<div class="move${m.failure ? " tofail" : ""}${m.claimed ? " claimed" : ""}" data-mid="${m.id}" data-open="0">
+  return `<div class="move${m.failure ? " tofail" : ""}${m.claimed ? " claimed" : ""}" data-mid="${esc(m.id)}" data-uid="${esc(m.uid || "")}" data-open="0">
     <button class="move-row" type="button">
       <span class="mnum num">${m.i}</span>
       <span class="mbody">
@@ -7037,7 +7121,7 @@ function moveRow(m){
           <span>${esc(x.pri.map(p => M[p].n).join(" · "))}</span>
         </span>
       </span>
-      <span class="mscheme num">${m.sets} × ${esc(reps)}<small>${m.failure ? "to failure" : esc(m.rpe)} · ${restLabel(m)}</small></span>
+      <span class="mscheme num">${schemeHTML(m)}</span>
       <span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
     <div class="drawer"></div>
@@ -7110,7 +7194,7 @@ function resetSession(mode, opts){
   opts = opts || {};
   const s = state.session;
   if(!s) return false;
-  if(mode !== "discard" && s.fromVideo) mode = "discard";
+  if(mode !== "discard" && (s.fromVideo || s.adhoc)) mode = "discard";
   const logged = s.moves.reduce((a, m) => a + m.doneSets.filter(Boolean).length, 0);
   const from = opts.from === "watch";
   if(opts.ask && !from && sessionProgress(s)){
@@ -7241,6 +7325,13 @@ function wireSession(){
   if($("#resetBar")) $("#resetBar").addEventListener("click", () => resetSession("reforge", {ask:true}));
   $("#clearBtn").addEventListener("click", () => resetSession("discard", {ask:true}));
   $("#finishBtn").addEventListener("click", finishSession);
+  const addB = $("#addMoveBtn");
+  if(addB) addB.addEventListener("click", () => {
+    const inp = $("#qlIn");
+    if(!inp) return;
+    $("#quickLog").scrollIntoView({behavior:"smooth", block:"start"});
+    inp.focus();
+  });
 
   $$("#warmBlock .wu").forEach(b => b.addEventListener("click", () => {
     const w = s.warmup && s.warmup.moves[+b.dataset.wu];
@@ -7269,7 +7360,9 @@ function wireSession(){
 function toggleDrawer(row){
   const open = row.dataset.open === "1";
   const s = state.session;
-  const m = s.moves.find(mm => mm.id === row.dataset.mid);
+  /* by slot key, not catalogue id: the same lift twice is two rows */
+  const m = s.moves.find(mm => row.dataset.uid ? mm.uid === row.dataset.uid : mm.id === row.dataset.mid);
+  if(!m) return;
   if(open){
     row.dataset.open = "0";
     if(row._rig) row._rig.playing = false;
@@ -7307,12 +7400,11 @@ function buildDrawer(row, m){
         <div class="anatomybox">
           <div class="legendrow">${musPills(x)}</div>
         </div>
-        <div class="setgrid">
+        <p class="setlbl">Tap each set when it's done</p>
+        <div class="setgrid" data-setgrid>
           ${Array.from({length:m.sets}, (_,i) =>
             `<button class="setbtn" type="button" data-set="${i}" aria-pressed="${!!m.doneSets[i]}"
-              title="Set ${i+1}">${i+1}</button>`).join("")}
-          <button class="btn ghost swapbtn" type="button" data-swap>Swap</button>
-          <button class="btn ghost" type="button" data-surprise title="Something you haven't done lately">Surprise me</button>
+              aria-label="Set ${i+1}">${setBtnHTML(m, i)}</button>`).join("")}
         </div>
         ${(() => {
           const t = suggestLoad(x);
@@ -7320,8 +7412,8 @@ function buildDrawer(row, m){
             <span class="tw num">${t.w}<small>${esc(state.unit||"lb")}</small></span>
             <span class="twhy">${esc(t.why)}</span>
             <button class="btn ghost sm" type="button" data-usetarget>Use it</button>
-          </div>` : `<p class="signnote firstload">First time on this one \u2014 log what you lift and
-            Fatcamp takes it from here.</p>`;
+          </div>` : `<p class="signnote firstload">First time on this one \u2014 enter the load and reps,
+            then tap Log set. Fatcamp takes it from here.</p>`;
         })()}
         <div class="loadrow">
           <span class="lbl">Load</span>
@@ -7334,8 +7426,16 @@ function buildDrawer(row, m){
           <span class="times">×</span>
           <input class="wt reps" data-reps placeholder="${esc(String(parseInt(m.reps)||8))}"
                  value="${esc(m.logReps||"")}" inputmode="numeric" aria-label="Reps hit">
-          <button class="btn ghost" type="button" data-pr>Save PR</button>
+          <button class="btn primary logbtn" type="button" data-logset>Log set</button>
+          <button class="btn ghost sm" type="button" data-pr>Save PR</button>
           <span class="prnote" data-prnote></span>
+        </div>
+        <div class="restrow">
+          <span class="lbl">Rest</span>
+          <button class="stp" type="button" data-restdn aria-label="Less rest">\u2212</button>
+          <span class="rv num" data-restv>${restText(m.rest)}</span>
+          <button class="stp" type="button" data-restup aria-label="More rest">+</button>
+          <span class="rclock" data-rclock></span>
         </div>
         <label class="switch failsw"><input type="checkbox" data-fail ${m.failure?"checked":""}><i></i>
           <span>Take this one to failure</span></label>
@@ -7343,11 +7443,13 @@ function buildDrawer(row, m){
           <button class="btn primary claimbtn" type="button" data-claim>Claim ${movePoints(m, state.session.cfg.effort)} pts</button>
           <span class="claimnote" data-claimnote></span>
         </div>
+        <div class="dtools">
+          <button class="btn ghost sm swapbtn" type="button" data-swap>Swap</button>
+          <button class="btn ghost sm" type="button" data-surprise title="Something you haven't done lately">Surprise me</button>
+          <button class="btn ghost sm rmbtn" type="button" data-remove>Remove</button>
+        </div>
         ${m.note ? `<p style="font-size:12.5px;color:var(--p15);margin:10px 0 0">${esc(m.note)}</p>` : ""}
-        <p style="font-size:12px;color:var(--ink-3);margin:10px 0 0">
-          ${m.sets} sets of ${esc(m.reps)}${m.each ? " per side" : ""} · ${esc(m.rpe)} · ${m.rest ? "rest " + m.rest + " seconds" : "no rest"} ·
-          ${esc(x.eq.map(t => EQUIP[t].n).join(" + "))}
-        </p>
+        <p style="font-size:12px;color:var(--ink-3);margin:10px 0 0" data-dfoot>${drawerFoot(m)}</p>
       </div>
     </div>`;
 
@@ -7366,20 +7468,87 @@ function buildDrawer(row, m){
   const sp = d.querySelector("[data-speed]"), spL = d.querySelector("[data-sp]");
   if(sp) sp.addEventListener("input", () => { inst.speed = +sp.value/100; spL.textContent = (inst.speed/0.62).toFixed(1)+"×"; });
 
+  const wtEl = d.querySelector("[data-wt]"), repsEl = d.querySelector("[data-reps]"),
+        prNote = d.querySelector("[data-prnote]"), grid = d.querySelector("[data-setgrid]"),
+        logBtn = d.querySelector("[data-logset]");
+  /* what is in the load × reps boxes right now, as a set log */
+  function entered(){
+    const w = String(wtEl.value || "").trim(), r = parseInt(repsEl.value) || 0;
+    return (w || r) ? {w, r: r || parseInt(m.reps) || 0} : null;
+  }
+  function paintSets(){
+    let next = Array.from({length:m.sets}, (_, k) => k).find(k => !m.doneSets[k]);
+    if(next == null) next = -1;
+    d.querySelectorAll(".setbtn").forEach(b => {
+      const i = +b.dataset.set;
+      b.setAttribute("aria-pressed", String(!!m.doneSets[i]));
+      b.classList.toggle("next", i === next);
+      b.innerHTML = setBtnHTML(m, i);
+    });
+    const left = next;
+    logBtn.textContent = left < 0 ? "All sets in" : "Log set " + (left + 1);
+    logBtn.classList.toggle("ghost", left < 0);
+  }
+  /* one path for a tap, a Log set and the wrist: mark, paint, save, settle */
+  function setChanged(i, how){
+    if(m.doneSets[i]) buzz("set");
+    const done = m.doneSets.filter(Boolean).length;
+    row.classList.toggle("done", done === m.sets);
+    paintSets();
+    if(row._paintClaim) row._paintClaim();
+    updateProgress(); save();
+    if(m.doneSets[i] && done < m.sets) restStart(m);
+    else if(done === m.sets) restStop();
+    /* last set down — the points are earned, no second tap to bank them */
+    if(done === m.sets && !m.claimed && row._autoClaim) row._autoClaim();
+  }
+  /* a logged set that beats the best on file is a PR — recorded once, quietly
+     folded into the set's own note rather than a second toast */
+  function prFromLog(v){
+    const w = parseFloat(v && v.w), r = v && v.r;
+    if(!w || !r || !isFinite(w)) return false;
+    const best = bestFor(m.id);
+    if(best && epley(w, r) <= best.e1) return false;
+    addPr(m.id, x.n, w, r);
+    return true;
+  }
   d.querySelectorAll(".setbtn").forEach(b => b.addEventListener("click", () => {
     const i = +b.dataset.set;
     m.doneSets[i] = !m.doneSets[i];
-    if(m.doneSets[i]) buzz("set");
-    b.setAttribute("aria-pressed", String(!!m.doneSets[i]));
-    const done = m.doneSets.filter(Boolean).length;
-    row.classList.toggle("done", done === m.sets);
-    if(row._paintClaim) row._paintClaim();
-    updateProgress(); save();
-    /* last set down — the points are earned, no second tap to bank them */
-    if(done === m.sets && !m.claimed && row._autoClaim) row._autoClaim();
+    m.sl = Array.isArray(m.sl) ? m.sl : [];
+    /* numbers in the boxes ride along with the tap; an untick clears its log */
+    if(m.doneSets[i]){ const v = entered(); m.sl[i] = v; if(v) prFromLog(v); }
+    else m.sl[i] = null;
+    setChanged(i, "tap");
+    paintPr();
   }));
+  logBtn.addEventListener("click", () => {
+    const i = Array.from({length:m.sets}, (_, k) => k).find(k => !m.doneSets[k]);
+    if(i == null){ toast("Every set is logged", "Tap a set number to change one.", ""); return; }
+    const v = entered();
+    m.sl = Array.isArray(m.sl) ? m.sl : [];
+    m.sl[i] = v;
+    m.doneSets[i] = true;
+    const pr = v ? prFromLog(v) : false;
+    setChanged(i, "log");
+    paintPr();
+    prNote.textContent = "Set " + (i + 1) + " logged" + (v ? " · " + slText(v) : "") + (pr ? " · new PR" : "");
+    prNote.className = "prnote up";
+  });
+  paintSets();
   d.querySelector("[data-swap]").addEventListener("click", () => swapMove(m));
   d.querySelector("[data-surprise]").addEventListener("click", () => surpriseMove(m));
+  d.querySelector("[data-remove]").addEventListener("click", () => removeMove(m));
+  function paintRest(){
+    d.querySelector("[data-restv]").textContent = restText(m.rest);
+    const sch = row.querySelector(".mscheme");
+    if(sch) sch.innerHTML = schemeHTML(m);
+    const f = d.querySelector("[data-dfoot]");
+    if(f) f.innerHTML = drawerFoot(m);
+  }
+  d.querySelector("[data-restdn]").addEventListener("click", () => { setRest(m, (m.rest|0) - 15); paintRest(); buzz("set"); });
+  d.querySelector("[data-restup]").addEventListener("click", () => { setRest(m, (m.rest|0) + 15); paintRest(); buzz("set"); });
+  restPaint();
 
   const tBtn = d.querySelector("[data-usetarget]");
   if(tBtn) tBtn.addEventListener("click", () => {
@@ -7391,8 +7560,6 @@ function buildDrawer(row, m){
        the button looking like it worked while saving nothing */
     el.dispatchEvent(new Event("input", {bubbles:true}));
   });
-  const wtEl = d.querySelector("[data-wt]"), repsEl = d.querySelector("[data-reps]"),
-        prNote = d.querySelector("[data-prnote]");
   function paintPr(){
     const best = bestFor(m.id);
     const w = parseFloat(wtEl.value), r = parseInt(repsEl.value) || parseInt(m.reps) || 8;
@@ -7442,8 +7609,7 @@ function buildDrawer(row, m){
     d.querySelector(".rigbox").classList.toggle("tofail", m.failure);
     row.classList.toggle("tofail", m.failure);
     const sch = row.querySelector(".mscheme");
-    if(sch) sch.innerHTML = m.sets + " × " + esc(repsLabel(m)) +
-      "<small>" + (m.failure ? "to failure" : esc(m.rpe)) + " · " + restLabel(m) + "</small>";
+    if(sch) sch.innerHTML = schemeHTML(m);
     let badge = row.querySelector(".badge.fail");
     if(m.failure && !badge){
       const b3 = document.createElement("span"); b3.className = "badge fail"; b3.textContent = "To failure";
@@ -7461,21 +7627,35 @@ function buildDrawer(row, m){
     const done = m.doneSets.filter(Boolean).length, all = m.sets;
     if(m.claimed){
       claimBtn.disabled = true;
+      claimBtn.removeAttribute("aria-disabled");
       claimBtn.textContent = "Claimed";
       claimBtn.classList.add("claimed");
       claimNote.textContent = "+" + (m.claimedPts != null ? m.claimedPts : movePoints(m, state.session.cfg.effort)) + " already in the bank";
     }else if(done === 0){
-      claimBtn.disabled = true;
+      /* not [disabled]: a disabled button gives no feedback at all, and a long
+         press on one selected its text. A tap now points at what to press. */
+      claimBtn.disabled = false;
+      claimBtn.setAttribute("aria-disabled", "true");
       claimBtn.textContent = "Claim " + movePoints(m, state.session.cfg.effort) + " pts";
-      claimNote.textContent = "Log a set to claim";
+      claimNote.textContent = "Tap set 1 above (or Log set) to claim";
+      claimNote.classList.remove("hint");
     }else{
       claimBtn.disabled = false;
+      claimBtn.removeAttribute("aria-disabled");
+      claimNote.classList.remove("hint");
       claimBtn.textContent = "Claim " + claimWorth() + " pts";
       claimNote.textContent = done < all ? done + "/" + all + " sets · partial" : "Ready";
     }
   }
   function doClaim(){
     const done = m.doneSets.filter(Boolean).length;
+    if(!m.claimed && done === 0){
+      claimNote.textContent = "Tap set 1 when it's done \u2014 or enter load × reps and tap Log set";
+      claimNote.classList.add("hint");
+      grid.classList.remove("nudge"); void grid.offsetWidth; grid.classList.add("nudge");
+      grid.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
     if(m.claimed || done === 0) return;
     const pts = claimWorth();
     m.claimed = true;
@@ -7520,7 +7700,7 @@ function swapMove(m){
   const sec = best.unit === "sec";
   const sch = Object.assign({}, SCHEME[best.cls][s.cfg.effort], sec ? CORE_SEC[s.cfg.effort] : {});
   Object.assign(m, {id:best.id, x:best, sets:sch.s, reps:sch.r, rest:sch.rest, rpe:sch.rpe,
-    tempo:sch.tempo, note:sch.note, unit:best.unit||"reps", each:!!best.uni, doneSets:[], weight:"", claimed:false,
+    tempo:sch.tempo, note:sch.note, unit:best.unit||"reps", each:!!best.uni, doneSets:[], sl:[], weight:"", claimed:false,
     reason:"Swapped in for "+m.x.n+" — closest fit for the muscles this session still needs."});
   s.act = activationOf(s.moves.concat(s.cardio ? [{x:s.cardio.x}] : []));
   s.coverage = coverageOf(s.act, wholeBody ? null : targets);
@@ -7565,7 +7745,7 @@ function applyMove(m, x, reason){
   const sch = Object.assign({}, SCHEME[x.cls][s.cfg.effort], sec ? CORE_SEC[s.cfg.effort] : {});
   Object.assign(m, {id:x.id, x, sets:sch.s, reps:sch.r, rest:sch.rest, rpe:sch.rpe,
     tempo:sch.tempo, note:sch.note, unit:x.unit||"reps", each:!!x.uni,
-    doneSets:[], weight:"", claimed:false,
+    doneSets:[], sl:[], weight:"", claimed:false,
     failure: !!m.failure && (x.cls === "iso" || x.cls === "acc") && x.unit !== "sec",
     reason});
   const wholeBody = (s.cfg.focus.length ? s.cfg.focus : ["full"]).includes("full");
@@ -7575,6 +7755,265 @@ function applyMove(m, x, reason){
   s.coverage = coverageOf(s.act, wholeBody ? null : targets);
   unmountAll(); save(); renderSession(false);
 }
+
+/* ------------------------------------------------------- set logs & rest
+   m.sl[i] is what set i actually was: {w, r}, or null for a set ticked without
+   numbers. It rides along in the saved session, the watch payload and the
+   log. m.rest is yours to change; the phone's own rest clock and the watch
+   both read it. */
+function slText(v){
+  if(!v) return "";
+  return v.w ? v.w + (v.r ? "×" + v.r : "") : v.r ? v.r + " reps" : "";
+}
+function setBtnHTML(m, i){
+  const v = Array.isArray(m.sl) ? m.sl[i] : null;
+  return `<b>${i + 1}</b><small>${v && m.doneSets[i] ? esc(slText(v)) : m.doneSets[i] ? "Done" : "Set"}</small>`;
+}
+function restText(sec){
+  sec = sec | 0;
+  return !sec ? "none" : sec >= 60 ? Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : sec + "s";
+}
+function drawerFoot(m){
+  return `${m.sets} sets of ${esc(m.reps)}${m.each ? " per side" : ""} · ${esc(m.rpe || "")} · ${m.rest ? "rest " + m.rest + " seconds" : "no rest"} · ` +
+         esc((m.x.eq || []).map(t => (EQUIP[t] || {n:t}).n).join(" + "));
+}
+function setRest(m, secs){
+  m.rest = Math.max(0, Math.min(600, secs | 0));
+  if(_rest && _rest.uid === m.uid) _rest.until = _rest.at + m.rest * 1000;
+  save();                                   /* save pushes the new rest to the watch */
+}
+/* The phone's rest clock: starts when a set is ticked, buzzes when it runs out,
+   and never moves you on by itself — the next set is still yours to tap. */
+let _rest = null, _restTick = 0;
+function restStart(m){
+  restStop();
+  if(!(m.rest > 0)) return;
+  const now = Date.now();
+  _rest = {uid:m.uid, at:now, until:now + m.rest * 1000, done:false};
+  _restTick = setInterval(restPaint, 500);
+  restPaint();
+}
+function restStop(){
+  clearInterval(_restTick); _restTick = 0; _rest = null;
+  $$("#sessionPanel [data-rclock]").forEach(el => { el.textContent = ""; el.className = "rclock"; });
+}
+function restPaint(){
+  if(!_rest) return;
+  const left = Math.ceil((_rest.until - Date.now()) / 1000);
+  const row = $('#sessionPanel .move[data-uid="' + _rest.uid + '"]');
+  const el = row && row.querySelector("[data-rclock]");
+  if(left <= 0 && !_rest.done){ _rest.done = true; buzz("bank"); }
+  if(el){
+    if(left > 0){ el.textContent = "Resting " + clockText(left); el.className = "rclock on"; }
+    else{ el.textContent = "Rest done — next set when you're ready"; el.className = "rclock over"; }
+  }
+  if(left <= -60) restStop();
+}
+
+/* ------------------------------------------- add / remove mid-workout */
+function sessionScope(s){
+  const keys = s.cfg && Array.isArray(s.cfg.focus) && s.cfg.focus.length ? s.cfg.focus : ["full"];
+  const targets = new Set();
+  keys.forEach(k => ((FOCUS[k] || FOCUS.full).m).forEach(t => targets.add(t)));
+  return {whole:keys.includes("full"), targets};
+}
+function moveMins(m){
+  const rp = parseInt(m.reps) || 12;
+  const work = m.unit === "sec" ? rp : rp * 3.5 * (m.each ? 2 : 1);
+  return m.sets * (work + (m.rest | 0)) / 60;
+}
+/* numbering, activation and coverage, the way swapMove settles them */
+function resettle(s){
+  s.moves.forEach((m, i) => { m.i = i + 1; });
+  const sc = sessionScope(s);
+  s.act = activationOf(s.moves.concat(s.cardio ? [{x:s.cardio.x}] : []));
+  s.coverage = coverageOf(s.act, sc.whole ? null : sc.targets);
+}
+function prescribeOne(x, effort){
+  const sec = x.unit === "sec";
+  const sch = Object.assign({}, SCHEME[x.cls][effort], sec ? CORE_SEC[effort] : {});
+  return {id:x.id, x, sets:sch.s, reps:sch.r, rest:sch.rest, rpe:sch.rpe, tempo:sch.tempo, note:sch.note,
+          unit:x.unit || "reps", each:!!x.uni, failure:false, doneSets:[], sl:[], weight:"", claimed:false};
+}
+/* No session yet: a bare one to log into. It scores like any other — the
+   movements you add are the session. */
+function adhocSession(){
+  const cfg = normCfg(Object.assign({}, DEFAULT_CFG, JSON.parse(JSON.stringify(state.cfg || {}))));
+  cfg.focus = ["full"]; cfg.cardioOn = false; cfg.warmup = false; cfg.compounds = []; cfg.preset = null;
+  if(!(cfg.effort >= 1 && cfg.effort <= 4)) cfg.effort = 2;
+  return {id:"s" + Date.now(), date:new Date().toISOString(), cfg, moves:[], cardio:null, warmup:null,
+          act:activationOf([]), coverage:0, minutes:4, title:"Logged workout",
+          trimmed:0, caughtUp:[], xp:0, adhoc:true};
+}
+function addMoveToSession(x, opts){
+  opts = opts || {};
+  if(!x || x.cls === "cardio" || !SCHEME[x.cls]) return null;
+  let s = state.session;
+  if(!s){
+    if(opts.from === "watch") return null;
+    if(locked()){ doForge(); return null; }     /* a new session is what the paywall gates */
+    s = state.session = adhocSession();
+  }
+  const m = prescribeOne(x, s.cfg.effort);
+  m.reason = opts.from === "watch" ? "Added on your watch." : "Added by hand mid-workout.";
+  /* the watch names its optimistic slot; keeping that key means a set it
+     ticks before the next push still lands on this row */
+  if(opts.uid && !s.moves.some(o => o.uid === String(opts.uid))) m.uid = String(opts.uid);
+  s.moves.push(m);
+  ensureUids(s);
+  s.minutes = Math.max(1, Math.round((s.minutes | 0) + moveMins(m)));
+  resettle(s);
+  return m;
+}
+function removeMove(m, opts){
+  opts = opts || {};
+  const s = state.session;
+  if(!s) return false;
+  const idx = s.moves.indexOf(m);
+  if(idx < 0) return false;
+  if(s.moves.length === 1){
+    if(!opts.quiet) toast("That's the last movement", "Discard the session instead, or add another one first.", "");
+    return false;
+  }
+  /* points already claimed on it stay banked — the work happened */
+  const kept = m.claimed ? (m.claimedPts != null ? m.claimedPts : movePoints(m, s.cfg.effort)) : 0;
+  s.moves.splice(idx, 1);
+  s.keptPts = (s.keptPts | 0) + kept;
+  s.minutes = Math.max(1, Math.round(s.minutes - moveMins(m)));
+  resettle(s);
+  if(_rest && _rest.uid === m.uid) restStop();
+  const sid = String(s.date);
+  const undo = () => {
+    const cur = state.session;
+    if(!cur || String(cur.date) !== sid || cur.moves.indexOf(m) >= 0) return;
+    cur.moves.splice(Math.min(idx, cur.moves.length), 0, m);
+    cur.keptPts = Math.max(0, (cur.keptPts | 0) - kept);
+    cur.minutes = Math.round(cur.minutes + moveMins(m));
+    resettle(cur);
+    unmountAll(); save(); renderSession(false);
+    toast("Back in", m.x.n + " is back where it was.", "");
+  };
+  if(!opts.noRender){ unmountAll(); save(); renderSession(false); }
+  toast(opts.from === "watch" ? "Removed on your watch" : "Removed",
+        m.x.n + " is out of today's session" + (kept ? " · its " + kept + " claimed pts stay banked" : "") + ".",
+        "", {label:"Undo", fn:undo});
+  return true;
+}
+
+/* ---------------------------------------------------- quick log search
+   One box on Workload: type anything — a name, a nickname, a muscle, a tool —
+   tap a result and it's in today's session with its drawer open. No session
+   yet starts a bare "Logged workout". */
+const QL_SYN = {db:"dumbbell", dbs:"dumbbell", bb:"barbell", kb:"kettlebell", rdl:"romanian deadlift",
+  ohp:"overhead press", sldl:"stiff leg", pullup:"pull up", pullups:"pull up", pushup:"push up", pushups:"push up",
+  chinup:"chin up", chinups:"chin up", situp:"sit up", pec:"chest", pecs:"chest", lat:"lats", bis:"biceps",
+  bicep:"biceps", tris:"triceps", tricep:"triceps", quad:"quads", ham:"hamstrings", hammies:"hamstrings",
+  glute:"glutes", butt:"glutes", delt:"shoulders", delts:"shoulders", shoulder:"shoulders", ab:"abs",
+  trap:"traps", calf:"calves", bench:"bench press", squats:"squat", lunges:"lunge", curls:"curl", rows:"row"};
+function qlNorm(t){
+  return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+let _qlIdx = null;
+function qlIndex(){
+  if(_qlIdx) return _qlIdx;
+  const mus = ks => qlNorm((ks || []).map(k => (M[k] || {}).n || k).join(" "));
+  _qlIdx = X.filter(x => !x.custom && x.cls !== "cardio" && SCHEME[x.cls]).map(x => {
+    const name = qlNorm(x.n);
+    return {x, name, nameC:name.replace(/ /g, ""), pri:mus(x.pri), pri1:mus((x.pri || []).slice(0, 1)), sec:mus(x.sec),
+            eq:qlNorm((x.eq || []).map(t => (EQUIP[t] || {}).n || t).join(" ")),
+            extra:qlNorm([x.id, x.pat, x.cls === "comp" ? "compound" : x.cls === "iso" ? "isolation" : x.cls].join(" "))};
+  });
+  return _qlIdx;
+}
+const qlWord = (hay, tok) => (" " + hay).indexOf(" " + tok) >= 0;
+function searchMoves(q, limit){
+  const nq = qlNorm(q);
+  if(!nq) return [];
+  const toks = nq.split(" ").filter(Boolean);
+  let avail = null;
+  try{ avail = availFor(state.cfg); }catch(e){}
+  const out = [];
+  for(const r of qlIndex()){
+    let sc = 0, ok = true;
+    for(const t of toks){
+      let best = 0;
+      for(const a of [t].concat(QL_SYN[t] ? [QL_SYN[t]] : [])){
+        const ac = a.replace(/ /g, "");
+        if(qlWord(r.name, a)) best = Math.max(best, 30);
+        else if(r.name.indexOf(a) >= 0 || (ac.length >= 4 && r.nameC.indexOf(ac) >= 0)) best = Math.max(best, 16);
+        if(qlWord(r.pri1, a)) best = Math.max(best, 20);        /* the main mover */
+        else if(qlWord(r.pri, a)) best = Math.max(best, 12);
+        if(qlWord(r.eq, a)) best = Math.max(best, 9);
+        if(qlWord(r.sec, a)) best = Math.max(best, 6);
+        if(qlWord(r.extra, a)) best = Math.max(best, 5);
+      }
+      if(!best){ ok = false; break; }
+      sc += best;
+    }
+    if(!ok) continue;
+    if(r.name === nq) sc += 60;
+    else if(r.name.startsWith(nq)) sc += 25;
+    if(avail){ try{ if(fits(r.x, state.cfg, avail)) sc += 6; }catch(e){} }
+    if(r.x.cls === "comp") sc += 3;                             /* the staple first */
+    sc -= r.name.length * 0.05;
+    out.push({x:r.x, sc});
+  }
+  out.sort((a, b) => b.sc - a.sc);
+  return out.slice(0, limit || 8).map(o => o.x);
+}
+function qlPaintHint(){
+  const h = $("#qlHint");
+  if(h) h.textContent = state && state.session ? "Adds to today's session" : "Starts a logged workout — no forge needed";
+}
+function qlRender(){
+  const inp = $("#qlIn"), list = $("#qlList");
+  if(!inp || !list) return;
+  const q = inp.value;
+  if(!qlNorm(q)){ list.innerHTML = ""; return; }
+  const res = searchMoves(q, 8), s = state.session;
+  list.innerHTML = res.length ? res.map(x => `<button class="qlres" type="button" role="listitem" data-qx="${esc(x.id)}">
+      <span class="qn">${esc(x.n)}</span>${s && s.moves.some(o => o.id === x.id) ? '<span class="qin">In session</span>' : ""}
+      <span class="qm">${esc((x.pri || []).map(k => (M[k] || {}).n || k).join(" · "))}</span></button>`).join("")
+    : `<p class="qlempty">Nothing matches “${esc(q)}”. Try a muscle (“triceps”) or a tool (“dumbbell”).</p>`;
+}
+function quickAdd(x){
+  const s = state.session, fresh = !s;
+  /* starting a new session is what the paywall gates (see doForge); adding
+     to one already running stays allowed */
+  if(fresh && locked()){ doForge(); return; }
+  /* already in the session and not finished: open that one rather than a twin */
+  const ex = s && s.moves.find(o => o.id === x.id && o.doneSets.filter(Boolean).length < o.sets);
+  const m = ex || addMoveToSession(x);
+  if(!m) return;
+  unmountAll(); save(); renderSession(fresh); renderHUD();
+  const row = $('#sessionPanel .move[data-uid="' + m.uid + '"]');
+  if(row){
+    if(row.dataset.open !== "1") toggleDrawer(row);
+    row.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  buzz("set");
+  toast(ex ? "Already in today's session" : fresh ? "Logged workout started" : "Added",
+        ex ? x.n + " is open — log your sets."
+           : x.n + " · " + m.sets + " × " + m.reps + ". Enter load × reps and tap Log set.", "");
+}
+(() => {
+  const inp = $("#qlIn"), list = $("#qlList");
+  if(!inp || !list) return;
+  inp.addEventListener("input", qlRender);
+  inp.addEventListener("keydown", e => {
+    if(e.key !== "Enter") return;
+    const f = list.querySelector("[data-qx]");
+    if(f){ e.preventDefault(); f.click(); }
+  });
+  list.addEventListener("click", e => {
+    const b = e.target.closest("[data-qx]");
+    const x = b && XMAP[b.dataset.qx];
+    if(!x) return;
+    inp.value = ""; list.innerHTML = ""; inp.blur();
+    quickAdd(x);
+  });
+})();
 
 function updateProgress(){
   const s = state.session;
@@ -7608,13 +8047,21 @@ function finishSession(opts){
   const full = Math.round(sc.total * (0.4 + 0.6*ratio));
   const earned = Math.max(0, full - already);          /* claimed points already landed */
   state.xp += earned;
-  state.history.unshift({date:s.date, title:s.title, xp:Math.max(full, already), moves:s.moves.length,
+  state.history.unshift({date:s.date, end:Date.now(), title:s.title, xp:Math.max(full, already), moves:s.moves.length,
                          coverage:s.coverage, minutes:s.minutes, effort:s.cfg.effort,
                          focus:(s.cfg.focus||["full"]).slice(), sets:done+"/"+total,
                          loc:normLoc(s.cfg.loc), gym:gymOf(s.cfg) ? s.cfg.gym : null,
                          bw:s.cfg.bw !== false, warm:!!s.warmup,
                          cardio:!!s.cardio,   /* so the ask box can quote it back */
-                         mids:s.moves.map(m => m.id)});
+                         mids:s.moves.map(m => m.id),
+                         /* what each set actually was, aligned with mids; only
+                            written when something was logged, so old rows and
+                            tick-only sessions look exactly as before */
+                         ...(s.moves.some(m => (m.sl || []).some(Boolean))
+                           ? {logs:s.moves.map(m => Array.from({length:m.sets}, (_, k) =>
+                               m.doneSets[k] && m.sl && m.sl[k] ? {w:String(m.sl[k].w || ""), r:m.sl[k].r | 0} : null))}
+                           : {}),
+                         ...(s.adhoc ? {adhoc:true} : {})});
   state.history = state.history.slice(0, 40);
   track("bank", {sets: done + "/" + total});
   /* let the rings know — unless the watch already recorded the real workout */
@@ -7816,9 +8263,17 @@ function watchPayload(s){
     cfg:JSON.stringify(Object.assign({}, s.cfg, {seed:undefined, fixed:Array.isArray(s.fixed) && s.fixed.length ? s.fixed : undefined})),
     warmup:s.warmup ? {mins:s.warmup.mins|0, moves:s.warmup.moves.map((w, i) =>
       ({i, n:w.n, dose:w.dose, done:!!w.done}))} : null,
+    /* k: the slot's stable key (phone-assigned uid; a session that never met
+       the phone falls back to index+id). mid: catalogue id. sl: per-set
+       {w, r} logs, null where a set has none. */
     moves:s.moves.map((m, i) => ({i, n:m.x.n, sets:m.sets, reps:String(repsLabel(m)), rest:m.rest|0,
-      done:Array.from({length:m.sets}, (_, k) => !!m.doneSets[k]), claimed:!!m.claimed,
-      failure:!!m.failure, weight:String(m.weight || ""), cls:m.x.cls, a:m.x.arch || ""})),
+      done:Array.from({length:m.sets}, (_, j) => !!m.doneSets[j]), claimed:!!m.claimed,
+      failure:!!m.failure, weight:String(m.weight || ""), cls:m.x.cls, a:m.x.arch || "",
+      k:m.uid ? String(m.uid) : "i:" + i + ":" + m.id, mid:String(m.id),
+      sl:Array.from({length:m.sets}, (_, j) => {
+        const v = Array.isArray(m.sl) ? m.sl[j] : null;
+        return v && m.doneSets[j] ? {w:String(v.w || ""), r:v.r|0} : null;
+      })})),
     cardio:s.cardio ? {n:s.cardio.x.n, style:s.cardio.style, styleName:s.cardio.styleName,
       mins:s.cardio.mins|0, target:cardioTarget(s.cardio), segs:s.cardio.segs || [],
       done:!!s.cardio.done, doneMins:s.cardio.doneMins != null ? s.cardio.doneMins : null} : null
@@ -7860,7 +8315,17 @@ function watchAdoptForged(e){
   toast("Session from your watch", (s.title || "Today's session") + " is ready — " + s.moves.length + " movements.", "");
   return true;
 }
-let _watchT = 0, _watchLast = null;
+let _watchT = 0, _watchLast = null, _watchCat = null;
+/* The catalogue the watch searches: every stock movement that can sit in a
+   session (no customs, no cardio). It never changes while the app runs, so it
+   is built once; it goes with every push because application context replaces
+   the whole dictionary and a push without it would wipe the watch's copy. */
+function watchCatalog(){
+  if(_watchCat == null)
+    _watchCat = JSON.stringify(X.filter(x => !x.custom && x.cls !== "cardio" && SCHEME[x.cls])
+                                .map(x => ({id:x.id, n:x.n, c:x.cls})));
+  return _watchCat;
+}
 function watchPush(){
   if(!watchPlugin()) return;
   clearTimeout(_watchT);
@@ -7869,7 +8334,7 @@ function watchPush(){
     if(json + profile === _watchLast) return;
     _watchLast = json + profile;
     const revive = state.session && _watchRevive === String(state.session.date) ? _watchRevive : "";
-    watchPlugin().push({session:json, profile, revive}).catch(() => { _watchLast = null; });
+    watchPlugin().push({session:json, profile, revive, catalog:watchCatalog()}).catch(() => { _watchLast = null; });
   }, 250);
 }
 function watchSeen(){
@@ -7896,17 +8361,56 @@ async function watchDrain(){
     else changed = watchApply(e) || changed;
   }
   try{ localStorage.setItem("fc.watchSeen", JSON.stringify(seen.slice(-300))); }catch(e){}
+  /* the watch applied its own events optimistically; push the phone's answer
+     even when nothing changed here (a refused remove, a stale key), or the
+     wrist keeps a state the phone never agreed to */
+  _watchLast = null;
   if(changed){ save(); unmountAll(); renderSession(false); renderHUD(); }
+  else watchPush();
   if(bank && state.session && String(state.session.date) === String((events.find(e => e && e.type === "bank") || {}).sid))
     finishSession({quiet:true});
+}
+/* Which movement an event means: the slot key first; the bare index only for
+   an event from a build that never sent one. */
+function watchMoveOf(s, e){
+  if(e.k != null && e.k !== ""){
+    const k = String(e.k);
+    const hit = s.moves.find(m => m.uid === k);
+    if(hit) return hit;
+    const f = /^i:(\d+):(.*)$/.exec(k);
+    if(f){ const m = s.moves[+f[1]]; return m && m.id === f[2] ? m : null; }
+    return null;
+  }
+  return s.moves[e.move|0] || null;
 }
 function watchApply(e){
   const s = state.session;
   if(!s || String(s.date) !== String(e.sid)) return false;     /* an older session's leftovers */
+  if(e.type === "add"){
+    const x = XMAP[e.mid];
+    if(!x) return false;
+    return !!addMoveToSession(x, {from:"watch", uid:e.k});
+  }
+  if(e.type === "set" || e.type === "rest" || e.type === "remove"){
+    const m = watchMoveOf(s, e);
+    if(!m) return false;
+    if(e.type === "rest"){ setRest(m, e.secs|0); return true; }   /* setRest also moves a running rest clock */
+    if(e.type === "remove") return removeMove(m, {from:"watch", noRender:true, quiet:true});
+  }
   if(e.type === "set"){
-    const m = s.moves[e.move|0];
-    if(!m || (e.set|0) >= m.sets) return false;
-    m.doneSets[e.set|0] = !!e.done;
+    const m = watchMoveOf(s, e);
+    if(!m || (e.set|0) >= m.sets || (e.set|0) < 0) return false;
+    const i = e.set|0;
+    m.doneSets[i] = !!e.done;
+    m.sl = Array.isArray(m.sl) ? m.sl : [];
+    if(!e.done) m.sl[i] = null;
+    else if(e.w != null || e.r != null){
+      const v = {w:String(e.w == null ? "" : e.w).trim(), r:(e.r|0) || parseInt(m.reps) || 0};
+      m.sl[i] = v;
+      if(v.w){ m.weight = v.w; setLastWeight(m.id, v.w); }
+      const w = parseFloat(v.w), best = bestFor(m.id);
+      if(w && isFinite(w) && v.r && (!best || epley(w, v.r) > best.e1)) addPr(m.id, m.x.n, w, v.r);
+    }
     const done = m.doneSets.filter(Boolean).length;
     if(done === m.sets && !m.claimed){
       const pts = Math.round(movePoints(m, s.cfg.effort) * done / m.sets);
@@ -7953,18 +8457,134 @@ async function healthCreditCardio(){
     const {workouts} = await H.recentWorkouts({days:2});
     const since = new Date(s.date).getTime() - 10*60*1000;
     const need = cardioTarget(s.cardio);
+    const used = healthUsed();
     const hit = (workouts || []).find(w => !w.mine && CARDIO_TYPES.indexOf(w.type) >= 0 &&
+      !(w.uuid && used.indexOf(w.uuid) >= 0) &&
       new Date(w.start).getTime() >= since && (w.minutes|0) >= need);
     if(!hit) return false;
-    Object.assign(s.cardio, {done:true, doneMins:hit.minutes|0, auto:true, via:hit.source || "Health"});
+    /* this workout is now the cardio block; it must not also score on its own */
+    if(hit.uuid) healthMarkUsed(hit.uuid);
+    Object.assign(s.cardio, {done:true, doneMins:hit.minutes|0, auto:true, via:hit.source || "Health", hid:hit.uuid || null});
     save(); unmountAll(); renderSession(false);
     toast(s.cardio.x.n + " logged", "Found a " + (hit.minutes|0) + "-minute " + hit.type.toLowerCase() +
           " from " + (hit.source || "Health") + " in Apple Health.", "");
     return true;
   }catch(e){ return false; }
 }
-document.addEventListener("visibilitychange", () => { if(!document.hidden) healthCreditCardio(); });
-setTimeout(healthCreditCardio, 1500);
+/* ── Workout app -> points ────────────────────────────────────────────────
+   A workout another app recorded (Apple's Workout app, Strava, a Peloton)
+   earns points once, on the next open. The cardio block gets first claim on a
+   matching one; whatever is left scores here, deduped by Health's own uuid.
+   The watermark is set the first time this runs, so turning it on never
+   floods the bank with months of old history — and the window never reaches
+   back more than seven days. Fatcamp's own workouts (phone or watch) are
+   `mine` and never count twice. */
+const HEALTH_PTS_DAYS = 7;
+const HEALTH_INTENSITY = {HIIT:1.3, Run:1.15, Row:1.15, "Cross training":1.15, Stairs:1.1, Cycle:1.05,
+  Swim:1.15, Elliptical:1, Strength:1.1, Functional:1.1, Core:0.9, Hike:0.9, Walk:0.6, Yoga:0.7, Workout:0.9};
+function healthUsed(){
+  state.health = state.health || {};
+  if(!Array.isArray(state.health.used)) state.health.used = [];
+  return state.health.used;
+}
+function healthMarkUsed(id){
+  const u = healthUsed();
+  if(u.indexOf(id) < 0) u.push(id);
+  state.health.used = u.slice(-300);
+}
+/* Same scale as a session's own cardio (4 a minute, more for intervals),
+   nudged by how hard it actually was when the recording app kept energy. */
+function healthWorkoutPts(w){
+  const mins = Math.min(120, w.minutes | 0);
+  let f = HEALTH_INTENSITY[w.type] || 0.9;
+  const kcal = w.kcal | 0;
+  if(kcal > 0 && mins > 0) f = (f + Math.max(0.5, Math.min(1.5, kcal / mins / 8))) / 2;
+  return Math.max(5, Math.min(400, Math.round(mins * 4 * f)));
+}
+function healthOverlapsSession(a, b){
+  const SLACK = 10 * 60e3;
+  const hit = (s, e) => s - SLACK <= b && a <= e + SLACK;
+  const cur = state.session;
+  if(cur){
+    const s0 = new Date(cur.date).getTime();
+    /* a session left open for days must not swallow every workout since:
+       the live window runs to now, capped a few hours past its start */
+    const cap = s0 + Math.max(4 * 3600e3, (cur.minutes | 0) * 2 * 60e3);
+    if(s0 > 0 && hit(s0, Math.min(Date.now(), cap))) return true;
+  }
+  for(const h of (state.history || [])){
+    const s0 = new Date(h && h.date).getTime();
+    if(!(s0 > 0)) continue;
+    const e0 = Math.max(s0 + (h.minutes | 0) * 60e3, h.end | 0);
+    if(hit(s0, e0)) return true;
+  }
+  return false;
+}
+async function healthCreditWorkouts(){
+  const H = healthPlugin();
+  if(!H || !healthOn()) return 0;
+  state.health = state.health || {};
+  if(!state.health.ptsSince){ state.health.ptsSince = Date.now(); save(); return 0; }
+  try{
+    const {workouts} = await H.recentWorkouts({days:HEALTH_PTS_DAYS});
+    const from = Math.max(state.health.ptsSince, Date.now() - HEALTH_PTS_DAYS * 864e5);
+    const used = healthUsed();
+    const got = [];
+    for(const w of (workouts || [])){
+      if(!w || w.mine || !w.uuid || used.indexOf(w.uuid) >= 0) continue;
+      if((w.minutes | 0) < 5) continue;                      /* a blip is not a session */
+      const t = new Date(w.start).getTime();
+      if(!(t >= from)) continue;
+      /* still running into a live cardio block that could claim it: leave it */
+      const s = state.session;
+      if(s && s.cardio && !s.cardio.done && CARDIO_TYPES.indexOf(w.type) >= 0 &&
+         t >= new Date(s.date).getTime() - 10*60*1000 && (w.minutes|0) >= cardioTarget(s.cardio)) continue;
+      /* recorded alongside a Fatcamp session (the live one, or one already
+         banked): that session scored the work. Spend the uuid so it never
+         scores later; healthSync still counts the day toward the streak. */
+      const we = new Date(w.end).getTime();
+      const wEnd = we > t ? we : t + (w.minutes | 0) * 60e3;
+      if(healthOverlapsSession(t, wEnd)){ healthMarkUsed(w.uuid); continue; }
+      const pts = healthWorkoutPts(w);
+      healthMarkUsed(w.uuid);
+      got.push({w, pts});
+      /* the day counts toward the streak, and the calendar shows what it
+         scored. healthSync rebuilds `days` from scratch, so the points live
+         in their own map keyed by day. */
+      if(w.day){
+        const days = state.health.days = state.health.days || {};
+        if(!days[w.day]) days[w.day] = {minutes:w.minutes | 0, types:[w.type], sources:[w.source]};
+        const pd = state.health.pts = state.health.pts || {};
+        pd[w.day] = (pd[w.day] | 0) + pts;
+      }
+    }
+    if(!got.length) return 0;
+    const total = got.reduce((a, g) => a + g.pts, 0);
+    state.xp = (state.xp | 0) + total;
+    recomputeStreak();
+    save(); renderHUD();
+    if(typeof renderLog === "function") renderLog();
+    const one = got[0].w;
+    toast(got.length === 1 ? "Workout counted" : got.length + " workouts counted",
+          got.length === 1
+            ? "A " + (one.minutes|0) + "-minute " + String(one.type || "workout").toLowerCase() + " from " + (one.source || "Apple Health") + ". Point balance is now " + state.xp.toLocaleString() + "."
+            : got.map(g => (g.w.minutes|0) + "-min " + String(g.w.type || "workout").toLowerCase()).join(", ") + " from Apple Health. Point balance is now " + state.xp.toLocaleString() + ".",
+          "+" + total);
+    track("health_pts", {n:got.length, pts:total});
+    return total;
+  }catch(e){ return 0; }
+}
+let _healthRun = null;
+function healthCredit(){
+  /* the cardio block first, so a matching run fills it instead of scoring twice */
+  if(_healthRun) return _healthRun;
+  _healthRun = healthCreditCardio().catch(() => false)
+    .then(() => healthCreditWorkouts()).catch(() => 0)
+    .then(r => { _healthRun = null; return r; });
+  return _healthRun;
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) healthCredit(); });
+setTimeout(healthCredit, 1500);
 
 if(watchPlugin()){
   watchPlugin().addListener("watchEvents", watchDrain);
@@ -8470,6 +9090,13 @@ function trainingDays(){
   for(const k in hd){
     if(map[k]) { map[k].ext = hd[k]; continue; }
     map[k] = {effort:2, xp:0, n:0, ext:hd[k], only:true};
+  }
+  /* a workout from another app that earned points (healthCreditWorkouts)
+     adds them to its day */
+  const hp = (state.health && state.health.pts) || {};
+  for(const k in hp){
+    if(!map[k]) map[k] = {effort:2, xp:0, n:0, only:true};
+    map[k].xp += hp[k] | 0;
   }
   return map;
 }

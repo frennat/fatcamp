@@ -17,6 +17,10 @@ final class SessionStore: NSObject, ObservableObject {
 
     @Published private(set) var session: WatchSession?
     @Published private(set) var phoneReachable = false
+    /// Movements added on the wrist that the phone hasn't pushed back yet. The
+    /// phone keeps the wrist's "w:" key as the slot's key, so the prefix alone
+    /// can't say whether it has been synced.
+    @Published private(set) var pendingKeys: Set<String> = []
     @Published var autoDetect: Bool {
         didSet { UserDefaults.standard.set(autoDetect, forKey: "fc.autoDetect") }
     }
@@ -51,6 +55,7 @@ final class SessionStore: NSObject, ObservableObject {
            stays off WatchConnectivity, so every screen can be looked at without a phone. */
         if ProcessInfo.processInfo.arguments.contains("-fcDemo") {
             session = Self.demo
+            catalog = Self.demoCatalog
             return
         }
         /* simulator: start with no session, ignoring the phone's earlier ones */
@@ -91,24 +96,83 @@ final class SessionStore: NSObject, ObservableObject {
             .init(i: 1, n: "Band Pull-Apart", dose: "2 × 15", done: false),
             .init(i: 2, n: "Ab Wheel Rollout", dose: "2 × 8, slow, from the knees", done: false)
         ]))
+
+    static let demoCatalog: [CatalogItem] = [
+        .init(id: "dbbench", n: "Dumbbell Bench Press", c: "comp"), .init(id: "pullup", n: "Pull-Up", c: "comp"),
+        .init(id: "latraise", n: "Lateral Raise", c: "iso"), .init(id: "rdl", n: "Romanian Deadlift", c: "comp"),
+        .init(id: "facepull", n: "Cable Face Pull", c: "acc"), .init(id: "plank", n: "Plank", c: "core")
+    ]
     #endif
 
     // MARK: actions from the wrist
 
     /// Tick (or untick) one set. Returns true when that finished the movement.
+    /// `log` is the load and reps entered by hand for it, if any.
     @discardableResult
-    func setDone(move: Int, set: Int, _ done: Bool, auto: Bool = false) -> Bool {
-        guard var s = session, let mi = s.moves.firstIndex(where: { $0.i == move }) else { return false }
+    func setDone(move key: String, set: Int, _ done: Bool, auto: Bool = false, log: WatchSession.SetLog? = nil) -> Bool {
+        guard var s = session, let mi = s.moves.firstIndex(where: { $0.key == key }) else { return false }
         var m = s.moves[mi]
         while m.done.count < m.sets { m.done.append(false) }
-        guard set < m.done.count, m.done[set] != done else { return false }
+        guard set < m.done.count, m.done[set] != done || log != nil else { return false }
+        let wasComplete = m.complete
         m.done[set] = done
-        let finished = done && m.complete
+        /* an unticked set forgets what was logged for it, as the phone does */
+        if log != nil || !done {
+            var sl = m.sl ?? []
+            while sl.count < m.sets { sl.append(nil) }
+            sl[set] = done ? log : nil
+            m.sl = sl
+        }
+        let finished = done && m.complete && !wasComplete
         if finished { m.claimed = true }      // the phone auto-claims on the last set; mirror it
         s.moves[mi] = m
         commit(s)
-        send(["type": "set", "move": move, "set": set, "done": done, "src": auto ? "auto" : "tap"])
+        var e: [String: Any] = ["type": "set", "move": m.i, "set": set, "done": done, "src": auto ? "auto" : "tap"]
+        if let k = m.k { e["k"] = k }
+        if done, let log { e["w"] = log.w; e["r"] = log.r }
+        send(e)
         return finished
+    }
+
+    /// Change a movement's rest between sets (0–10 min).
+    func setRest(move key: String, _ secs: Int) {
+        let secs = min(600, max(0, secs))
+        guard var s = session, let mi = s.moves.firstIndex(where: { $0.key == key }),
+              s.moves[mi].rest != secs else { return }
+        s.moves[mi].rest = secs
+        commit(s)
+        var e: [String: Any] = ["type": "rest", "move": s.moves[mi].i, "secs": secs]
+        if let k = s.moves[mi].k { e["k"] = k }
+        send(e)
+    }
+
+    /// Add a catalogue movement to the end of the session. It shows straight
+    /// away with a stand-in prescription; the phone builds the real one (from
+    /// the session's effort) and pushes the session back, which replaces it.
+    func addMove(_ item: CatalogItem) {
+        guard var s = session else { return }
+        let k = "w:" + UUID().uuidString
+        let i = (s.moves.map(\.i).max() ?? -1) + 1
+        s.moves.append(.init(i: i, n: item.n, sets: 3, reps: "8–12", rest: 90, done: [false, false, false],
+                             claimed: false, failure: false, weight: "", cls: item.c, k: k, mid: item.id))
+        commit(s)
+        pendingKeys.insert(k)
+        /* `k` is extra to the contract: a phone that adopts it as the slot's key can
+           resolve sets ticked on this movement before its push comes back */
+        send(["type": "add", "mid": item.id, "n": item.n, "k": k])
+    }
+
+    /// Take a movement out of the session.
+    func removeMove(_ key: String) {
+        /* the phone refuses to remove the last movement; mirror it so the two agree */
+        guard var s = session, s.moves.count > 1,
+              let mi = s.moves.firstIndex(where: { $0.key == key }) else { return }
+        let m = s.moves.remove(at: mi)
+        pendingKeys.remove(m.key)
+        commit(s)
+        var e: [String: Any] = ["type": "remove", "move": m.i]
+        if let k = m.k { e["k"] = k }
+        send(e)
     }
 
     /// Tick (or untick) one warm-up item. It never counts toward sets or points.
@@ -122,8 +186,8 @@ final class SessionStore: NSObject, ObservableObject {
     }
 
     /// The next unticked set of a movement, if any.
-    func nextSet(of move: Int) -> Int? {
-        guard let m = session?.moves.first(where: { $0.i == move }) else { return nil }
+    func nextSet(of key: String) -> Int? {
+        guard let m = session?.move(key) else { return nil }
         return (0..<m.sets).first { !m.isDone($0) }
     }
 
@@ -151,6 +215,21 @@ final class SessionStore: NSObject, ObservableObject {
     /// then skips writing its own copy when the session is banked there.
     func reportWorkoutStarted() {
         send(["type": "workoutStart"])
+    }
+
+    /// Every movement the phone can put in a session (name and class), for
+    /// search on the wrist. The phone sends it with the session and it's kept
+    /// here, so search works with the phone left in a locker.
+    @Published private(set) var catalog: [CatalogItem] = {
+        guard let d = UserDefaults.standard.data(forKey: "fc.catalog") else { return [] }
+        return (try? JSONDecoder().decode([CatalogItem].self, from: d)) ?? []
+    }()
+
+    fileprivate func receive(catalog json: String) {
+        guard !json.isEmpty, let d = json.data(using: .utf8),
+              let c = try? JSONDecoder().decode([CatalogItem].self, from: d), !c.isEmpty, c != catalog else { return }
+        catalog = c
+        UserDefaults.standard.set(d, forKey: "fc.catalog")
     }
 
     /// The person's kit, limitations, unit and recent history, kept fresh by the
@@ -320,6 +399,7 @@ final class SessionStore: NSObject, ObservableObject {
         /* banked, discarded or reset here: the phone just hasn't caught up yet */
         if isDead(s.sid), !(revive == s.sid && unbury(s.sid, at: at)) { return }
         let isNew = s.sid != session?.sid
+        if isNew { pendingKeys = [] } else { pendingKeys.subtract(s.moves.map(\.key)) }
         if isNew { Buzz.forge() }   // a new session landed: the phone's forge thud
         if s != session { commit(s) }
         if isNew { startNote = nil; onNewSession?(s) }
@@ -333,6 +413,7 @@ extension SessionStore: WCSessionDelegate {
         let reach = session.isReachable
         Task { @MainActor in
             self.phoneReachable = reach
+            if let c = ctx["catalog"] as? String { self.receive(catalog: c) }
             if let p = ctx["profile"] as? String { self.receive(profile: p) }
             if let json = ctx["session"] as? String {
                 self.receive(json: json, at: ctx["at"] as? Double, revive: ctx["revive"] as? String)
@@ -344,6 +425,8 @@ extension SessionStore: WCSessionDelegate {
         let profile = applicationContext["profile"] as? String
         let at = applicationContext["at"] as? Double
         let revive = applicationContext["revive"] as? String
+        let catalog = applicationContext["catalog"] as? String
+        if let catalog { Task { @MainActor in self.receive(catalog: catalog) } }
         guard let json = applicationContext["session"] as? String else { return }
         Task { @MainActor in
             if let p = profile { self.receive(profile: p) }
@@ -356,7 +439,9 @@ extension SessionStore: WCSessionDelegate {
         let profile = message["profile"] as? String
         let at = message["at"] as? Double
         let revive = message["revive"] as? String
+        let catalog = message["catalog"] as? String
         Task { @MainActor in
+            if let c = catalog { self.receive(catalog: c) }
             if let p = profile { self.receive(profile: p) }
             self.receive(json: json, at: at, revive: revive)
         }
@@ -365,5 +450,38 @@ extension SessionStore: WCSessionDelegate {
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
         let reach = session.isReachable
         Task { @MainActor in self.phoneReachable = reach }
+    }
+}
+
+/// One searchable movement from the phone's catalogue.
+struct CatalogItem: Codable, Equatable, Identifiable {
+    var id: String   // catalogue id
+    var n: String    // name
+    var c: String    // class: comp | acc | iso | core
+
+    /// Word-prefix search, blind to case and accents: every typed word must start
+    /// a word of the name, so "dumb ben" finds "Dumbbell Bench Press". A typed
+    /// word of 4+ letters may also sit anywhere in the name with the spaces and
+    /// hyphens taken out, so dictating "pullup" still finds "Pull-Up".
+    static func search(_ query: String, in items: [CatalogItem]) -> [CatalogItem] {
+        let q = words(query)
+        guard !q.isEmpty else { return items.sorted { $0.n < $1.n } }
+        return items.filter { item in
+            let w = words(item.n)
+            let squashed = w.joined()
+            return q.allSatisfy { t in w.contains { $0.hasPrefix(t) } || (t.count >= 4 && squashed.contains(t)) }
+        }
+        .sorted { a, b in
+            /* names that start with what was typed come first */
+            let qa = words(a.n).first?.hasPrefix(q[0]) ?? false, qb = words(b.n).first?.hasPrefix(q[0]) ?? false
+            return qa != qb ? qa : a.n < b.n
+        }
+    }
+
+    private static func words(_ s: String) -> [String] {
+        s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
     }
 }
