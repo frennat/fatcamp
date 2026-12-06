@@ -2,11 +2,11 @@
 
 An agent that builds your training session from three things: what equipment you
 have, what you want to hit, and how much you've got in the tank. Then it shows
-you how to do every movement, in 3D.
+you how to do every movement, with a looping replay of each one.
 
 No dependencies, no build step, no bundler. Install it to your home screen and
 it trains you in a basement with no signal. Signing in is optional and only ever
-adds a leaderboard — the generator, the 3D body and your whole log work offline
+adds a leaderboard — the generator, the movement replays and your whole log work offline
 exactly as before.
 
 ## What it does
@@ -44,16 +44,17 @@ and ordering the sheet the way you should actually train it — compounds first,
 isolation later, core at the end. Every movement tells you why it earned its
 slot, and the session shows you which muscle groups it missed.
 
-**A shaded 3D body for every movement.** Not a stick figure and not a video —
-a procedural anatomical mesh whose every surface quad knows which muscle it
-belongs to. Drag to orbit, snap to side / three-quarter / front, or set it
-spinning. Equipment and surfaces are drawn in 3D too: floor, bench, rack, bars
-with plates on both ends, bands anchored to the ground.
+**A replay for every movement.** Each movement in the session opens a short
+looping GIF of a mannequin doing the lift, with the muscles it works tinted and
+an arrow showing the direction of effort. They're rendered offline in Blender
+(`tools/gifrig`), so the phone just plays a picture: 290 catalogue ids share
+168 replays, and they work with no signal like everything else. A movement
+without one yet shows a placeholder.
 
-**The same body is the heat map.** Because each quad carries a muscle id,
-colouring by activation turns the figure itself into the chart — rotate it to
-see exactly what today's session lands on, front, back or side. No more
-guessing from a flat silhouette.
+**A heat map of the session.** A front-and-back anatomy chart, each muscle
+drawn as several shapes rather than one blob, coloured by how hard today's
+session lands on it. You can see what got hit and what got missed without
+reading a list.
 
 **It notices what you skip.** The generator keeps a rolling read of the last
 fortnight and builds up a debt for muscles that keep getting missed, then pays
@@ -194,8 +195,8 @@ Three ways to tell it what you own, all in the same sheet:
 On the photo: the app runs entirely on your device with no network, so it
 cannot analyse the image itself. What it does instead is give you a prepared
 prompt — hand the photo and the prompt to Claude, then paste the reply into the
-text box, which parses it. Fully automatic detection would need either a
-backend or an API key living in the browser; see *Where this is going*.
+text box, which parses it. Reading it automatically would go through the
+same server route Upload Media uses; see *Where this is going*.
 
 ## How it's built
 
@@ -229,6 +230,25 @@ to a motion spec's `ids` in `tools/gifrig/motions/` (or rendering a new spec),
 then copying the GIF into `media/moves/` and adding it to `MOVE_GIF`. The
 `arch` field stays on each entry: the generator uses it to keep a session from
 repeating the same motion family.
+
+### The server half
+
+The app still runs offline, but a few things need a server: anything that
+calls Claude (the Anthropic key can never live in a public `index.html`),
+anything that has to trust Apple, and the business numbers. Those are six
+Supabase edge functions in `supabase/functions/`:
+
+| Function | What it does |
+| --- | --- |
+| `forge` | Builds a session from the Apple Watch: takes what was dictated plus your kit, gym and history, runs the same generator as the app (`gen.js`, copied out of `index.html` by `scripts/build-forge.mjs`), and returns it in the watch's format |
+| `read-workout` | Upload Media's photo reader. The phone sends frames, Claude names the movements, and the function answers with catalogue ids. Only accepts a signed Max transaction |
+| `video-agent` | Upload Media's video reader. The phone sends a transcript, OCR'd captions and sampled frames; a Claude agent turns them into one workout with sets, reps, rest and a catalogue id or clip range per movement |
+| `split-suggest` | The split builder's "what goes on this day" helper: one small model call suggests a handful of movements with a line on why. The phone's own list shows until it answers |
+| `asc-notify` | Receives Apple's App Store Server Notifications, checks the signature against the pinned Apple root, and keeps the `subs` and `sub_events` tables |
+| `metrics` | The live CSV behind `npm run funnel` and the Finances workbook: subscribers, revenue, waitlist, Upload Media usage. Needs the metrics key |
+
+Secrets (`ANTHROPIC_API_KEY`, `METRICS_KEY`, `MODEL` and friends) are set with
+`npx supabase secrets set` and never touch the repo.
 
 ### Adding an exercise
 
@@ -292,24 +312,25 @@ inline and drops the hairline detail below 40px; the same paths generate
 
 ## Plans
 
-The first month is $5 with everything in Max unlocked, counted from the first
-time the app is opened. After that:
+The first month is $4.99 with everything in Max unlocked (an App Store
+introductory offer on both plans). After that:
 
-| | Pro — $10/mo | Max — $17/mo |
+| | Pro — $9.99/mo | Max — $14.99/mo |
 | --- | --- | --- |
 | Sessions per week | unlimited | unlimited |
 | Build-the-week training days | 4 | 7 |
 | Saved splits | 1 | unlimited |
 | Movements per session | 10 | 20 |
-| 3D rig, heat map, PRs, streaks, rewards | yes | yes |
+| Movement replays, heat map, PRs, streaks, rewards | yes | yes |
 | Failure mode | — | yes |
 | Surprise Me | — | yes |
 | Adaptive catch-up targeting | — | yes |
 | Profiles on one device | 1 | unlimited |
 
-Per session, at the training days each plan allows: the first month is **16¢**,
-Pro **58¢** across 17 sessions, Max **56¢** across 30. Max is the cheapest of
-the three per session because it buys nearly twice the days for $7 more.
+Per session, at the training days each plan allows: the first month is **17¢**,
+Pro **59¢** across 17 sessions, Max **50¢** across 30. Max is the cheaper of
+the two paid plans per session because it buys nearly twice the days for $5
+more. Upload Media (turning a video or photo into a workout) is Max only.
 
 Sessions are deliberately **unlimited on both tiers**. Metering how often
 somebody trains is the one limit that would make the app worse at its job; the
@@ -323,15 +344,18 @@ App Store Server Notifications feed a subscriptions ledger the same way. In the
 plain web build there is still no payment code: choosing a plan applies its
 limits so each tier can be lived with, enforced client-side only.
 
+> **The paywall is currently switched off** (`const PAYWALL = false` in
+> `index.html`, since 27 Nov 2026): everyone gets Max limits and StoreKit is
+> never called. [`PAYWALL-RESTORE.md`](PAYWALL-RESTORE.md) is the one-switch
+> guide to turning it back on.
+
 ## Where this is going
 
-1. **Store builds.** Capacitor or Tauri will wrap this for the App Store or
-   Play Store with very little change, since there's no server to move.
-2. **Photo analysis without a courier.** Two honest routes: a small backend
-   that holds the API key and does the vision call, or an opt-in setting where
-   you paste your own Anthropic key. The second keeps the zero-backend property
-   but puts a real credential in browser storage, which is a genuine tradeoff
-   rather than a free win.
+1. **Android.** The iOS build ships through Capacitor and Xcode Cloud; the
+   same wrapper can target the Play Store with little change.
+2. **Gym photo analysis.** Upload Media already reads workout photos and
+   videos server-side; the home gym photo could go through the same route
+   instead of the copy-paste prompt.
 3. **Split the source.** Once it's a store app, break `index.html` into modules
    and move the exercise library into JSON so it can be edited without touching
    code.
