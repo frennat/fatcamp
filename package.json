@@ -4,6 +4,7 @@
   "private": true,
   "description": "Fatcamp \u2014 a coverage-first session generator with a replay for every movement.",
   "scripts": {
+    "test": "node --test tests/generator.test.mjs",
     "build": "node scripts/build-forge.mjs && node scripts/build-watch-gifs.mjs && node scripts/cache-stamp.mjs && rm -rf www && mkdir -p www && cp index.html manifest.json capacitor.js www/ && cp -R icons media www/ && rm -rf ios/App/App/public/media && cp -R media ios/App/App/public/",
     "sync": "npm run build && npx cap sync ios && (git checkout -- ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved 2>/dev/null || true) && npm run verify",
     "ios": "npm run sync && npx cap open ios",

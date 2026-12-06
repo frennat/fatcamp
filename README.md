@@ -263,6 +263,16 @@ Secrets (`ANTHROPIC_API_KEY`, `METRICS_KEY`, `MODEL` and friends) are set with
 `pat` keeps the session from stacking three horizontal presses in a row, and
 `big:1` puts it in the compound picker.
 
+### Testing the generator
+
+`npm test` runs `tests/generator.test.mjs` with Node's built-in test runner:
+nothing to install, about a second. It loads the generator from the
+`@forge` regions of `index.html` (the same code the forge edge function
+ships), rolls a set of fixed asks ("leg day", "back and biceps", "8 exercise
+leg day"…) over 60 seeds each, and checks that every day trains the muscles
+it's named for, full body stays broad, and focus days don't drift off focus.
+Tests marked `todo` are known gaps: they report but don't fail.
+
 ## Getting it on your phone, and into the store
 
 [`DEPLOY.md`](DEPLOY.md) covers both: turning on GitHub Pages and adding the app

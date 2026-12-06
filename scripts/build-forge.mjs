@@ -3,8 +3,11 @@
 // phone would make. index.html stays the single source of truth: everything
 // between /* @forge:begin */ and /* @forge:end */ is copied verbatim.
 import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+/** The forge module's source, built from index.html's text. Exported so the
+    generator tests (tests/generator.test.mjs) run the exact same code. */
+export function forgeSource(html) {
 const parts = [];
 const re = /\/\* @forge:begin[^*]*\*\/\n([\s\S]*?)\/\* @forge:end \*\/\n/g;
 let m;
@@ -67,5 +70,12 @@ export function forge({ text, cfg, profile = {}, seed }) {
   return { heard, summary: askSummary(state.cfg), packed: packSession(s), watch: watchPayload(s) };
 }
 `;
-writeFileSync(new URL("../supabase/functions/forge/gen.js", import.meta.url), out);
-console.log(`  forge: ${parts.length} regions, ${out.length} bytes`);
+return { out, regions: parts.length };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const { out, regions } = forgeSource(html);
+  writeFileSync(new URL("../supabase/functions/forge/gen.js", import.meta.url), out);
+  console.log(`  forge: ${regions} regions, ${out.length} bytes`);
+}
