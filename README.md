@@ -219,6 +219,7 @@ only to make it installable.
 | `ensureUids()` | Gives every movement slot a stable `m.uid`. Rows, drawers and watch events address a movement by it, so two of the same lift stay separate |
 | `healthCreditWorkouts()` | A workout another app recorded (Apple's Workout app, Strava…) earns points once on the next open: about 4 a minute, scaled by type and energy, capped at 400. It's deduped by Health's workout uuid, looks back up to 7 days but never before the feature first ran, and lets the cardio block claim a matching run first. Fatcamp's own phone and watch workouts never count twice |
 | watch link | `watchPayload()` sends each movement's slot key `k`, catalogue id `mid` and set logs `sl`, plus a search catalogue (`{id, n, c}`). The watch sends `set` (with optional `w`/`r`), `rest`, `add` and `remove` back, and the phone resolves the movement by `k` first |
+| watch replays | The small Fatcamp mark on the watch's movement screen opens that movement's replay full screen (tap to close). The watch bundles `ios/App/App/public/media/moves` as a folder reference and finds the GIF by `mid` through `ios/App/FatcampWatch/MoveGifs.json`, which `npm run build` regenerates from `MOVE_GIF` and `npm run verify` checks |
 | profile vault | Multiple profiles, v1→v2 migration, transfer codes, backup files |
 
 Exercises don't own their pictures: a replay is a GIF in `media/moves/`, and

@@ -10,6 +10,7 @@ struct MoveView: View {
     @EnvironmentObject var workout: WorkoutManager
     @State private var logging = false
     @State private var askRemove = false
+    @State private var showReplay = false
 
     private var move: WatchSession.Move? { store.session?.move(moveKey) }
     private var unit: String { store.session?.unit ?? "lb" }
@@ -27,6 +28,14 @@ struct MoveView: View {
                                 .animation(.easeOut(duration: 0.3), value: s.doneSets)
                             Text("of session").fcEyebrow(9)
                             Spacer(minLength: 0)
+                            /* the movement's replay: a small mark, nothing more */
+                            if Replays.has(m.mid) {
+                                Button { showReplay = true } label: {
+                                    Image("BankMark").resizable().frame(width: 24, height: 24).clipShape(Circle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Show how to do \(m.n)")
+                            }
                         }
                         ProgressView(value: s.progress).tint(.fcAccent)
                     }
@@ -139,6 +148,9 @@ struct MoveView: View {
             }
         }
         .navigationTitle(move.map { "\($0.doneCount)/\($0.sets)" } ?? "")
+        .sheet(isPresented: $showReplay) {
+            if let m = move, let mid = m.mid { ReplaySheet(name: m.n, mid: mid) }
+        }
     }
 
     /// One line per set that has a load or reps logged: "1 · 60 lb × 8".

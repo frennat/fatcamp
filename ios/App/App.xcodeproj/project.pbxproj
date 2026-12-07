@@ -52,6 +52,9 @@
 		F0A7C3010000000000000002 /* MicRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7C3010000000000000001 /* MicRecorder.swift */; };
 		F0A7C3010000000000000004 /* WarmupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7C3010000000000000003 /* WarmupView.swift */; };
 		F0A7C3010000000000000006 /* GeoPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7C3010000000000000005 /* GeoPlugin.swift */; };
+		F0A7C3010000000000000008 /* ReplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7C3010000000000000007 /* ReplayView.swift */; };
+		F0A7C301000000000000000A /* MoveGifs.json in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C3010000000000000009 /* MoveGifs.json */; };
+		F0A7C301000000000000000C /* moves in Resources */ = {isa = PBXBuildFile; fileRef = F0A7C301000000000000000B /* moves */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -154,6 +157,9 @@
 		FA7CA1B00000000000000005 /* FatcampTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FatcampTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0A7C3010000000000000001 /* MicRecorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MicRecorder.swift; sourceTree = "<group>"; };
 		F0A7C3010000000000000003 /* WarmupView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WarmupView.swift; sourceTree = "<group>"; };
+		F0A7C3010000000000000007 /* ReplayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReplayView.swift; sourceTree = "<group>"; };
+		F0A7C3010000000000000009 /* MoveGifs.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; path = MoveGifs.json; sourceTree = "<group>"; };
+		F0A7C301000000000000000B /* moves */ = {isa = PBXFileReference; lastKnownFileType = folder; name = moves; path = ../App/public/media/moves; sourceTree = "<group>"; };
 		F0A7C3010000000000000005 /* GeoPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeoPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -293,6 +299,9 @@
 				53385963B4987C5F6A4D5554 /* Forge.swift */,
 				F0A7C3010000000000000003 /* WarmupView.swift */,
 				F0A7C3010000000000000001 /* MicRecorder.swift */,
+				F0A7C3010000000000000007 /* ReplayView.swift */,
+				F0A7C3010000000000000009 /* MoveGifs.json */,
+				F0A7C301000000000000000B /* moves */,
 			);
 			path = FatcampWatch;
 			sourceTree = "<group>";
@@ -458,6 +467,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A609DF971A23F01E0AEBC29F /* Assets.xcassets in Resources */,
+				F0A7C301000000000000000A /* MoveGifs.json in Resources */,
+				F0A7C301000000000000000C /* moves in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -518,6 +529,7 @@
 				A79EF65A8E0B87022438F485 /* StartView.swift in Sources */,
 				D14B0BC390CD2376A0406132 /* Forge.swift in Sources */,
 				F0A7C3010000000000000004 /* WarmupView.swift in Sources */,
+				F0A7C3010000000000000008 /* ReplayView.swift in Sources */,
 				F0A7C3010000000000000002 /* MicRecorder.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
